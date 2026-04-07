@@ -1,0 +1,130 @@
+{
+  "project_name": "Hegar Clean Landing Page",
+  "theme_and_archetype": {
+    "theme": "Light",
+    "archetype": "4 (Swiss & High-Contrast - Clean Trust Variation)",
+    "rationale": "For cleaning services, trust and pristine clarity are paramount. A high-contrast blue and white palette conveys hygiene, professionalism, and reliability. Avoid messy layouts; use generous white space."
+  },
+  "color_system": {
+    "primary": "#0F52BA",
+    "primary_hover": "#0C4195",
+    "secondary": "#0EA5E9",
+    "background_base": "#FFFFFF",
+    "background_subtle": "#F8FAFC",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "accent_whatsapp": "#25D366",
+    "border_subtle": "#E2E8F0"
+  },
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Plus Jakarta Sans",
+    "scale_rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight font-bold",
+      "h2": "text-3xl sm:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "body": "text-base leading-relaxed text-slate-600",
+      "labels": "text-sm font-bold uppercase tracking-widest text-blue-600"
+    }
+  },
+  "layout_and_spacing": {
+    "container_max": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "section_padding": "py-20 lg:py-32",
+    "grid_bento": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8",
+    "card_style": "bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-slate-100 hover:shadow-md transition-shadow"
+  },
+  "component_strategy": {
+    "navigation": "Sticky nav with Glassmorphism (backdrop-blur-xl bg-white/80 border-b border-slate-200). Logo left, links center, CTA right.",
+    "hero": "High-impact split layout. Use the abstract clean background slightly faded. Headline: 'Kebersihan Sebagian Dari Ketagihan'. CTA: 'Pesan Sekarang'. Trust badge: '5,000+ Google Reviews'.",
+    "social_proof": "Logo ribbon or review grid highlighting 5,012 reviews on Google. Star ratings prominent.",
+    "services": "Bento grid or cards for Jasa Cuci Sofa, Karpet, Jok Mobil, Kasur. Include crisp icons.",
+    "before_after": "Use a side-by-side split image view or dual columns comparing dirty vs clean.",
+    "why_choose_us": "Icon-heavy section: Free Ongkir, Diskon 15%, Profesional, Vacum include. Emphasize trusted local service.",
+    "pricing": "Tabs for different categories (Sofa, Karpet, Jok Mobil, Kasur). Dense but clean table or list layout to handle complex pricing.",
+    "location_faq": "Embed Google Maps for 'The Sariwangi Village, Bandung Barat'. FAQ using Shadcn Accordion.",
+    "floating_whatsapp": "Fixed bottom-right corner button with pulse animation, WhatsApp green #25D366.",
+    "icons": "lucide-react"
+  },
+  "interaction_and_motion": {
+    "hover": "Subtle -translate-y-1 on cards. Buttons scale 1.05.",
+    "scroll": "Use framer-motion for simple fade-up on scroll for sections.",
+    "testing": "Include data-testid on all CTAs, tabs, and form elements."
+  },
+  "media_urls": {
+    "hero_background": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/291aa238-f336-49f0-9233-9f81c59bb3e9/images/cb6ef9cdd4f2ce306642fe613bb2f589acffb7822bbb45e8d0c4a03fe1cae241.png",
+      "description": "Abstract sparkling clean water/bubbles for hero background section",
+      "placement": "Hero section background (with white overlay bg-white/80 to keep text readable)"
+    },
+    "clean_living_room": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/291aa238-f336-49f0-9233-9f81c59bb3e9/images/3ae6e05539d9aac24494faf1381b62b487558aa76329e00ca7d5a629cef7d9b2.png",
+      "description": "Pristine white living room representing the end result of cleaning",
+      "placement": "About us or Why Choose Us section image"
+    },
+    "before_after_sofa": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/291aa238-f336-49f0-9233-9f81c59bb3e9/images/b38a6855737fa044ee9be28ae61f605a647f0feb7607d8c4731268fc6f8903d6.png",
+      "description": "Split screen of dirty vs clean sofa",
+      "placement": "Before & After comparison section"
+    },
+    "professional_cleaning": {
+      "url": "https://images.unsplash.com/photo-1775178120132-f0ff7fd5cb40?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBjbGVhbmluZyUyMHNlcnZpY2V8ZW58MHx8fHwxNzc1NTc4OTAzfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Professional cleaner working",
+      "placement": "Services or Hero secondary image"
+    }
+  },
+  "business_data": {
+    "name": "Hegar Clean",
+    "tagline": "Kebersihan sebagian dari ketagihan",
+    "location": "Jawa Barat (Bandung & sekitarnya)",
+    "address": "The Sariwangi Village, Jl. Mekarwangi Desa No.23 Blok 4, RT.02/RW.12, Sariwangi, Kec. Parongpong, Kabupaten Bandung Barat, Jawa Barat 40559",
+    "phone": "0817-7994-4683",
+    "instagram": "@hegarclean.id",
+    "email": "hegarclean@gmail.com",
+    "reviews_count": "5,012",
+    "opening_hours": "08:00 (Buka jam 08.00)",
+    "pricing": {
+      "sofa": [
+        "Standard 95K/dudukan",
+        "Jumbo 110K/dudukan",
+        "Sofa L Standard 375K",
+        "Sofa L Jumbo 450K",
+        "Sofabed Standard 315K",
+        "Sofabed Jumbo 420K"
+      ],
+      "karpet": [
+        "30K/meter"
+      ],
+      "jok_mobil": [
+        "80K/jok"
+      ],
+      "kasur": [
+        "200*200 335K",
+        "180*200 315K",
+        "160*200 295K",
+        "140*200 275K",
+        "120*200 255K",
+        "100*200 235K"
+      ],
+      "bantal_guling": [
+        "Bantal 19K",
+        "Guling 24K"
+      ]
+    },
+    "promo": [
+      "Harga Sudah Termasuk Biaya Cuci & Vacum",
+      "Order Up to 300K Free Ongkir",
+      "15% discount for follow IG & review on GMaps (Kasur & Sofa Bed, L)"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build the application completely in React with Tailwind CSS and Shadcn.",
+    "Implement a sticky WhatsApp button using fixed positioning at the bottom right. Link it to wa.me/6281779944683.",
+    "Ensure the hero section uses the provided abstract background with an overlay or split layout to maintain text accessibility (WCAG AA).",
+    "Use Tabs for the Pricing table so it is clean and not overwhelming.",
+    "Embed a responsive Google Maps iframe for the provided address.",
+    "Apply Outfit for headings and Plus Jakarta Sans for body text.",
+    "Use lucide-react for all icons (check, map-pin, phone, star, etc.).",
+    "Add 'data-testid' to all buttons, tabs, accordions, and links.",
+    "Never use generic placeholder images; rely strictly on the provided media_urls."
+  ]
+}
