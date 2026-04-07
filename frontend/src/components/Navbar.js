@@ -33,12 +33,12 @@ export default function Navbar({ waLink }) {
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <a href="#" className="flex items-center gap-2" data-testid="nav-logo">
-            <div className="w-10 h-10 rounded-xl bg-[#0F52BA] flex items-center justify-center">
-              <span className="text-white font-bold text-lg font-['Outfit']">H</span>
-            </div>
-            <div className="leading-tight">
-              <span className="font-bold text-[#0F52BA] text-lg font-['Outfit'] tracking-tight">Hegar Clean</span>
-            </div>
+            <img
+              src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/p3k6aspe_image.png"
+              alt="Hegar Clean Logo"
+              className="w-10 h-10 rounded-xl object-cover"
+            />
+            <span className="font-bold text-[#0F52BA] text-lg font-['Outfit'] tracking-tight">Hegar Clean</span>
           </a>
 
           {/* Desktop Links */}

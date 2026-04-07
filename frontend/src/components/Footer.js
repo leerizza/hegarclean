@@ -9,9 +9,11 @@ export default function Footer({ waLink }) {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-[#0F52BA] flex items-center justify-center">
-                <span className="text-white font-bold text-lg font-['Outfit']">H</span>
-              </div>
+              <img
+                src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/p3k6aspe_image.png"
+                alt="Hegar Clean Logo"
+                className="w-10 h-10 rounded-xl object-cover"
+              />
               <span className="font-bold text-white text-lg font-['Outfit']">Hegar Clean</span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
