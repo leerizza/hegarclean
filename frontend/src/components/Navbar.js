@@ -34,7 +34,7 @@ export default function Navbar({ waLink }) {
           {/* Logo */}
           <a href="#" className="flex items-center gap-2" data-testid="nav-logo">
             <img
-              src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/p3k6aspe_image.png"
+              src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/og5q3frh_hegarclean-logo.jpeg"
               alt="Hegar Clean Logo"
               className="w-10 h-10 rounded-xl object-cover"
             />

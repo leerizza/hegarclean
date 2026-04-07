@@ -10,7 +10,7 @@ export default function Footer({ waLink }) {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <img
-                src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/p3k6aspe_image.png"
+                src="https://customer-assets.emergentagent.com/job_hegar-jasa-cuci/artifacts/og5q3frh_hegarclean-logo.jpeg"
                 alt="Hegar Clean Logo"
                 className="w-10 h-10 rounded-xl object-cover"
               />
