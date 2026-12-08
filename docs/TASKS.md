@@ -63,8 +63,18 @@
 ## Phase 1 — follow-ups
 - [ ] Owner visual review on the Vercel preview (mobile + desktop)
 - [ ] Lighthouse on the preview URL (could not run locally — no browser in the dev sandbox)
-- [ ] Set production env vars: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GSC_VERIFICATION`
+- [ ] Set production env vars: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GSC_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION` (steps: `seo-deployment-checklist.md`)
 - [ ] After merge: submit sitemap in Search Console; check Rich Results Test on `/` and `/cuci-sofa`
 
 ## Phase 2 backlog
 See IMPLEMENTATION_ROADMAP.md.
+
+## SEO / GEO / local (2026-12-08) — waiting on owner
+- [ ] GA4, Search Console, Bing Webmaster set up and sitemap submitted (`seo-deployment-checklist.md`)
+- [ ] Google Business Profile: remove street address, set 6 service areas, hours 08.00–17.00 daily, categories, services, real photos; send the profile share link (`local-seo-checklist.md`)
+- [ ] Confirm drying time (3–5 h), job durations, payment methods, preparation before a visit
+- [ ] Decide whether Deep Cleaning Dapur should start at the fridge price (Rp125.000) or the kitchen price (Rp250.000)
+- [ ] Confirm coverage of Bandung timur/selatan (Antapani, Buahbatu, Arcamanik, Cibiru) and Kabupaten Bandung
+- [ ] Decide on a custom domain
+- [ ] Start collecting consented before/after photos
+

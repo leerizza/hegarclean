@@ -15,18 +15,26 @@ export const site = {
   phoneE164: "+6281779944683",
   email: "hegarclean@gmail.com",
   instagram: { handle: "@hegarclean.id", url: "https://instagram.com/hegarclean.id" },
-  /** Google Maps listing (search by name, avoids hard-coding a place id we have not verified). */
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hegar+Clean+Sariwangi+Bandung",
+  /**
+   * Google Maps listing. Search by name until the owner supplies the profile's
+   * share link (maps.app.goo.gl/...): we do not hard-code a place id we have not verified.
+   */
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hegar+Clean+Bandung",
+  /**
+   * Service-area business (owner, 2026-12-08): the team always travels to the
+   * customer and nobody is served at the base. Following Google Business
+   * Profile rules, the street address and coordinates are not published;
+   * only the district and region are.
+   */
   address: {
-    streetAddress: "The Sariwangi Village, Jl. Mekarwangi Desa No.23 Blok 4, RT.02/RW.12, Sariwangi",
-    locality: "Kec. Parongpong, Kabupaten Bandung Barat",
+    locality: "Parongpong",
+    subregion: "Kabupaten Bandung Barat",
     region: "Jawa Barat",
-    postalCode: "40559",
     country: "ID",
   },
-  geo: { latitude: -6.8522584, longitude: 107.5768808 },
-  /** Opening time as published on the previous site ("Buka jam 08.00"). Days and closing time are NOT confirmed. */
-  openingHoursText: "Buka mulai pukul 08.00. Jadwal dikonfirmasi lewat WhatsApp.",
+  /** Confirmed by the owner 2026-12-08: every day, 08.00–17.00 WIB. */
+  openingHours: { days: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], opens: "08:00", closes: "17:00" },
+  openingHoursText: "Setiap hari, 08.00–17.00 WIB",
   timezone: "Asia/Jakarta",
   locale: "id_ID",
 } as const;

@@ -16,7 +16,7 @@ import { templates } from "@/lib/whatsapp";
 export const metadata = buildMetadata({
   title: "Jasa Cuci Kasur dan Sofa untuk Hotel, Kos, dan Kantor Bandung",
   description:
-    "Cuci kasur, sofa, karpet, dan kursi dalam jumlah banyak untuk hotel, guest house, kos, villa, dan kantor di Bandung. Minta penawaran tertulis sesuai jumlah unit.",
+    "Cuci kasur, sofa, karpet, dan kursi dalam jumlah banyak untuk hotel, guest house, kos, villa, dan kantor di Bandung. Minta penawaran tertulis.",
   path: "/corporate-cleaning",
 });
 

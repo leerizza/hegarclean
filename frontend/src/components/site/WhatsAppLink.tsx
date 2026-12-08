@@ -23,7 +23,7 @@ export function WhatsAppLink({ message, placement, serviceId, className, childre
       className={className}
       aria-label={ariaLabel}
       data-testid={`wa-${placement}`}
-      onClick={() => trackEvent("click_whatsapp", { placement, service_id: serviceId })}
+      onClick={() => trackEvent("whatsapp_click", { placement, service_id: serviceId })}
     >
       {children}
     </a>

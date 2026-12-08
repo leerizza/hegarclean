@@ -85,7 +85,8 @@ describe("public visibility", () => {
   it("keeps preserved legacy prices as the public starting prices", () => {
     const sp = (id: string) => startingPrice(getServiceById(id)!, { preview: false });
     expect(sp("cuci-sofa")).toBe(95_000);
-    expect(sp("cuci-kasur")).toBe(19_000);
+    // Pillows (Rp19.000) and bolsters are accessories: the mattress price starts at the 100×200 size.
+    expect(sp("cuci-kasur")).toBe(235_000);
     expect(sp("cuci-karpet")).toBe(30_000);
     expect(sp("cuci-jok-mobil")).toBe(80_000);
   });

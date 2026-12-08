@@ -4,10 +4,9 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { JsonLd } from "@/components/site/JsonLd";
 import { absoluteUrl, env } from "@/config/env";
-import { site } from "@/config/site";
 import { posts } from "@/data/posts";
 import { getServiceById } from "@/lib/catalog";
-import { buildMetadata } from "@/lib/seo";
+import { BUSINESS_ID, WEBSITE_ID, buildMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -84,8 +83,9 @@ export default async function PostPage({ params }: Props) {
           description: post.description,
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,
-          author: { "@type": "Organization", name: post.author },
-          publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: absoluteUrl("/images/logo-192.webp") } },
+          author: { "@id": BUSINESS_ID },
+          publisher: { "@id": BUSINESS_ID },
+          isPartOf: { "@id": WEBSITE_ID },
           mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
           inLanguage: "id-ID",
         }}

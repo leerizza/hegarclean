@@ -5,6 +5,8 @@ export const env = {
   siteUrl: rawUrl.replace(/\/+$/, ""),
   gaId: process.env.NEXT_PUBLIC_GA_ID || "",
   gscVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "",
+  /** Bing Webmaster Tools meta-tag token (content of msvalidate.01). */
+  bingVerification: process.env.NEXT_PUBLIC_BING_VERIFICATION || "",
   /** Force noindex on every page (staging / preview). Vercel previews are noindexed automatically. */
   noindex: process.env.NEXT_PUBLIC_NOINDEX === "true" || process.env.VERCEL_ENV === "preview",
   /**
