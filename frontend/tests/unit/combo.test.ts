@@ -16,11 +16,11 @@ describe("combo discount (D4)", () => {
   });
 
   it("takes 10% off two kinds of items", () => {
-    // 2 sofa seats (190.000) + 2 kursi makan (80.000) = 270.000 → −27.000
+    // 2 sofa seats (190.000) + 2 kursi makan (90.000) = 280.000 → −28.000
     const q = quote(sofa(2), line("cuci-kursi", "kursi-makan", 2));
-    expect(q.combo?.applied).toMatchObject({ eligibleSubtotal: 270_000, fullAmount: 27_000, amount: 27_000 });
-    expect(q.subtotalAfterDiscount).toBe(243_000);
-    expect(q.estimatedTotal).toBe(243_000);
+    expect(q.combo?.applied).toMatchObject({ eligibleSubtotal: 280_000, fullAmount: 28_000, amount: 28_000 });
+    expect(q.subtotalAfterDiscount).toBe(252_000);
+    expect(q.estimatedTotal).toBe(252_000);
     expect(q.valid).toBe(true);
   });
 
@@ -41,9 +41,9 @@ describe("combo discount (D4)", () => {
   });
 
   it("never pushes the order below the minimum order", () => {
-    // 95.000 + 40.000 + 19.000 = 154.000; full 10% would be 15.400 → capped at 4.000
+    // 95.000 + 45.000 + 19.000 = 159.000; full 10% would be 15.900 → capped at 9.000
     const q = quote(sofa(1), line("cuci-kursi", "kursi-makan", 1), line("cuci-kasur", "bantal", 1));
-    expect(q.combo?.applied).toMatchObject({ fullAmount: 15_400, amount: 4_000 });
+    expect(q.combo?.applied).toMatchObject({ fullAmount: 15_900, amount: 9_000 });
     expect(q.minimumOrder.satisfied).toBe(true);
     expect(q.subtotalAfterDiscount).toBe(150_000);
   });
@@ -51,7 +51,7 @@ describe("combo discount (D4)", () => {
   it("is not applied while the minimum order is not met", () => {
     const q = quote(sofa(1), line("cuci-kursi", "kursi-makan", 1));
     expect(q.combo?.applied).toBeNull();
-    expect(q.minimumOrder.shortfall).toBe(15_000);
+    expect(q.minimumOrder.shortfall).toBe(10_000);
   });
 
   it("keeps free transport the order already had", () => {
@@ -59,8 +59,8 @@ describe("combo discount (D4)", () => {
     const q = quote(sofa(3), line("cuci-kursi", "kursi-kantor", 1));
     expect(q.combo?.applied).toMatchObject({ fullAmount: 33_500, amount: 33_500 });
     const q2 = quote(sofa(3), line("cuci-kursi", "kursi-makan", 1));
-    // 325.000: full 32.500 would drop to 292.500 → capped at 25.000
-    expect(q2.combo?.applied).toMatchObject({ fullAmount: 32_500, amount: 25_000 });
+    // 330.000: full 33.000 would drop to 297.000 → capped at 30.000
+    expect(q2.combo?.applied).toMatchObject({ fullAmount: 33_000, amount: 30_000 });
     expect(q2.transport.status).toBe("free");
   });
 

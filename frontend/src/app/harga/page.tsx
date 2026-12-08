@@ -11,9 +11,9 @@ import { buildMetadata } from "@/lib/seo";
 import type { MinimumOrderCategory } from "@/lib/types";
 
 export const metadata = buildMetadata({
-  title: "Daftar Harga Cuci Sofa, Kasur, Karpet & Kursi Bandung",
+  title: "Daftar Harga Cuci Sofa, Kasur, Karpet & Cleaning Bandung",
   description:
-    "Harga resmi Hegar Clean: cuci sofa mulai Rp95.000/dudukan, kasur mulai Rp235.000, karpet Rp30.000/meter, kursi mulai Rp40.000, jok mobil Rp80.000. Hemat 10% untuk 2 jenis barang.",
+    "Harga Hegar Clean: cuci sofa mulai Rp95.000/dudukan, kasur Rp235.000, karpet Rp30.000/meter, kursi Rp45.000, cleaning rumah mulai Rp135.000.",
   path: "/harga",
 });
 

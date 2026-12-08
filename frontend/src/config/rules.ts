@@ -14,11 +14,11 @@ export interface MinimumOrderRule {
   amount: Rupiah;
 }
 
-/** Master spec §6. Applied per visit and per service location. */
+/** Price list 2026-12-08 §12. Applied per visit and per service location. */
 export const minimumOrderRules: Record<MinimumOrderCategory, MinimumOrderRule> = {
   general_kos: { category: "general_kos", label: "General cleaning kos", amount: 135_000 },
-  general_rumah: { category: "general_rumah", label: "General cleaning rumah", amount: 150_000 },
-  general_apartemen: { category: "general_apartemen", label: "General cleaning apartemen", amount: 150_000 },
+  general_rumah: { category: "general_rumah", label: "General cleaning rumah", amount: 135_000 },
+  general_apartemen: { category: "general_apartemen", label: "General cleaning apartemen", amount: 135_000 },
   deep_cleaning: { category: "deep_cleaning", label: "Deep cleaning", amount: 225_000 },
   furniture: { category: "furniture", label: "Cuci furnitur", amount: 150_000 },
   specialized: { category: "specialized", label: "Cleaning khusus", amount: 150_000 },
@@ -44,6 +44,8 @@ export interface DistanceZone {
   maxKm: number | null;
   /** Fee in Rupiah, or `null` when a custom quotation is required. */
   fee: Rupiah | null;
+  /** Fee once the order reaches the policy's `zoneFeeThreshold` (e.g. free or reduced). Defaults to `fee`. */
+  feeAtThreshold?: Rupiah | null;
   label: string;
 }
 
@@ -52,6 +54,8 @@ export interface TransportPolicy {
   approval: ApprovalStatus;
   /** Free transport when the service subtotal (after discount) reaches this amount. */
   freeAboveSubtotal?: Rupiah;
+  /** Service subtotal (after discount) from which zones charge `feeAtThreshold` instead of `fee`. */
+  zoneFeeThreshold?: Rupiah;
   zones?: DistanceZone[];
   customerNote: string;
 }
@@ -65,17 +69,22 @@ export const liveTransportPolicy: TransportPolicy = {
     "Gratis ongkos transport untuk order mulai Rp300.000. Di bawah itu, biaya transport dikonfirmasi admin sesuai lokasi Anda.",
 };
 
-/** Master spec §7 — distance-based zones, pending owner approval. */
+/**
+ * Price list 2026-12-08 §13 — distance from the HegarClean operational base,
+ * pending owner approval. Orders from Rp300.000 pay the reduced column.
+ */
 export const proposedTransportPolicy: TransportPolicy = {
-  id: "distance-zones-v1",
+  id: "distance-zones-v2",
   approval: "proposed",
+  zoneFeeThreshold: 300_000,
   zones: [
-    { maxKm: 5, fee: 0, label: "0–5 km" },
-    { maxKm: 10, fee: 20_000, label: "di atas 5–10 km" },
-    { maxKm: 20, fee: 35_000, label: "di atas 10–20 km" },
+    { maxKm: 5, fee: 15_000, feeAtThreshold: 0, label: "0–5 km" },
+    { maxKm: 10, fee: 25_000, feeAtThreshold: 0, label: "di atas 5–10 km" },
+    { maxKm: 20, fee: 40_000, feeAtThreshold: 20_000, label: "di atas 10–20 km" },
     { maxKm: null, fee: null, label: "di atas 20 km" },
   ],
-  customerNote: "Biaya transport dihitung dari jarak tempuh ke lokasi Anda.",
+  customerNote:
+    "Biaya transport dihitung dari jarak titik operasional Hegar Clean ke lokasi Anda. Order mulai Rp300.000 gratis transport sampai 10 km.",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -92,10 +101,54 @@ export interface SurchargeRule {
   approval: ApprovalStatus;
 }
 
+/** Price list 2026-12-08 §14 (draft). */
 export const surchargeRules: SurchargeRule[] = [
   { id: "heavy", conditionKey: "condition:heavy", label: "Kondisi sangat kotor", minBps: 2_000, maxBps: 5_000, approval: "proposed" },
   { id: "night", conditionKey: "time:night", label: "Layanan malam", minBps: 2_000, maxBps: 2_000, approval: "proposed" },
   { id: "holiday", conditionKey: "date:holiday", label: "Hari libur nasional", minBps: 1_500, maxBps: 1_500, approval: "proposed" },
+];
+
+/**
+ * Other charges from price list 2026-12-08 §14 (draft). Extra hours are the
+ * catalog add-on "tambah-1j" (Rp60.000/jam). Extra worker fee is still to be
+ * set by the owner; parking and tolls are passed on at actual cost.
+ */
+export const extraChargePolicy = {
+  approval: "proposed" as ApprovalStatus,
+  extraHourPriceItemId: "tambah-1j",
+  extraWorkerFee: null as Rupiah | null,
+  parkingAndTolls: "actual_cost" as const,
+};
+
+/* -------------------------------------------------------------------------- */
+/* Promotions                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export type PromoEligibility = "new_customer" | "repeat_customer" | "referral" | "seasonal";
+
+export interface PromoRule {
+  id: string;
+  label: string;
+  eligibility: PromoEligibility;
+  approval: ApprovalStatus;
+  /** Percentage discount on the service subtotal, with an optional cap. */
+  bps?: BasisPoints;
+  maxAmount?: Rupiah;
+  /** Fixed discount. */
+  amount?: Rupiah;
+  /** Promos never combine with other promos or the combo discount unless set. */
+  stackable: boolean;
+}
+
+/**
+ * Price list 2026-12-08 §15 — all draft, not applied anywhere yet: applying
+ * them needs customer history (Phase 3 admin). Bundles carry their own price.
+ * No promo may be conditional on a Google review (Google policy; D8).
+ */
+export const promoRules: PromoRule[] = [
+  { id: "new-customer-5", label: "Pelanggan baru", eligibility: "new_customer", approval: "proposed", bps: 500, maxAmount: 25_000, stackable: false },
+  { id: "repeat-customer-5", label: "Pelanggan repeat", eligibility: "repeat_customer", approval: "proposed", bps: 500, maxAmount: 30_000, stackable: false },
+  { id: "referral-25k", label: "Referral", eligibility: "referral", approval: "proposed", amount: 25_000, stackable: false },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -106,8 +159,10 @@ export const profitabilityPolicy = {
   targetContributionMarginBps: 4_000 as BasisPoints,
   minimumPriceRoundingStep: 5_000 as Rupiah,
   /**
-   * Planning allocation from master spec §9. These are assumptions for
-   * what-if analysis only — NOT compensation agreements or actual costs.
+   * Planning allocation (price list 2026-12-08 §16): target contribution margin
+   * at least 40%. These are assumptions for what-if analysis only — NOT
+   * compensation agreements or actual costs; validate with actual HPP.
+   * Never shown on customer pages.
    */
   planningAllocationBps: {
     company: 4_000,

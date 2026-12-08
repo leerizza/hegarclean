@@ -34,6 +34,10 @@ export function resolveTransport(
   if (!zone || zone.fee === null) {
     return { status: "quote", fee: null, reason: "Di luar zona standar, perlu penawaran khusus" };
   }
-  if (zone.fee === 0) return { status: "free", fee: 0, reason: `Zona ${zone.label}` };
-  return { status: "fee", fee: zone.fee, reason: `Zona ${zone.label}` };
+  const atThreshold =
+    policy.zoneFeeThreshold !== undefined && serviceSubtotalAfterDiscount >= policy.zoneFeeThreshold && zone.feeAtThreshold !== undefined;
+  const fee = atThreshold ? zone.feeAtThreshold! : zone.fee;
+  if (fee === null) return { status: "quote", fee: null, reason: "Di luar zona standar, perlu penawaran khusus" };
+  if (fee === 0) return { status: "free", fee: 0, reason: `Zona ${zone.label}` };
+  return { status: "fee", fee, reason: `Zona ${zone.label}` };
 }

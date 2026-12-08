@@ -19,7 +19,7 @@ export function ServiceCard({ service }: { service: Service }) {
         <p className="text-sm text-ink-muted">
           {price !== null ? (
             <>
-              Mulai{" "}
+              Mulai dari{" "}
               <span className="font-heading text-lg font-bold text-ink">
                 {formatRupiah(price)}
                 {cheapest && <span className="text-sm font-normal text-ink-muted">{unitSuffix(cheapest)}</span>}

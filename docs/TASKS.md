@@ -6,18 +6,22 @@
 |---|---|---|
 | ~~D1~~ | **Decided 2026-12-08:** existing prices stay. Master-spec sofa/kasur/karpet prices marked `rejected`; karpet stays per meter. | `src/data/catalog.ts` |
 | ~~D2~~ | **Decided 2026-12-08:** Rp150.000 furniture minimum order stays active. | `src/config/rules.ts` |
-| ~~D3~~ | **Decided 2026-12-08:** only Cuci Kursi opens now (kursi makan Rp40.000, kursi kantor Rp50.000). Cleaning rumah/kos/apartemen/pasca renovasi, kamar mandi, dapur and kaca stay hidden until the team and equipment are ready; subscriptions stay hidden with them. | `src/data/catalog.ts` |
+| ~~D3~~ | **Decided 2026-12-08:** Cuci Kursi first (kursi makan Rp40.000, kantor Rp50.000); later the same day the owner opened all cleaning services (team and equipment ready) with the master-spec prices, plus the 6 monthly subscriptions. Headboard and corporate volume prices stay proposed (corporate goes through quotations). | `src/data/catalog.ts`, `src/data/packages.ts` |
 | ~~D4~~ | **Decided 2026-12-08:** fixed bundles replaced by a combo discount: 2+ kinds of items (sofa, kasur, karpet, kursi) in one visit → 10% off; bantal/guling do not count as a kind. Capped so the order stays at the minimum order and keeps free transport it already had. The 5 old bundles stay hidden. | `comboDiscountRule` in `src/config/rules.ts` |
 | D5 | Verify Google review count/rating from the Business Profile (screenshot). | `verifiedClaims` in `src/config/site.ts` |
 | D6 | Confirm operating hours (closing time, days off). | `site.openingHoursText` + schema |
 | D7 | Satisfaction guarantee: offer it? On what written terms? | FAQ + terms |
-| D8 | Drop or rework "Diskon 15% follow IG & review GMaps" (incentivised reviews violate Google policy). | — |
+| ~~D8~~ | **Done:** the review-for-discount offer was never carried over; the 2026-12-08 price list confirms it stays removed. | — |
 | D9 | Additional areas from spec §7 (Antapani, Buahbatu, Arcamanik, Cibiru, Ujungberung, Pasteur, Cileunyi, Bojongsoang, Dago): which are actually served? | `verified` in `src/config/areas.ts` |
 | D10 | Custom domain (e.g. hegarclean.id?) — owned? Point to Vercel? | `NEXT_PUBLIC_SITE_URL` |
 | D11 | Provide real photos (team, before/after) and testimonials with customer consent. | `src/data/testimonials.ts`, `assets/images/src` |
 | D12 | Create a GA4 property and share the measurement ID; add Search Console verification token. | Vercel env vars |
 | D13 | Approve Postgres (Neon free tier via Vercel Marketplace) for Phase 2. | ARCHITECTURE.md |
 | D14 | Confirm Vercel plan (Hobby is non-commercial). | — |
+
+## Price list 2026-12-08 (owner)
+- Approved: all service prices (existing sofa/kasur/bantal/guling/jok kept; sofa kulit Rp125.000, kursi makan Rp45.000, kursi kantor Rp50.000, headboard Rp100.000, vacuum tungau Rp100.000/kasur; cleaning rumah/kos/apartemen/deep/specialized), monthly subscriptions, combo discount kept.
+- Draft until owner approval + HPP validation: karpet per m² (Rp35.000–60.000; Rp30.000/meter stays live), distance transport, surcharges, extra-worker fee, promos, bundles, corporate volume prices.
 
 ## Phase 1 — done
 - [x] Audit, docs (8 files)
@@ -44,7 +48,7 @@
 - [ ] Review and publish the 3 draft articles (`status: "published"` in `src/data/posts.ts`)
 - [x] Bundles → combo discount 10% (D4)
 - [ ] Portfolio & testimonials: real photos and consented quotes (D11)
-- [ ] Subscriptions: depend on general cleaning being operational (D3)
+- [x] Subscriptions opened with cleaning services (D3)
 - [ ] Printable/PDF quotation → moved to Phase 3 (needs the admin area to create quotations)
 
 ## Phase 1 — follow-ups

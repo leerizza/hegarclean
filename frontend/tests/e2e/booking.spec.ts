@@ -30,7 +30,7 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   await expect(page.locator("aside")).toContainText("Rp190.000");
 
   await page.getByLabel("Nama").fill("Rina");
-  await page.getByLabel("Area").selectOption("Cimahi");
+  await page.getByRole("combobox", { name: /^Area/ }).selectOption("Cimahi");
   await expect(submit).toBeEnabled();
 
   const popupPromise = context.waitForEvent("page");
@@ -48,8 +48,8 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   expect(text).toMatch(/Nomor booking: HC-\d{6}-[A-Z2-9]{4}/);
 });
 
-test("draft services and unknown pages return 404", async ({ page }) => {
-  for (const path of ["/jasa-cleaning/rumah", "/jasa-cleaning/dapur", "/area-layanan/dago"]) {
+test("unknown services and unverified areas return 404", async ({ page }) => {
+  for (const path of ["/jasa-cleaning/tidak-ada", "/cuci-gorden-palsu", "/area-layanan/dago"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(404);
   }
@@ -58,7 +58,7 @@ test("draft services and unknown pages return 404", async ({ page }) => {
 test("combo discount: two kinds of items get 10% off", async ({ page }) => {
   const kursi = await page.goto("/cuci-kursi");
   expect(kursi?.status()).toBe(200);
-  await expect(page.getByRole("table")).toContainText("Rp40.000");
+  await expect(page.getByRole("table")).toContainText("Rp45.000");
 
   await page.goto("/harga#estimasi");
   const summary = page.locator("aside");
@@ -72,10 +72,10 @@ test("combo discount: two kinds of items get 10% off", async ({ page }) => {
   await page.getByLabel("Jenis / ukuran").selectOption("kursi-makan");
   await page.getByRole("button", { name: "Tambah", exact: true }).click();
   await page.getByRole("button", { name: "Tambah Kursi makan" }).click();
-  // 190.000 + 80.000 = 270.000 → −27.000 → 243.000
+  // 190.000 + 90.000 = 280.000 → −28.000 → 252.000
   await expect(summary).toContainText("Hemat combo 10%");
-  await expect(summary).toContainText("Rp27.000");
-  await expect(summary).toContainText("Rp243.000");
+  await expect(summary).toContainText("Rp28.000");
+  await expect(summary).toContainText("Rp252.000");
 });
 
 test("service catalog search filters and shows an empty state", async ({ page }) => {

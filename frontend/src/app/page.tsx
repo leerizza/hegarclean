@@ -22,7 +22,7 @@ import { buildMetadata, faqSchema, localBusinessSchema } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Jasa Cuci Sofa, Kasur & Karpet Panggilan Bandung | Hegar Clean",
   description:
-    "Cuci sofa, kasur, karpet & jok mobil di rumah Anda — Bandung, Cimahi, Lembang. Harga per item tertulis, gratis transport order mulai Rp300.000. Pesan via WhatsApp.",
+    "Cuci sofa, kasur, karpet, kursi & jok mobil, plus cleaning rumah dan kos — Bandung, Cimahi, Lembang. Harga tertulis, gratis transport order Rp300.000+.",
   path: "/",
 });
 

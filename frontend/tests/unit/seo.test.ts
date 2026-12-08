@@ -14,12 +14,11 @@ describe("sitemap", () => {
   });
 
   it("includes the corporate pages", () => {
-    expect(paths).toEqual(expect.arrayContaining(["/corporate-cleaning", "/request-quotation"]));
+    expect(paths).toEqual(expect.arrayContaining(["/corporate-cleaning", "/request-quotation", "/langganan"]));
   });
 
   it("excludes thin placeholder pages and draft articles, and has no duplicates", () => {
     expect(paths).not.toContain("/paket-cleaning");
-    expect(paths).not.toContain("/langganan");
     expect(paths).not.toContain("/blog");
     expect(paths.some((p) => p.startsWith("/blog/"))).toBe(false);
     expect(new Set(paths).size).toBe(paths.length);
@@ -64,7 +63,7 @@ describe("structured data", () => {
   it("emits Service offers from approved prices only", () => {
     const sofa = publicServices().find((s) => s.id === "cuci-sofa")!;
     const schema = serviceSchema(sofa);
-    expect(schema.offers).toMatchObject({ "@type": "AggregateOffer", priceCurrency: "IDR", lowPrice: 95_000, highPrice: 450_000, offerCount: 6 });
+    expect(schema.offers).toMatchObject({ "@type": "AggregateOffer", priceCurrency: "IDR", lowPrice: 95_000, highPrice: 450_000, offerCount: 7 });
   });
 
   it("builds FAQPage entities", () => {

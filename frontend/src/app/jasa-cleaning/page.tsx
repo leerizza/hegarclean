@@ -7,9 +7,9 @@ import { formatRupiah } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Layanan Cuci Sofa, Kasur, Karpet & Jok Mobil Bandung",
+  title: "Layanan Cuci Furnitur & Cleaning Rumah Bandung",
   description:
-    "Semua layanan Hegar Clean di Bandung: cuci sofa, kasur & spring bed, karpet dan jok mobil panggilan. Bandingkan harga mulai dan pesan via WhatsApp.",
+    "Semua layanan Hegar Clean di Bandung: cuci sofa, kasur, karpet, kursi, jok mobil, cleaning rumah, kos dan apartemen. Bandingkan harga dan pesan via WhatsApp.",
   path: "/jasa-cleaning",
 });
 
@@ -19,7 +19,7 @@ export default function CatalogPage() {
     const item = visiblePrices(s).find((p) => p.amount === price);
     return {
       service: { id: s.id, name: s.name, summary: s.summary, path: s.path, category: s.category },
-      priceLabel: price !== null ? `Mulai ${formatRupiah(price)}${item ? unitSuffix(item) : ""}` : "Harga via konsultasi",
+      priceLabel: price !== null ? `Mulai dari ${formatRupiah(price)}${item ? unitSuffix(item) : ""}` : "Harga via konsultasi",
     };
   });
 

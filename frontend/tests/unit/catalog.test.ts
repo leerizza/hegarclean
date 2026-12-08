@@ -70,7 +70,8 @@ describe("catalog integrity", () => {
 describe("public visibility", () => {
   it("publishes only operational services with approved prices", () => {
     const pub = publicServices();
-    expect(pub.map((s) => s.id)).toEqual(["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-jok-mobil", "cuci-kursi"]);
+    // All services opened by the owner on 2026-12-08 (D3).
+    expect(pub.map((s) => s.id)).toEqual(services.map((s) => s.id));
     for (const s of pub) expect(s.status === "published" && s.operational).toBe(true);
     expect(visibleServices({ preview: false })).toEqual(pub);
   });
@@ -89,26 +90,27 @@ describe("public visibility", () => {
     expect(sp("cuci-jok-mobil")).toBe(80_000);
   });
 
-  it("shows drafts only in preview mode", () => {
-    const drafts = services.filter((s) => !isServicePublic(s));
-    expect(drafts.length).toBeGreaterThan(0);
+  it("hides draft and non-operational services", () => {
+    const base = services[0]!;
+    expect(isServicePublic(base)).toBe(true);
+    expect(isServicePublic({ ...base, status: "draft" })).toBe(false);
+    expect(isServicePublic({ ...base, operational: false })).toBe(false);
+    expect(isServicePublic({ ...base, prices: base.prices.map((p) => ({ ...p, approval: "proposed" as const })) })).toBe(false);
     expect(visibleServices({ preview: true }).length).toBe(services.length);
   });
 
   it("hides unapproved bundles and subscriptions", () => {
     expect(visibleBundles({ preview: false })).toEqual([]);
-    expect(visibleSubscriptions({ preview: false })).toEqual([]);
-    // Bundles built on owner-rejected prices are hidden even in preview until recomposed.
-    expect(visibleBundles({ preview: true }).map((b) => b.id)).toEqual(["paket-rumah-nyaman"]);
+    // Subscriptions approved by the owner on 2026-12-08.
+    expect(visibleSubscriptions({ preview: false })).toEqual(subscriptionPlans);
+    // Bundles are drafts (price list 2026-12-08): visible in preview only.
+    expect(visibleBundles({ preview: true }).map((b) => b.id)).toEqual(bundles.map((b) => b.id));
   });
 
   it("flags bundles that use rejected prices", () => {
-    expect(bundles.filter(bundleUsesRejectedPrice).map((b) => b.id)).toEqual([
-      "paket-anak-kos",
-      "paket-keluarga-sehat",
-      "paket-furniture-lengkap",
-      "paket-pindahan-studio",
-    ]);
+    expect(bundles.filter(bundleUsesRejectedPrice)).toEqual([]);
+    const legacy = { ...bundles[0]!, components: [{ serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 }] };
+    expect(bundleUsesRejectedPrice(legacy)).toBe(true);
   });
 
   it("never shows rejected prices, even in preview", () => {
@@ -118,8 +120,27 @@ describe("public visibility", () => {
 
 describe("package & subscription value", () => {
   it("never claims savings computed from unapproved component prices", () => {
-    for (const b of bundles) expect(bundleValue(b)).toEqual({ individualTotal: null, savings: null });
-    for (const p of subscriptionPlans) expect(subscriptionValue(p)).toEqual({ individualTotal: null, savings: null });
+    // Furniture Lengkap includes the draft karpet rate per m².
+    expect(bundleValue(bundles.find((b) => b.id === "paket-furniture-lengkap")!)).toEqual({ individualTotal: null, savings: null });
+    const kosBasic = subscriptionPlans.find((p) => p.id === "kos-basic")!;
+    expect(subscriptionValue({ ...kosBasic, baseVisitPriceItem: { serviceId: "cuci-karpet", priceItemId: "karpet-standar-m2" } })).toEqual({
+      individualTotal: null,
+      savings: null,
+    });
+  });
+
+  it("computes bundle normal prices and savings from active prices (price list 2026-12-08)", () => {
+    const v = (id: string) => bundleValue(bundles.find((b) => b.id === id)!);
+    expect(v("paket-anak-kos")).toEqual({ individualTotal: 370_000, savings: 31_000 });
+    expect(v("paket-rumah-nyaman")).toEqual({ individualTotal: 335_000, savings: 16_000 });
+    expect(v("paket-keluarga-sehat")).toEqual({ individualTotal: 580_000, savings: 41_000 });
+    expect(v("paket-pindahan-studio")).toEqual({ individualTotal: 620_000, savings: 51_000 });
+  });
+
+  it("shows honest subscription savings against single visits", () => {
+    // Kos Basic: 2 × Rp135.000 = Rp270.000 vs Rp249.000
+    expect(subscriptionValue(subscriptionPlans.find((p) => p.id === "kos-basic")!)).toEqual({ individualTotal: 270_000, savings: 21_000 });
+    for (const p of subscriptionPlans) expect(subscriptionValue(p).savings, p.id).toBeGreaterThan(0);
   });
 
   it("computes savings from approved prices and suppresses non-positive savings", () => {
