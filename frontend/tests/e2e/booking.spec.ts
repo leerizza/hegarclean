@@ -34,11 +34,13 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   const popupPromise = context.waitForEvent("page");
   await submit.click();
   const popup = await popupPromise;
-  const url = decodeURIComponent(popup.url());
-  expect(url).toContain("6281779944683");
-  expect(url).toContain("Nama: Rina");
-  expect(url).toContain("Estimasi harga: Rp190.000");
-  expect(url).toMatch(/Nomor booking: HC-\d{6}-[A-Z2-9]{4}/);
+  // wa.me redirects to api.whatsapp.com, which re-encodes spaces as "+"; read the parsed param.
+  const url = new URL(popup.url());
+  expect(url.href).toContain("6281779944683");
+  const text = url.searchParams.get("text") ?? "";
+  expect(text).toContain("Nama: Rina");
+  expect(text).toContain("Estimasi harga: Rp190.000");
+  expect(text).toMatch(/Nomor booking: HC-\d{6}-[A-Z2-9]{4}/);
 });
 
 test("draft services and unknown pages return 404", async ({ page }) => {
