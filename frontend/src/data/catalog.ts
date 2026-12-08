@@ -61,9 +61,9 @@ export const services: Service[] = [
       { id: "sofa-l-jumbo", label: "Sofa L jumbo", model: "per_unit", amount: 450_000, unit: "unit", approval: "approved" },
       { id: "sofabed-standard", label: "Sofabed standar", model: "per_unit", amount: 315_000, unit: "unit", approval: "approved" },
       { id: "sofabed-jumbo", label: "Sofabed jumbo", model: "per_unit", amount: 420_000, unit: "unit", approval: "approved" },
-      // Master spec §5 — proposed, conflicts with the approved per-dudukan price above.
-      { id: "sofa-kain", label: "Sofa kain", model: "per_unit", amount: 75_000, unit: "dudukan", approval: "proposed" },
-      { id: "sofa-kulit", label: "Sofa kulit", model: "per_unit", amount: 100_000, unit: "dudukan", approval: "proposed" },
+      // Master spec §5 prices — rejected by the owner on 2026-12-08 (existing prices stay).
+      { id: "sofa-kain", label: "Sofa kain", model: "per_unit", amount: 75_000, unit: "dudukan", approval: "rejected" },
+      { id: "sofa-kulit", label: "Sofa kulit", model: "per_unit", amount: 100_000, unit: "dudukan", approval: "rejected" },
     ],
     estimatedDuration: "± 30–45 menit untuk sofa 3 dudukan",
     inclusions: commonFurnitureInclusions,
@@ -113,12 +113,12 @@ export const services: Service[] = [
       { id: "kasur-200", label: "Kasur 200×200", model: "per_unit", amount: 335_000, unit: "kasur", approval: "approved" },
       { id: "bantal", label: "Bantal", model: "per_unit", amount: 19_000, unit: "buah", approval: "approved" },
       { id: "guling", label: "Guling", model: "per_unit", amount: 24_000, unit: "buah", approval: "approved" },
-      // Master spec §5 — proposed, conflicts with approved size-based prices above.
-      { id: "kasur-single", label: "Kasur single", model: "per_unit", amount: 125_000, unit: "kasur", approval: "proposed" },
-      { id: "kasur-double", label: "Kasur double", model: "per_unit", amount: 150_000, unit: "kasur", approval: "proposed" },
-      { id: "kasur-queen", label: "Kasur queen", model: "per_unit", amount: 175_000, unit: "kasur", approval: "proposed" },
-      { id: "kasur-king", label: "Kasur king", model: "per_unit", amount: 200_000, unit: "kasur", approval: "proposed" },
-      { id: "kasur-super-king", label: "Kasur super king", model: "per_unit", amount: 250_000, unit: "kasur", approval: "proposed" },
+      // Master spec §5 prices — rejected by the owner on 2026-12-08 (existing prices stay).
+      { id: "kasur-single", label: "Kasur single", model: "per_unit", amount: 125_000, unit: "kasur", approval: "rejected" },
+      { id: "kasur-double", label: "Kasur double", model: "per_unit", amount: 150_000, unit: "kasur", approval: "rejected" },
+      { id: "kasur-queen", label: "Kasur queen", model: "per_unit", amount: 175_000, unit: "kasur", approval: "rejected" },
+      { id: "kasur-king", label: "Kasur king", model: "per_unit", amount: 200_000, unit: "kasur", approval: "rejected" },
+      { id: "kasur-super-king", label: "Kasur super king", model: "per_unit", amount: 250_000, unit: "kasur", approval: "rejected" },
       { id: "headboard", label: "Headboard", model: "per_unit", amount: 100_000, unit: "unit", approval: "proposed" },
     ],
     estimatedDuration: "± 30–60 menit per kasur",
@@ -162,10 +162,10 @@ export const services: Service[] = [
     image: { src: "/images/living-room-1080.webp", alt: "Ruang tamu dengan karpet abu-abu di bawah meja kaca" },
     prices: [
       { id: "karpet-meter", label: "Karpet", model: "per_meter", amount: 30_000, unit: "meter", approval: "approved", qtyDecimals: 1 },
-      // Master spec §5 — proposed per-m² pricing, conflicts with approved per-meter pricing.
-      { id: "karpet-standar-m2", label: "Karpet standar", model: "per_m2", amount: 60_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
-      { id: "karpet-tebal-m2", label: "Karpet tebal", model: "per_m2", amount: 75_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
-      { id: "karpet-premium-m2", label: "Karpet premium", model: "per_m2", amount: 90_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
+      // Master spec §5 per-m² prices — rejected by the owner on 2026-12-08 (per-meter price stays).
+      { id: "karpet-standar-m2", label: "Karpet standar", model: "per_m2", amount: 60_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
+      { id: "karpet-tebal-m2", label: "Karpet tebal", model: "per_m2", amount: 75_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
+      { id: "karpet-premium-m2", label: "Karpet premium", model: "per_m2", amount: 90_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
     ],
     estimatedDuration: "Tergantung luas karpet",
     inclusions: commonFurnitureInclusions,

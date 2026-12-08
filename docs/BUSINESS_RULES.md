@@ -12,13 +12,14 @@ Source of truth: `frontend/src/config/rules.ts` (rules), `frontend/src/data/cata
 |---|---|---|
 | `approved` | Confirmed by owner (all prices from the previous live site) | yes |
 | `proposed` | Master-spec seed value awaiting owner review | no (preview only, badge "usulan") |
+| `rejected` | Reviewed and declined by the owner; kept as a record | never, not even in preview |
 
 `calculateQuote()` rejects `proposed` items unless explicitly allowed (preview). Client-supplied prices are ignored — the engine looks every price up by id.
 
 ## Service publication
 Public only if `status = published` **and** `operational = true` **and** at least one approved price. Currently: Cuci Sofa, Cuci Kasur & Spring Bed, Cuci Karpet, Cuci Jok Mobil.
 
-## Minimum order — `approved`
+## Minimum order — `approved` (confirmed by owner 2026-12-08)
 | Category | Minimum |
 |---|---|
 | General cleaning kos | Rp135.000 |

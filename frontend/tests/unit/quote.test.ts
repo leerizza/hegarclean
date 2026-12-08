@@ -9,9 +9,9 @@ const publicCtx: QuoteContext = { services, transportPolicy: liveTransportPolicy
 const draftCtx: QuoteContext = { ...publicCtx, allowProposedPrices: true };
 
 describe("minimum order", () => {
-  it("reproduces the master-spec example: kasur single Rp125.000 → short Rp25.000", () => {
-    const q = calculateQuote({ lines: [{ serviceId: "cuci-kasur", priceItemId: "kasur-single", quantity: 1 }] }, draftCtx);
-    expect(q.minimumOrder).toMatchObject({ required: 150_000, subtotal: 125_000, shortfall: 25_000, satisfied: false });
+  it("reports the shortfall below the furniture minimum (spec §6 example, approved prices)", () => {
+    const q = calculateQuote({ lines: [{ serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity: 1 }] }, publicCtx);
+    expect(q.minimumOrder).toMatchObject({ required: 150_000, subtotal: 95_000, shortfall: 55_000, satisfied: false });
     expect(q.valid).toBe(false);
     expect(q.errors).toContain("Minimum pemesanan belum terpenuhi");
   });
@@ -82,10 +82,18 @@ describe("minimum order", () => {
 
 describe("price integrity", () => {
   it("never activates proposed prices on the public site", () => {
-    const q = calculateQuote({ lines: [{ serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 }] }, publicCtx);
+    const q = calculateQuote({ lines: [{ serviceId: "cuci-kasur", priceItemId: "headboard", quantity: 1 }] }, publicCtx);
     expect(q.valid).toBe(false);
     expect(q.errors[0]).toMatch(/belum disetujui/);
     expect(q.lines).toHaveLength(0);
+  });
+
+  it("rejects owner-rejected prices even in preview", () => {
+    for (const id of ["sofa-kain", "kasur-queen", "karpet-standar-m2"]) {
+      const serviceId = id.startsWith("sofa") ? "cuci-sofa" : id.startsWith("kasur") ? "cuci-kasur" : "cuci-karpet";
+      const q = calculateQuote({ lines: [{ serviceId, priceItemId: id, quantity: 1 }] }, draftCtx);
+      expect(q.errors[0], id).toMatch(/tidak berlaku/);
+    }
   });
 
   it("ignores any client-supplied price and uses the catalog", () => {
@@ -126,8 +134,8 @@ describe("quantity validation", () => {
   });
 
   it("calculates square meters", () => {
-    const q = calculateQuote(line("karpet-standar-m2", 4, "cuci-karpet"), draftCtx);
-    expect(q.serviceSubtotal).toBe(240_000);
+    const q = calculateQuote(line("kaca-m2", 4.5, "cleaning-khusus-lain"), draftCtx);
+    expect(q.serviceSubtotal).toBe(90_000);
   });
 
   it("caps absurd quantities", () => {

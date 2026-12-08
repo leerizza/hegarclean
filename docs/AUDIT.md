@@ -38,7 +38,10 @@ _Audit date: 8 December 2026 · Branch: `feature/hegarclean-growth-platform` · 
 | "Diskon 15% follow IG & review GMaps" | Review-gated incentive; Google's policies prohibit incentivised reviews | Not carried over. Recommend dropping or decoupling from reviews. |
 | Opening hours "Mo-Sa 08:00-17:00" (schema) vs "Buka jam 08.00" (UI) | Inconsistent | Only "mulai pukul 08.00" shown; closing time omitted until confirmed. |
 
-## 4. Pricing discrepancies (owner review required)
+## 4. Pricing discrepancies
+
+> **Owner decision 2026-12-08:** existing prices stay. The master-spec sofa, kasur and karpet prices below are now `rejected` (kept as a record, never shown).
+
 
 Approved prices (previous live site) are preserved and shown. Master-spec prices are stored as `proposed` and never displayed publicly.
 

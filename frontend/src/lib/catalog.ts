@@ -15,6 +15,7 @@ export interface VisibilityOptions {
 const previewDefault = () => env.previewDrafts;
 
 export function isPriceVisible(item: PriceItem, opts: VisibilityOptions = {}): boolean {
+  if (item.approval === "rejected") return false;
   return item.approval === "approved" || (opts.preview ?? previewDefault());
 }
 
@@ -116,10 +117,17 @@ export function subscriptionValue(plan: SubscriptionPlan): BundleValue {
   return { individualTotal: total, savings: savings > 0 ? savings : null };
 }
 
+/** True when a bundle is built on a price the owner rejected — it must be recomposed before it can be offered. */
+export function bundleUsesRejectedPrice(bundle: BundlePackage): boolean {
+  return bundle.components.some((c) => findItem(c.serviceId, c.priceItemId)?.approval === "rejected");
+}
+
 export function visibleBundles(opts: VisibilityOptions = {}): BundlePackage[] {
-  return bundles.filter((b) => b.approval === "approved" || (opts.preview ?? previewDefault()));
+  return bundles.filter(
+    (b) => b.approval !== "rejected" && !bundleUsesRejectedPrice(b) && (b.approval === "approved" || (opts.preview ?? previewDefault())),
+  );
 }
 
 export function visibleSubscriptions(opts: VisibilityOptions = {}): SubscriptionPlan[] {
-  return subscriptionPlans.filter((p) => p.approval === "approved" || (opts.preview ?? previewDefault()));
+  return subscriptionPlans.filter((p) => p.approval !== "rejected" && (p.approval === "approved" || (opts.preview ?? previewDefault())));
 }

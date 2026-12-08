@@ -15,8 +15,9 @@ export type PublishStatus = "published" | "draft";
 /**
  * approved  – price/rule confirmed by the owner and safe to show customers.
  * proposed  – seed value from the master spec awaiting owner review. Never shown publicly.
+ * rejected  – reviewed and declined by the owner. Kept as a record; never shown, not even in preview.
  */
-export type ApprovalStatus = "approved" | "proposed";
+export type ApprovalStatus = "approved" | "proposed" | "rejected";
 
 export type PricingModel =
   | "fixed" // flat price per job/item

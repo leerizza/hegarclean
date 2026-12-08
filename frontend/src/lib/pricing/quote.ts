@@ -86,6 +86,7 @@ function findPriceItem(ctx: QuoteContext, line: OrderLineInput): { service: Serv
   if (!service) return `Layanan tidak dikenal: ${line.serviceId}`;
   const item = service.prices.find((p) => p.id === line.priceItemId);
   if (!item) return `Item harga tidak dikenal: ${line.priceItemId}`;
+  if (item.approval === "rejected") return `Harga "${item.label}" tidak berlaku`;
   if (item.approval !== "approved" && !ctx.allowProposedPrices) {
     return `Harga "${item.label}" belum disetujui`;
   }
@@ -219,7 +220,7 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
       errors.push(`Biaya tambahan tidak dikenal: ${s.ruleId}`);
       continue;
     }
-    if (rule.approval !== "approved" && !ctx.allowProposedPrices) {
+    if (rule.approval === "rejected" || (rule.approval !== "approved" && !ctx.allowProposedPrices)) {
       errors.push(`Biaya tambahan "${rule.label}" belum disetujui`);
       continue;
     }

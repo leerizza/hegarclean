@@ -3,6 +3,7 @@ import { minimumOrderRules } from "@/config/rules";
 import { services } from "@/data/catalog";
 import { bundles, corporatePriceItems, subscriptionPlans } from "@/data/packages";
 import {
+  bundleUsesRejectedPrice,
   bundleValue,
   getServiceById,
   isServicePublic,
@@ -97,7 +98,21 @@ describe("public visibility", () => {
   it("hides unapproved bundles and subscriptions", () => {
     expect(visibleBundles({ preview: false })).toEqual([]);
     expect(visibleSubscriptions({ preview: false })).toEqual([]);
-    expect(visibleBundles({ preview: true })).toHaveLength(5);
+    // Bundles built on owner-rejected prices are hidden even in preview until recomposed.
+    expect(visibleBundles({ preview: true }).map((b) => b.id)).toEqual(["paket-rumah-nyaman"]);
+  });
+
+  it("flags bundles that use rejected prices", () => {
+    expect(bundles.filter(bundleUsesRejectedPrice).map((b) => b.id)).toEqual([
+      "paket-anak-kos",
+      "paket-keluarga-sehat",
+      "paket-furniture-lengkap",
+      "paket-pindahan-studio",
+    ]);
+  });
+
+  it("never shows rejected prices, even in preview", () => {
+    for (const s of services) for (const p of visiblePrices(s, { preview: true })) expect(p.approval, p.id).not.toBe("rejected");
   });
 });
 

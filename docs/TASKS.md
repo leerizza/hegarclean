@@ -4,10 +4,10 @@
 
 | # | Decision | Where it lands |
 |---|---|---|
-| D1 | Approve or reject each master-spec price vs current price (sofa, kasur, karpet — see AUDIT §4). Karpet: keep per-meter or switch to per-m²? | `approval` in `src/data/catalog.ts` |
-| D2 | Confirm the Rp150.000 furniture minimum order (new — the old site had none). One jok mobil or one sofa seat is now below it. | `minimumOrderPolicy.approval` in `src/config/rules.ts` |
+| ~~D1~~ | **Decided 2026-12-08:** existing prices stay. Master-spec sofa/kasur/karpet prices marked `rejected`; karpet stays per meter. | `src/data/catalog.ts` |
+| ~~D2~~ | **Decided 2026-12-08:** Rp150.000 furniture minimum order stays active. | `src/config/rules.ts` |
 | D3 | Which additional services can the team deliver today (general/deep cleaning, kos, apartemen, kamar mandi, dapur, pasca renovasi, kursi, kaca, gorden)? With how many workers and what equipment? | `status`/`operational` per service |
-| D4 | Approve bundles and subscriptions — only after D1, since savings must be computed from approved prices. | `src/data/packages.ts` |
+| D4 | Bundles: 4 of 5 were built on the now-rejected prices (Anak Kos, Keluarga Sehat, Furniture Lengkap, Pindahan Studio) and are hidden until recomposed with existing prices and a new package price. Subscriptions depend on general cleaning being operational (D3). | `src/data/packages.ts` |
 | D5 | Verify Google review count/rating from the Business Profile (screenshot). | `verifiedClaims` in `src/config/site.ts` |
 | D6 | Confirm operating hours (closing time, days off). | `site.openingHoursText` + schema |
 | D7 | Satisfaction guarantee: offer it? On what written terms? | FAQ + terms |
