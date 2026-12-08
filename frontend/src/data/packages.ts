@@ -91,12 +91,12 @@ export interface SubscriptionPlan {
 }
 
 export const subscriptionPlans: SubscriptionPlan[] = [
-  { id: "kos-basic", name: "Kos Basic", visitsPerMonth: 2, hoursPerVisit: 2, price: 249_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-kos", priceItemId: "kos-2j" } },
-  { id: "kos-premium", name: "Kos Premium", visitsPerMonth: 4, hoursPerVisit: 2, price: 479_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-kos", priceItemId: "kos-2j" } },
-  { id: "home-basic", name: "Home Basic", visitsPerMonth: 4, hoursPerVisit: 3, price: 729_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-3j" } },
-  { id: "home-premium", name: "Home Premium", visitsPerMonth: 4, hoursPerVisit: 4, price: 899_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-4j" } },
-  { id: "home-executive", name: "Home Executive", visitsPerMonth: 4, hoursPerVisit: 6, price: 1_299_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-6j" } },
-  { id: "home-ultimate", name: "Home Ultimate", visitsPerMonth: 4, hoursPerVisit: 8, price: 1_699_000, approval: "proposed", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-8j" } },
+  { id: "kos-basic", name: "Kos Basic", visitsPerMonth: 2, hoursPerVisit: 2, price: 249_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-kos", priceItemId: "kos-2j" } },
+  { id: "kos-premium", name: "Kos Premium", visitsPerMonth: 4, hoursPerVisit: 2, price: 479_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-kos", priceItemId: "kos-2j" } },
+  { id: "home-basic", name: "Home Basic", visitsPerMonth: 4, hoursPerVisit: 3, price: 729_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-3j" } },
+  { id: "home-premium", name: "Home Premium", visitsPerMonth: 4, hoursPerVisit: 4, price: 899_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-4j" } },
+  { id: "home-executive", name: "Home Executive", visitsPerMonth: 4, hoursPerVisit: 6, price: 1_299_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-6j" } },
+  { id: "home-ultimate", name: "Home Ultimate", visitsPerMonth: 4, hoursPerVisit: 8, price: 1_699_000, approval: "approved", baseVisitPriceItem: { serviceId: "cleaning-rumah", priceItemId: "rumah-8j" } },
 ];
 
 /** Corporate volume pricing (master spec §5). Tiers: minimum quantity → unit price. */

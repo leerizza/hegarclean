@@ -48,8 +48,8 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   expect(text).toMatch(/Nomor booking: HC-\d{6}-[A-Z2-9]{4}/);
 });
 
-test("draft services and unknown pages return 404", async ({ page }) => {
-  for (const path of ["/jasa-cleaning/rumah", "/jasa-cleaning/dapur", "/area-layanan/dago"]) {
+test("unknown services and unverified areas return 404", async ({ page }) => {
+  for (const path of ["/jasa-cleaning/tidak-ada", "/cuci-gorden-palsu", "/area-layanan/dago"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(404);
   }

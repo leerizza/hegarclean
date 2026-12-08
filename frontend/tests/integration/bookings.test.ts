@@ -100,11 +100,11 @@ describe("POST /api/bookings", () => {
     expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
   });
 
-  it("rejects proposed, rejected, draft and unknown items", async () => {
+  it("rejects proposed, rejected, orphan add-on and unknown items", async () => {
     for (const line of [
       { serviceId: "cuci-kasur", priceItemId: "headboard", quantity: 2 },
       { serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 },
-      { serviceId: "cleaning-rumah", priceItemId: "rumah-4j", quantity: 1 },
+      { serviceId: "cleaning-rumah", priceItemId: "tambah-1j", quantity: 1 }, // add-on without its base item
       { serviceId: "cuci-sofa", priceItemId: "x", quantity: 2 },
     ]) {
       expect((await handleCreateBooking({ lines: [line, sofa(2)] }, ctx())).status, line.priceItemId).toBe(422);

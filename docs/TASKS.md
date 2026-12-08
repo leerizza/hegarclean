@@ -6,7 +6,7 @@
 |---|---|---|
 | ~~D1~~ | **Decided 2026-12-08:** existing prices stay. Master-spec sofa/kasur/karpet prices marked `rejected`; karpet stays per meter. | `src/data/catalog.ts` |
 | ~~D2~~ | **Decided 2026-12-08:** Rp150.000 furniture minimum order stays active. | `src/config/rules.ts` |
-| ~~D3~~ | **Decided 2026-12-08:** only Cuci Kursi opens now (kursi makan Rp40.000, kursi kantor Rp50.000). Cleaning rumah/kos/apartemen/pasca renovasi, kamar mandi, dapur and kaca stay hidden until the team and equipment are ready; subscriptions stay hidden with them. | `src/data/catalog.ts` |
+| ~~D3~~ | **Decided 2026-12-08:** Cuci Kursi first (kursi makan Rp40.000, kantor Rp50.000); later the same day the owner opened all cleaning services (team and equipment ready) with the master-spec prices, plus the 6 monthly subscriptions. Headboard and corporate volume prices stay proposed (corporate goes through quotations). | `src/data/catalog.ts`, `src/data/packages.ts` |
 | ~~D4~~ | **Decided 2026-12-08:** fixed bundles replaced by a combo discount: 2+ kinds of items (sofa, kasur, karpet, kursi) in one visit → 10% off; bantal/guling do not count as a kind. Capped so the order stays at the minimum order and keeps free transport it already had. The 5 old bundles stay hidden. | `comboDiscountRule` in `src/config/rules.ts` |
 | D5 | Verify Google review count/rating from the Business Profile (screenshot). | `verifiedClaims` in `src/config/site.ts` |
 | D6 | Confirm operating hours (closing time, days off). | `site.openingHoursText` + schema |
@@ -44,7 +44,7 @@
 - [ ] Review and publish the 3 draft articles (`status: "published"` in `src/data/posts.ts`)
 - [x] Bundles → combo discount 10% (D4)
 - [ ] Portfolio & testimonials: real photos and consented quotes (D11)
-- [ ] Subscriptions: depend on general cleaning being operational (D3)
+- [x] Subscriptions opened with cleaning services (D3)
 - [ ] Printable/PDF quotation → moved to Phase 3 (needs the admin area to create quotations)
 
 ## Phase 1 — follow-ups
