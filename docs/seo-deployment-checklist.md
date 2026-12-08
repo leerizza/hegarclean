@@ -7,7 +7,7 @@
 - [ ] Owner checks `/tentang-kami` and the footer on the Vercel preview
 
 ## Right after merge (developer)
-- [ ] `curl https://hegarclean-bandung.vercel.app/robots.txt`: training group present, `*` allows `/`
+- [ ] `curl https://hegarclean.site/robots.txt`: training group present, `*` allows `/`
 - [ ] `/sitemap.xml` lists 25 URLs (incl. `/tentang-kami`) with `lastmod` 2026-12-08, not today's time
 - [ ] `/llms.txt` returns text, no street address
 - [ ] Google **Rich Results Test** on `/`, `/harga`, `/cuci-sofa`, `/tentang-kami`: no errors (warnings for optional fields are acceptable)
@@ -20,17 +20,19 @@
 3. **Bing Webmaster Tools**: the easiest route is "Import from Google Search Console". If verifying separately, choose the meta tag and copy the `content` → `NEXT_PUBLIC_BING_VERIFICATION`.
 4. Redeploy production (NEXT_PUBLIC_* values are built in): push an empty commit to `main` or use "Redeploy" on the production deployment.
 5. Click **Verify** in Search Console and Bing.
-6. Submit `https://hegarclean-bandung.vercel.app/sitemap.xml` in both.
+6. Submit `https://hegarclean.site/sitemap.xml` in both.
 7. Search Console → URL Inspection → request indexing for `/`, `/harga`, `/cuci-sofa`, `/cuci-kasur`, `/cuci-karpet`, `/tentang-kami`.
 8. Search Console settings: leave "Search generative AI features" **on** (needed for AI Overviews / AI Mode).
 
 Never invent or copy IDs from elsewhere: each value must come from the owner's own accounts.
 
-## Custom domain (when decided)
-1. Buy the domain; add it in Vercel → Domains; make it **primary** (the `.vercel.app` host then 308-redirects).
-2. Set `NEXT_PUBLIC_SITE_URL` to the new origin, redeploy.
-3. New Search Console + Bing properties; submit the sitemap; the old host's redirects carry the signals.
-4. Update GBP website, Instagram bio and every profile in `local-seo-checklist.md` §4.
+## Custom domain: `hegarclean.site` (2026-12-08)
+- [x] Bought at Hostinger; nameservers `ns1/ns2.vercel-dns.com`
+- [x] Vercel `hegarclean-wgcr` domains: `hegarclean.site` serves; `www.hegarclean.site` and `hegarclean-bandung.vercel.app` 308-redirect to it (path kept)
+- [x] `https://hegarclean.site` is the default in `src/config/env.ts`, so canonical/sitemap/JSON-LD are correct even without `NEXT_PUBLIC_SITE_URL`
+- [ ] Search Console: add a **Domain** property `hegarclean.site` (TXT record in Vercel DNS); Bing: import from Search Console; submit `https://hegarclean.site/sitemap.xml`
+- [ ] GA4 web stream URL = `https://hegarclean.site`
+- [ ] Update GBP website, Instagram bio and every profile in `local-seo-checklist.md` §4
 
 ## When content changes later
 - Bump `CONTENT_UPDATED` in `src/lib/sitemap.ts` (or the post's `updatedAt`) only when the visible content changes.

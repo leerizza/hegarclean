@@ -36,10 +36,10 @@ describe("sitemap", () => {
 describe("metadata", () => {
   it("sets canonical, robots and Open Graph per page", () => {
     const m = buildMetadata({ title: "Daftar Harga", description: "desc", path: "/harga" });
-    expect(m.alternates?.canonical).toBe("https://hegarclean-bandung.vercel.app/harga");
+    expect(m.alternates?.canonical).toBe("https://hegarclean.site/harga");
     expect(m.robots).toEqual({ index: true, follow: true });
     expect(m.title).toEqual({ absolute: "Daftar Harga | Hegar Clean" });
-    expect(m.openGraph?.url).toBe("https://hegarclean-bandung.vercel.app/harga");
+    expect(m.openGraph?.url).toBe("https://hegarclean.site/harga");
   });
 
   it("noindexes on request", () => {
