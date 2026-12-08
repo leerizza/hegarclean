@@ -27,10 +27,10 @@ export const serviceAreas: ServiceArea[] = [
     landingPage: true,
     districts: ["Sukajadi", "Setiabudi", "Sukasari", "Cidadap", "Coblong (Dago)", "Cicendo", "Bandung Wetan", "Sumur Bandung"],
     intro:
-      "Tim Hegar Clean berangkat dari Sariwangi, sehingga Bandung bagian utara dan tengah seperti Setiabudi, Sukajadi dan Dago bisa kami jangkau dengan cepat. Untuk wilayah timur dan selatan Bandung, jadwal dan biaya transport dikonfirmasi admin terlebih dulu.",
+      "Tim kami berangkat dari Sariwangi, jadi Bandung bagian utara dan tengah seperti Setiabudi, Sukajadi, dan Dago lebih mudah dijangkau. Untuk Bandung timur dan selatan, jadwal dan biaya transport dikonfirmasi admin dulu.",
     notes: [
-      "Cocok untuk rumah tapak, kos dan apartemen — tim membawa mesin ekstraksi dan vakum sendiri.",
-      "Untuk apartemen, mohon informasikan aturan pengelola (jam kerja, lift barang, izin masuk) saat booking.",
+      "Bisa untuk rumah, kos, dan apartemen. Tim membawa mesin ekstraksi dan vakum sendiri.",
+      "Untuk apartemen, sampaikan aturan pengelola gedung (jam kerja, lift barang, izin masuk) saat memesan.",
     ],
   },
   {
@@ -40,8 +40,8 @@ export const serviceAreas: ServiceArea[] = [
     landingPage: true,
     districts: ["Cimahi Utara", "Cimahi Tengah", "Cimahi Selatan"],
     intro:
-      "Cimahi berada dekat dengan basecamp kami di Bandung Barat. Layanan cuci sofa, kasur, karpet dan jok mobil tersedia untuk rumah maupun kos di Cimahi Utara, Tengah dan Selatan.",
-    notes: ["Order mulai Rp300.000 bebas ongkos transport; di bawah itu ongkos dikonfirmasi admin sesuai alamat."],
+      "Cimahi dekat dengan basecamp kami di Bandung Barat. Cuci sofa, kasur, karpet, dan jok mobil tersedia untuk rumah dan kos di Cimahi Utara, Cimahi Tengah, dan Cimahi Selatan.",
+    notes: ["Gratis biaya transport untuk pesanan mulai Rp300.000. Di bawah itu, biaya transport dikonfirmasi admin sesuai alamat."],
   },
   {
     slug: "lembang",
@@ -50,10 +50,10 @@ export const serviceAreas: ServiceArea[] = [
     landingPage: true,
     districts: ["Lembang", "Cikole", "Jayagiri", "Gudangkahuripan", "Kayuambon"],
     intro:
-      "Udara Lembang yang lembap membuat sofa, kasur dan karpet lebih mudah berbau apak dan berjamur. Kami melayani rumah, villa dan penginapan di Lembang dengan proses ekstraksi yang menyisakan kelembapan seminimal mungkin.",
+      "Udara Lembang yang dingin dan lembap membuat sofa, kasur, dan karpet lebih mudah berbau apak. Kami melayani rumah, villa, dan penginapan di Lembang. Mesin ekstraksi langsung menyedot kembali air cucian, jadi sisa kelembapannya lebih sedikit.",
     notes: [
-      "Villa dan penginapan dengan banyak kasur atau sofa: kirim jumlah unit via WhatsApp agar kami siapkan tim dan waktu yang cukup.",
-      "Waktu kering bisa lebih lama di cuaca dingin; buka jendela atau nyalakan kipas setelah pencucian.",
+      "Untuk villa atau penginapan dengan banyak kasur atau sofa, kirim jumlah unitnya lewat WhatsApp supaya kami bisa menyiapkan tim dan waktu yang cukup.",
+      "Di cuaca dingin, waktu kering bisa lebih lama. Buka jendela atau nyalakan kipas setelah pencucian.",
     ],
   },
   { slug: "padalarang", name: "Padalarang", verified: true, landingPage: false, districts: [] },

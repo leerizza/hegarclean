@@ -20,13 +20,13 @@ describe("whatsapp", () => {
     const msg = templates.booking({
       name: "Rina",
       address: "Jl. Setiabudi, Kota Bandung",
-      lines: [{ label: "Cuci Sofa — Sofa standar", quantity: 3, unit: "dudukan" }],
+      lines: [{ label: "Cuci Sofa: Sofa standar", quantity: 3, unit: "dudukan" }],
       date: "2026-12-12",
       time: "09:00",
       estimate: 285_000,
       reference: "HC-261212-ABCD",
     });
-    for (const part of ["Nama: Rina", "Alamat: Jl. Setiabudi", "Layanan:", "- Cuci Sofa — Sofa standar × 3 dudukan", "Tanggal: 2026-12-12", "Jam: 09:00", "Estimasi harga: Rp285.000", "Nomor booking: HC-261212-ABCD", "Mohon konfirmasi jadwal dan harga final"]) {
+    for (const part of ["Nama: Rina", "Alamat: Jl. Setiabudi", "Layanan:", "- Cuci Sofa: Sofa standar × 3 dudukan", "Tanggal: 2026-12-12", "Jam: 09:00", "Perkiraan biaya: Rp285.000", "Nomor pemesanan: HC-261212-ABCD", "Mohon konfirmasi jadwal dan harga akhirnya"]) {
       expect(msg).toContain(part);
     }
   });

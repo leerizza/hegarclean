@@ -13,7 +13,7 @@ describe("minimum order", () => {
     const q = calculateQuote({ lines: [{ serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity: 1 }] }, publicCtx);
     expect(q.minimumOrder).toMatchObject({ required: 150_000, subtotal: 95_000, shortfall: 55_000, satisfied: false });
     expect(q.valid).toBe(false);
-    expect(q.errors).toContain("Minimum pemesanan belum terpenuhi");
+    expect(q.errors).toContain("Minimal pemesanan belum terpenuhi");
   });
 
   it("applies the minimum per visit, not per item", () => {

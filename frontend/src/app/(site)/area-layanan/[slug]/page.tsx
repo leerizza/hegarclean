@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { FaqList } from "@/components/sections/FaqList";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ServiceGrid } from "@/components/sections/ServiceCard";
 import { JsonLd } from "@/components/site/JsonLd";
 import { areaLandingPages } from "@/config/areas";
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: Props) {
   const area = findArea(slug);
   if (!area) return {};
   return buildMetadata({
-    title: `Jasa Cuci Sofa, Kasur & Karpet di ${area.name}`,
-    description: `Cuci sofa, kasur, karpet dan jok mobil panggilan di ${area.name}. ${area.intro?.split(". ")[0] ?? ""}.`.slice(0, 158),
+    title: `Jasa Cuci Sofa, Kasur, dan Karpet di ${area.name}`,
+    description: `Cuci sofa, kasur, karpet, dan jok mobil panggilan di ${area.name}. ${area.intro?.split(". ")[0] ?? ""}.`.slice(0, 158),
     path: `/area-layanan/${area.slug}`,
   });
 }
@@ -40,8 +41,8 @@ export default async function AreaPage({ params }: Props) {
   const faqs: FaqItem[] = [
     { q: `Apakah ada biaya transport ke ${area.name}?`, a: liveTransportPolicy.customerNote },
     {
-      q: `Berapa lama jadwal di ${area.name} bisa dikonfirmasi?`,
-      a: "Admin membalas WhatsApp pada jam operasional dan mengonfirmasi slot yang tersedia. Pesan lebih awal untuk akhir pekan.",
+      q: `Kapan jadwal di ${area.name} bisa dipastikan?`,
+      a: "Admin membalas WhatsApp pada jam kerja dan memberi tahu jadwal yang masih kosong. Untuk akhir pekan, sebaiknya pesan lebih awal.",
     },
   ];
 
@@ -53,8 +54,8 @@ export default async function AreaPage({ params }: Props) {
           { name: area.name, path: `/area-layanan/${area.slug}` },
         ]}
       />
-      <section className="container py-8 lg:py-12">
-        <h1 className="text-4xl font-bold sm:text-5xl">Cuci Sofa, Kasur & Karpet di {area.name}</h1>
+      <section className="container pb-14 pt-6 lg:pb-16 lg:pt-10">
+        <h1 className="text-4xl sm:text-5xl">Cuci Sofa, Kasur, dan Karpet di {area.name}</h1>
         {area.intro && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink-muted">{area.intro}</p>}
         {area.districts.length > 0 && (
           <p className="mt-4 text-sm text-ink-muted">
@@ -69,20 +70,20 @@ export default async function AreaPage({ params }: Props) {
           </ul>
         )}
       </section>
-      <section className="section bg-slate-50" aria-labelledby="layanan-area">
+      <section className="section bg-paper" aria-labelledby="layanan-area">
         <div className="container">
-          <h2 id="layanan-area" className="mb-6 text-2xl font-bold">
-            Layanan tersedia di {area.name}
-          </h2>
+          <SectionHeading id="layanan-area" title={`Layanan di ${area.name}`} />
           <ServiceGrid services={publicServices()} />
         </div>
       </section>
       <section className="section" aria-labelledby="faq-area">
-        <div className="container max-w-3xl">
-          <h2 id="faq-area" className="mb-6 text-2xl font-bold">
-            Pertanyaan pelanggan di {area.name}
+        <div className="container grid gap-6 lg:grid-cols-12">
+          <h2 id="faq-area" className="text-2xl lg:col-span-4">
+            Pertanyaan tentang layanan di {area.name}
           </h2>
-          <FaqList faqs={faqs} />
+          <div className="lg:col-span-8">
+            <FaqList faqs={faqs} />
+          </div>
         </div>
       </section>
       <FinalCta />

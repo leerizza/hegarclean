@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
 import { verifiedAreas } from "@/config/areas";
 import { liveTransportPolicy } from "@/config/rules";
 import { SectionHeading } from "./SectionHeading";
@@ -10,32 +9,28 @@ export function Coverage() {
       <div className="container">
         <SectionHeading
           id="area-layanan"
-          eyebrow="Area layanan"
-          title="Melayani Bandung Raya bagian utara & barat"
-          intro={liveTransportPolicy.customerNote}
+          title="Area layanan"
+          intro={`Tim berangkat dari Sariwangi, Parongpong. ${liveTransportPolicy.customerNote}`}
         />
-        <ul className="flex flex-wrap gap-2">
+        <ul className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
           {verifiedAreas().map((a) => (
-            <li key={a.slug}>
+            <li key={a.slug} className="text-lg font-bold">
               {a.landingPage ? (
-                <Link
-                  href={`/area-layanan/${a.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-light px-4 py-2 text-sm font-medium text-brand hover:border-brand"
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                <Link href={`/area-layanan/${a.slug}`} className="link">
                   {a.name}
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-sm text-ink-muted">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  {a.name}
-                </span>
+                a.name
               )}
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-ink-muted">
-          Di luar area ini? <Link href="/area-layanan" className="font-semibold text-brand hover:underline">Lihat detail area</Link> atau tanyakan via WhatsApp.
+        <p className="mt-6 text-sm text-ink-muted">
+          Alamat di luar daftar ini? Tanyakan dulu lewat WhatsApp, atau{" "}
+          <Link href="/area-layanan" className="link">
+            lihat rincian area
+          </Link>
+          .
         </p>
       </div>
     </section>

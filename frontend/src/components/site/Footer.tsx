@@ -6,14 +6,15 @@ import { publicServices } from "@/lib/catalog";
 export function Footer() {
   const services = publicServices();
   return (
-    <footer className="bg-ink pb-24 text-slate-300 sm:pb-0">
-      <div className="container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <p className="font-heading text-lg font-bold text-white">{site.name}</p>
-          <p className="mt-3 text-sm leading-relaxed text-slate-400">{site.description}</p>
+    <footer className="bg-ink pb-24 text-white/75 sm:pb-0">
+      <div className="container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <p className="text-lg font-extrabold text-white">{site.name}</p>
+          <p className="mt-1 text-sm italic text-white/60">{site.tagline}</p>
+          <p className="mt-4 text-sm leading-relaxed">{site.description}</p>
         </div>
-        <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">Layanan</h2>
+        <div className="lg:col-span-3">
+          <h2 className="mb-3 text-sm font-bold text-white">Layanan</h2>
           <ul className="space-y-2 text-sm">
             {services.map((s) => (
               <li key={s.id}>
@@ -24,13 +25,13 @@ export function Footer() {
             ))}
             <li>
               <Link href="/harga" className="hover:text-white">
-                Daftar Harga
+                Daftar harga
               </Link>
             </li>
           </ul>
         </div>
-        <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">Area Layanan</h2>
+        <div className="lg:col-span-2">
+          <h2 className="mb-3 text-sm font-bold text-white">Area layanan</h2>
           <ul className="space-y-2 text-sm">
             {verifiedAreas().map((a) => (
               <li key={a.slug}>
@@ -45,11 +46,12 @@ export function Footer() {
             ))}
           </ul>
         </div>
-        <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">Kontak</h2>
+        <div className="lg:col-span-3">
+          <h2 className="mb-3 text-sm font-bold text-white">Kontak</h2>
           <address className="space-y-2 text-sm not-italic">
             <p>
-              <a href={`tel:${site.phoneE164}`} className="hover:text-white">
+              Telepon/WhatsApp{" "}
+              <a href={`tel:${site.phoneE164}`} className="num font-semibold text-white hover:underline">
                 {site.phoneDisplay}
               </a>
             </p>
@@ -63,14 +65,15 @@ export function Footer() {
                 Instagram {site.instagram.handle}
               </a>
             </p>
-            <p className="text-slate-400">
+            <p>{site.openingHoursText}</p>
+            <p className="text-white/60">
               {site.address.streetAddress}, {site.address.locality}, {site.address.region} {site.address.postalCode}
             </p>
           </address>
         </div>
       </div>
-      <div className="border-t border-slate-800">
-        <div className="container flex flex-col gap-3 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-white/10">
+        <div className="container flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}</p>
           <ul className="flex gap-5">
             <li>
@@ -80,7 +83,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/syarat-ketentuan" className="hover:text-white">
-                Syarat & Ketentuan
+                Syarat dan Ketentuan
               </Link>
             </li>
           </ul>

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Building2, CalendarClock, ClipboardList, FileText } from "lucide-react";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { FaqList } from "@/components/sections/FaqList";
+import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ServiceGrid } from "@/components/sections/ServiceCard";
 import { JsonLd } from "@/components/site/JsonLd";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
@@ -14,33 +14,33 @@ import type { FaqItem } from "@/lib/types";
 import { templates } from "@/lib/whatsapp";
 
 export const metadata = buildMetadata({
-  title: "Jasa Cuci Kasur & Sofa untuk Hotel, Kos & Kantor Bandung",
+  title: "Jasa Cuci Kasur dan Sofa untuk Hotel, Kos, dan Kantor Bandung",
   description:
-    "Cuci kasur, sofa, karpet dan kursi dalam jumlah banyak untuk hotel, guest house, kos, villa dan kantor di Bandung. Minta penawaran tertulis sesuai jumlah unit.",
+    "Cuci kasur, sofa, karpet, dan kursi dalam jumlah banyak untuk hotel, guest house, kos, villa, dan kantor di Bandung. Minta penawaran tertulis sesuai jumlah unit.",
   path: "/corporate-cleaning",
 });
 
-const segments = ["Hotel & guest house", "Kos & apartemen", "Villa & Airbnb", "Kantor & coworking", "Restoran & kafe", "Pengelola properti"];
+const segments = ["Hotel dan guest house", "Kos dan apartemen", "Villa dan Airbnb", "Kantor dan coworking space", "Restoran dan kafe", "Pengelola properti"];
 
 const steps = [
-  { icon: ClipboardList, title: "Kirim kebutuhan", text: "Jenis properti, jumlah unit dan jadwal yang diinginkan lewat formulir atau WhatsApp." },
-  { icon: Building2, title: "Survei bila perlu", text: "Untuk jumlah besar atau kondisi khusus, tim melihat lokasi atau foto terlebih dulu." },
-  { icon: FileText, title: "Penawaran tertulis", text: "Harga per unit sesuai volume, jadwal pengerjaan dan jumlah tim." },
-  { icon: CalendarClock, title: "Jadwal fleksibel", text: "Pengerjaan bisa diatur saat okupansi rendah agar operasional tidak terganggu." },
+  { title: "Kirim kebutuhan", text: "Jenis properti, jumlah unit, dan jadwal yang diinginkan, lewat formulir atau WhatsApp." },
+  { title: "Survei kalau perlu", text: "Untuk jumlah besar atau kondisi khusus, tim melihat lokasi atau foto dulu." },
+  { title: "Penawaran tertulis", text: "Berisi harga per unit sesuai jumlah, jadwal pengerjaan, dan jumlah tim." },
+  { title: "Jadwal menyesuaikan", text: "Pengerjaan bisa diatur saat tingkat hunian rendah supaya operasional tidak terganggu." },
 ];
 
 const faqs: FaqItem[] = [
   {
     q: "Apakah ada harga khusus untuk jumlah banyak?",
-    a: "Ya. Harga untuk pesanan volume dihitung per proyek berdasarkan jumlah unit, kondisi dan lokasi, lalu dikirim sebagai penawaran tertulis.",
+    a: "Ada. Harganya dihitung per proyek berdasarkan jumlah unit, kondisi, dan lokasi, lalu dikirim sebagai penawaran tertulis.",
   },
   {
-    q: "Berapa minimum pemesanan untuk bisnis?",
-    a: `Pesanan korporat minimal ${formatRupiah(minimumOrderRules.corporate.amount)} per kunjungan.`,
+    q: "Berapa minimal pemesanan untuk bisnis?",
+    a: `Minimal ${formatRupiah(minimumOrderRules.corporate.amount)} per kunjungan.`,
   },
   {
-    q: "Bisakah dijadwalkan rutin?",
-    a: "Bisa. Sampaikan frekuensi yang diinginkan (mingguan, bulanan) saat meminta penawaran; jadwal dan harga rutin disepakati di penawaran.",
+    q: "Bisa dijadwalkan rutin?",
+    a: "Bisa. Sampaikan frekuensinya (mingguan atau bulanan) saat meminta penawaran. Jadwal dan harga rutin disepakati di penawaran.",
   },
 ];
 
@@ -48,39 +48,35 @@ export default function CorporatePage() {
   return (
     <>
       <Breadcrumbs items={[{ name: "Untuk Bisnis", path: "/corporate-cleaning" }]} />
-      <section className="container py-8 lg:py-12">
-        <p className="eyebrow mb-3">Untuk bisnis</p>
-        <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">Cuci Kasur, Sofa & Karpet untuk Hotel, Kos dan Kantor</h1>
+      <section className="container pb-14 pt-6 lg:pb-16 lg:pt-10">
+        <h1 className="max-w-3xl text-4xl leading-tight sm:text-5xl">Cuci Kasur, Sofa, dan Karpet untuk Hotel, Kos, dan Kantor</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-muted">
-          Dikerjakan di lokasi Anda, dalam jumlah banyak, dengan jadwal yang menyesuaikan operasional. Harga volume diberikan lewat penawaran tertulis.
+          Kami mencuci di lokasi properti, dalam jumlah banyak, dengan jadwal yang disesuaikan dengan operasional Anda. Harga untuk jumlah
+          banyak dikirim dalam penawaran tertulis.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/request-quotation" className="btn-primary h-12 px-7 text-base">
             Minta penawaran
           </Link>
           <WhatsAppLink placement="corporate_hero" message={templates.corporate()} className="btn-wa h-12 px-7 text-base">
-            <WhatsAppIcon /> Tanya via WhatsApp
+            <WhatsAppIcon /> Tanya lewat WhatsApp
           </WhatsAppLink>
         </div>
-        <ul className="mt-8 flex flex-wrap gap-2" aria-label="Jenis bisnis yang dilayani">
-          {segments.map((s) => (
-            <li key={s} className="rounded-full border border-slate-200 px-4 py-2 text-sm text-ink-muted">
-              {s}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-muted">
+          <span className="font-bold text-ink">Bisa untuk:</span> {segments.join(", ")}.
+        </p>
       </section>
 
-      <section className="section bg-slate-50" aria-labelledby="alur">
+      <section className="section bg-paper" aria-labelledby="alur">
         <div className="container">
-          <h2 id="alur" className="mb-8 text-3xl font-bold">
-            Alur kerja sama
-          </h2>
-          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((s) => (
-              <li key={s.title} className="card">
-                <s.icon className="h-6 w-6 text-brand" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
+          <SectionHeading id="alur" title="Alur kerja sama" />
+          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                <p className="num text-4xl font-extrabold text-brand" aria-hidden="true">
+                  {i + 1}
+                </p>
+                <h3 className="mt-2 text-lg">{s.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-ink-muted">{s.text}</p>
               </li>
             ))}
@@ -90,23 +86,26 @@ export default function CorporatePage() {
 
       <section className="section" aria-labelledby="layanan-bisnis">
         <div className="container">
-          <h2 id="layanan-bisnis" className="mb-2 text-3xl font-bold">
-            Layanan yang bisa dipesan
-          </h2>
-          <p className="mb-8 text-ink-muted">Harga satuan di bawah berlaku untuk pelanggan rumah tangga; pesanan volume mendapat penawaran tersendiri.</p>
+          <SectionHeading
+            id="layanan-bisnis"
+            title="Layanan yang bisa dipesan"
+            intro="Harga satuan di bawah ini untuk pelanggan rumah tangga. Pesanan dalam jumlah banyak mendapat penawaran tersendiri."
+          />
           <ServiceGrid services={publicServices()} />
         </div>
       </section>
 
-      <section className="section bg-slate-50" aria-labelledby="faq-bisnis">
-        <div className="container max-w-3xl">
-          <h2 id="faq-bisnis" className="mb-6 text-2xl font-bold">
+      <section className="section bg-paper" aria-labelledby="faq-bisnis">
+        <div className="container grid gap-6 lg:grid-cols-12">
+          <h2 id="faq-bisnis" className="text-2xl lg:col-span-4">
             Pertanyaan seputar kerja sama bisnis
           </h2>
-          <FaqList faqs={faqs} />
-          <Link href="/request-quotation" className="btn-primary mt-8">
-            Minta penawaran sekarang
-          </Link>
+          <div className="lg:col-span-8">
+            <FaqList faqs={faqs} />
+            <Link href="/request-quotation" className="btn-primary mt-8">
+              Isi formulir penawaran
+            </Link>
+          </div>
         </div>
       </section>
       <JsonLd data={faqSchema(faqs)} />

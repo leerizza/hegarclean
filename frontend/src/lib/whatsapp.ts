@@ -31,20 +31,20 @@ const signOff = "Terima kasih.";
 
 export const templates = {
   general(): string {
-    return `Halo ${site.name}, saya ingin bertanya tentang layanan cleaning.`;
+    return `Halo ${site.name}, saya mau tanya soal layanan cuci dan cleaning.`;
   },
 
   service(serviceName: string, startingPrice?: Rupiah | null): string {
     const price = startingPrice ? ` (mulai ${formatRupiah(startingPrice)})` : "";
     return [
-      `Halo ${site.name}, saya tertarik dengan layanan ${serviceName}${price}.`,
+      `Halo ${site.name}, saya mau tanya jadwal dan harga ${serviceName}${price}.`,
       "",
       "Nama:",
       "Alamat/area:",
       "Jumlah/ukuran:",
-      "Tanggal & jam yang diinginkan:",
+      "Tanggal dan jam yang diinginkan:",
       "",
-      `Mohon info jadwal dan harga finalnya. ${signOff}`,
+      signOff,
     ].join("\n");
   },
 
@@ -60,7 +60,7 @@ export const templates = {
   }): string {
     const services = b.lines.map((l) => `- ${l.label} × ${l.quantity}${l.unit ? ` ${l.unit}` : ""}`).join("\n");
     return [
-      `Halo ${site.name}, saya ingin memesan layanan cleaning.`,
+      `Halo ${site.name}, saya mau memesan:`,
       "",
       `Nama: ${b.name ?? ""}`,
       `Alamat: ${b.address ?? ""}`,
@@ -68,17 +68,17 @@ export const templates = {
       services || "-",
       `Tanggal: ${b.date ?? ""}`,
       `Jam: ${b.time ?? ""}`,
-      `Estimasi harga: ${b.estimate ? formatRupiah(b.estimate) : "-"}`,
-      `Nomor booking: ${b.reference ?? "-"}`,
+      `Perkiraan biaya: ${b.estimate ? formatRupiah(b.estimate) : "-"}`,
+      `Nomor pemesanan: ${b.reference ?? "-"}`,
       ...(b.note ? ["", b.note] : []),
       "",
-      `Mohon konfirmasi jadwal dan harga final. ${signOff}`,
+      `Mohon konfirmasi jadwal dan harga akhirnya. ${signOff}`,
     ].join("\n");
   },
 
   corporate(c: { company?: string; businessType?: string; services?: string; quantity?: string } = {}): string {
     return [
-      `Halo ${site.name}, kami ingin meminta penawaran cleaning untuk bisnis.`,
+      `Halo ${site.name}, kami mau minta penawaran untuk usaha kami.`,
       "",
       `Perusahaan: ${c.company ?? ""}`,
       `Jenis usaha: ${c.businessType ?? ""}`,
@@ -92,25 +92,25 @@ export const templates = {
   /* --- Admin → customer templates (sent manually by staff, one at a time) --- */
 
   followUp(customerName: string): string {
-    return `Halo Kak ${customerName}, kami dari ${site.name}. Apakah masih ada yang bisa kami bantu terkait pertanyaan layanan kemarin?`;
+    return `Halo Kak ${customerName}, kami dari ${site.name}. Soal pertanyaan kemarin, apakah masih ada yang bisa kami bantu?`;
   },
 
   bookingConfirmation(p: { customerName: string; reference: string; date: string; time: string; total: Rupiah }): string {
     return [
-      `Halo Kak ${p.customerName}, booking ${p.reference} sudah kami konfirmasi.`,
+      `Halo Kak ${p.customerName}, pesanan ${p.reference} sudah kami konfirmasi.`,
       `Jadwal: ${p.date} pukul ${p.time}`,
       `Total: ${formatRupiah(p.total)}`,
       "",
-      "Tim kami akan menghubungi sebelum berangkat. Terima kasih!",
+      "Tim kami akan menghubungi Kakak sebelum berangkat. Terima kasih.",
     ].join("\n");
   },
 
   paymentReminder(p: { customerName: string; reference: string; outstanding: Rupiah }): string {
-    return `Halo Kak ${p.customerName}, kami ingin mengingatkan sisa pembayaran booking ${p.reference} sebesar ${formatRupiah(p.outstanding)}. Terima kasih.`;
+    return `Halo Kak ${p.customerName}, kami mau mengingatkan sisa pembayaran pesanan ${p.reference} sebesar ${formatRupiah(p.outstanding)}. Terima kasih.`;
   },
 
   reviewRequest(p: { customerName: string; reviewUrl: string }): string {
-    return `Halo Kak ${p.customerName}, terima kasih sudah memakai ${site.name}. Jika berkenan, mohon bantu ulasan jujur Anda di sini: ${p.reviewUrl}`;
+    return `Halo Kak ${p.customerName}, terima kasih sudah memakai jasa ${site.name}. Kalau berkenan, boleh tulis ulasan di sini: ${p.reviewUrl}`;
   },
 };
 

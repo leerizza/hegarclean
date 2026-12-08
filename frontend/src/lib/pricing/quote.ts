@@ -266,7 +266,7 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
   const estimatedTotal = subtotalAfterDiscount + surchargeTotal + (transport.fee ?? 0);
 
   if (lines.length > 0 && !minimumOrder.satisfied) {
-    errors.push("Minimum pemesanan belum terpenuhi");
+    errors.push("Minimal pemesanan belum terpenuhi");
   }
 
   return {

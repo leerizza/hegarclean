@@ -98,7 +98,7 @@ describe("POST /api/bookings", () => {
   it("rejects orders below the minimum and stores nothing", async () => {
     const res = await handleCreateBooking({ lines: [sofa(1)] }, ctx());
     expect(res.status).toBe(422);
-    expect(res.body.errors).toContain("Minimum pemesanan belum terpenuhi");
+    expect(res.body.errors).toContain("Minimal pemesanan belum terpenuhi");
     expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
   });
 

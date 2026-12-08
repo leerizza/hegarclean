@@ -95,7 +95,7 @@ export { BUSINESS_CATEGORIES, FREQUENCIES };
 
 export const quotationSchema = z.object({
   companyName: trimmed(160).min(1, "Nama perusahaan wajib diisi"),
-  picName: trimmed(120).min(1, "Nama PIC wajib diisi"),
+  picName: trimmed(120).min(1, "Nama kontak wajib diisi"),
   phone,
   email: z
     .string()

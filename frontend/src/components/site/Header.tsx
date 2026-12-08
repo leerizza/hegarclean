@@ -24,18 +24,18 @@ export function Header({ nav }: { nav: NavItem[] }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="container flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2" aria-label={`${site.name} — beranda`}>
-          <Image src="/images/logo-96.webp" alt="" width={36} height={36} className="rounded-lg" priority />
-          <span className="font-heading text-lg font-bold text-brand">{site.name}</span>
+        <Link href="/" className="flex items-center gap-2" aria-label={`${site.name}, ke beranda`}>
+          <Image src="/images/logo-96.webp" alt="" width={36} height={36} className="rounded-full" priority />
+          <span className="text-lg font-extrabold tracking-tight text-ink">{site.name}</span>
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden lg:block">
           <ul className="flex items-center gap-7">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="text-sm font-medium text-ink-muted hover:text-brand">
+                <Link href={item.href} className="text-sm font-semibold text-ink-muted hover:text-ink">
                   {item.label}
                 </Link>
               </li>
@@ -44,13 +44,13 @@ export function Header({ nav }: { nav: NavItem[] }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <WhatsAppLink placement="header" className="btn-wa hidden px-5 sm:inline-flex">
+          <WhatsAppLink placement="header" className="btn-wa num hidden px-4 sm:inline-flex" ariaLabel={`WhatsApp ${site.phoneDisplay}`}>
             <WhatsAppIcon className="h-4 w-4" />
-            Chat WhatsApp
+            {site.phoneDisplay}
           </WhatsAppLink>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded text-ink lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -62,13 +62,13 @@ export function Header({ nav }: { nav: NavItem[] }) {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Navigasi seluler" className="border-t border-slate-200 bg-white lg:hidden">
-          <ul className="container space-y-1 py-3">
+        <nav id="mobile-nav" aria-label="Navigasi seluler" className="border-t border-line bg-white lg:hidden">
+          <ul className="container py-2">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="block rounded-lg px-2 py-3 text-base font-medium text-ink hover:bg-slate-50"
+                  className="block border-b border-line py-3 text-base font-semibold text-ink last:border-0"
                   onClick={() => setOpen(false)}
                 >
                   {item.label}
