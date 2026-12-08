@@ -19,6 +19,15 @@
 | D13 | Approve Postgres (Neon free tier via Vercel Marketplace) for Phase 2. | ARCHITECTURE.md |
 | D14 | Confirm Vercel plan (Hobby is non-commercial). | — |
 
+## Phase 3 — step 1 (admin dashboard), PR open
+- [x] Supabase Auth sign-in (email + password), staff_members with roles owner/admin/staff, linked auth user id
+- [x] Bookings: list (status chips, search incl. phone as typed, visit-date range, pagination), detail, status workflow with schedule, reasons, concurrent-edit guard, WhatsApp to customer
+- [x] Leads: list, detail, stage changes with history
+- [x] Staff management (owner): add, role, deactivate; last active owner protected
+- [x] Audit log for every change; /admin noindex + robots disallow
+- [ ] Owner: run migration, disable sign-up, set 2 env vars, create first owner (docs/ADMIN_SETUP.md)
+- Next steps: employees & availability + assignment, calendar, job checklist/photos, CRM import, Business Rules UI
+
 ## Price list 2026-12-08 (owner)
 - Approved: all service prices (existing sofa/kasur/bantal/guling/jok kept; sofa kulit Rp125.000, kursi makan Rp45.000, kursi kantor Rp50.000, headboard Rp100.000, vacuum tungau Rp100.000/kasur; cleaning rumah/kos/apartemen/deep/specialized), monthly subscriptions, combo discount kept.
 - Draft until owner approval + HPP validation: karpet per m² (Rp35.000–60.000; Rp30.000/meter stays live), distance transport, surcharges, extra-worker fee, promos, bundles, corporate volume prices.

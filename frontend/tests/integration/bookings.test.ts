@@ -26,7 +26,9 @@ describe("migration", () => {
       "booking_status_history",
       "bookings",
       "customers",
+      "lead_stage_history",
       "leads",
+      "staff_members",
     ]);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
