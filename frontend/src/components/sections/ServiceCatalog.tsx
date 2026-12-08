@@ -34,7 +34,7 @@ export function ServiceCatalog({ cards, categories }: { cards: CatalogCard[]; ca
           <input
             type="search"
             className="input pl-9"
-            placeholder="Cari layanan, mis. sofa, kasur…"
+            placeholder="Cari layanan, misalnya sofa atau kasur"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -47,8 +47,8 @@ export function ServiceCatalog({ cards, categories }: { cards: CatalogCard[]; ca
                 type="button"
                 aria-pressed={category === c.id}
                 onClick={() => setCategory(c.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium ${
-                  category === c.id ? "border-brand bg-brand text-white" : "border-slate-300 text-ink-muted hover:border-brand"
+                className={`rounded border px-3 py-2 text-sm font-semibold ${
+                  category === c.id ? "border-ink bg-ink text-white" : "border-line-strong text-ink-muted hover:border-ink hover:text-ink"
                 }`}
               >
                 {c.name}
@@ -59,21 +59,23 @@ export function ServiceCatalog({ cards, categories }: { cards: CatalogCard[]; ca
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-ink-muted" role="status">
-          Tidak ada layanan yang cocok. Coba kata lain atau tanyakan langsung via WhatsApp.
+        <p className="rounded border border-dashed border-line-strong p-8 text-center text-ink-muted" role="status">
+          Tidak ada layanan yang cocok. Coba kata lain atau tanyakan langsung lewat WhatsApp.
         </p>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid border-b border-line md:grid-cols-2 md:gap-x-12">
           {filtered.map(({ service, priceLabel }) => (
-            <li key={service.id} className="relative">
-              <article className="card h-full transition-shadow hover:shadow-md">
-                <h2 className="text-xl font-bold">
-                  <Link href={service.path} className="after:absolute after:inset-0">
-                    {service.name}
-                  </Link>
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{service.summary}</p>
-                <p className="mt-4 text-sm font-semibold text-brand">{priceLabel}</p>
+            <li key={service.id}>
+              <article className="group relative flex h-full gap-4 border-t border-line py-5">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg">
+                    <Link href={service.path} className="after:absolute after:inset-0 group-hover:text-brand">
+                      {service.name}
+                    </Link>
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">{service.summary}</p>
+                </div>
+                <p className="num shrink-0 pt-1 text-right text-sm font-bold">{priceLabel}</p>
               </article>
             </li>
           ))}

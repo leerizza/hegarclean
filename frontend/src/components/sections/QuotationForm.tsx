@@ -33,7 +33,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
 
   const fieldErrors: Partial<Record<string, string>> = {};
   if (!form.companyName.trim()) fieldErrors.companyName = "Nama perusahaan wajib diisi";
-  if (!form.picName.trim()) fieldErrors.picName = "Nama PIC wajib diisi";
+  if (!form.picName.trim()) fieldErrors.picName = "Nama kontak wajib diisi";
   if (!normalizePhone(form.phone)) fieldErrors.phone = "Nomor WhatsApp tidak valid";
   if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) fieldErrors.email = "Format email tidak valid";
   if (!form.businessCategory) fieldErrors.businessCategory = "Pilih jenis usaha";
@@ -79,7 +79,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
         <CheckCircle2 className="h-10 w-10 text-wa-dark" aria-hidden="true" />
         <h2 className="text-2xl font-bold">Permintaan penawaran terkirim</h2>
         <p className="text-ink-muted">
-          Nomor permintaan Anda <strong className="text-ink">{status.reference}</strong>. Tim kami akan menghubungi {form.picName} melalui WhatsApp untuk survei atau penawaran tertulis.
+          Nomor permintaan: <strong className="num text-ink">{status.reference}</strong>. Tim kami akan menghubungi {form.picName} lewat WhatsApp untuk survei atau mengirim penawaran tertulis.
         </p>
         <a
           href={buildWhatsAppUrl(whatsappMessage(status.reference))}
@@ -88,7 +88,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
           className="btn-wa"
           onClick={() => trackEvent("click_whatsapp", { placement: "quotation_success" })}
         >
-          <WhatsAppIcon /> Percepat lewat WhatsApp
+          <WhatsAppIcon /> Lanjutkan di WhatsApp
         </a>
       </div>
     );
@@ -106,12 +106,12 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
   return (
     <form className="card space-y-5" onSubmit={onSubmit} noValidate>
       {touched && errorList.length > 0 && (
-        <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
-          Mohon lengkapi: {errorList.join(", ").toLowerCase()}.
+        <div className="rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
+          Periksa lagi: {errorList.join(", ").toLowerCase()}.
         </div>
       )}
       {status.kind === "error" && (
-        <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
           <ul className="space-y-1">
             {status.messages.map((m) => (
               <li key={m}>{m}</li>
@@ -130,7 +130,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
           {errorText("companyName")}
         </label>
         <label className="text-sm font-medium">
-          Nama PIC <span aria-hidden="true">*</span>
+          Nama kontak (PIC) <span aria-hidden="true">*</span>
           <input className="input mt-1" value={form.picName} onChange={set("picName")} autoComplete="name" required {...aria("picName")} />
           {errorText("picName")}
         </label>
@@ -156,7 +156,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
         </label>
         <label className="text-sm font-medium">
           Lokasi properti <span aria-hidden="true">*</span>
-          <input className="input mt-1" value={form.propertyLocation} onChange={set("propertyLocation")} placeholder="Mis. Setiabudi, Bandung" required {...aria("propertyLocation")} />
+          <input className="input mt-1" value={form.propertyLocation} onChange={set("propertyLocation")} placeholder="Misalnya Setiabudi, Bandung" required {...aria("propertyLocation")} />
           {errorText("propertyLocation")}
         </label>
       </div>
@@ -184,7 +184,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">
           Perkiraan jumlah
-          <input className="input mt-1" value={form.estimatedQuantity} onChange={set("estimatedQuantity")} placeholder="Mis. 20 kasur, 10 sofa 3 dudukan" />
+          <input className="input mt-1" value={form.estimatedQuantity} onChange={set("estimatedQuantity")} placeholder="Misalnya 20 kasur, 10 sofa 3 dudukan" />
         </label>
         <label className="text-sm font-medium">
           Frekuensi
@@ -197,10 +197,10 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
         </label>
         <label className="text-sm font-medium sm:col-span-2">
           Jadwal yang diinginkan
-          <input className="input mt-1" value={form.preferredSchedule} onChange={set("preferredSchedule")} placeholder="Mis. minggu kedua Januari, saat okupansi rendah" />
+          <input className="input mt-1" value={form.preferredSchedule} onChange={set("preferredSchedule")} placeholder="Misalnya minggu kedua Januari, saat tamu sepi" />
         </label>
         <label className="text-sm font-medium sm:col-span-2">
-          Kebutuhan tambahan
+          Catatan
           <textarea className="input mt-1 min-h-28" value={form.notes} onChange={set("notes")} maxLength={2000} />
         </label>
       </div>
@@ -216,7 +216,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
         {status.kind === "submitting" ? "Mengirim…" : "Kirim permintaan penawaran"}
       </button>
       <p className="text-xs text-ink-muted">
-        Data disimpan untuk menindaklanjuti permintaan Anda sesuai kebijakan privasi. Kami tidak mengirim pesan promosi tanpa persetujuan Anda.
+        Data disimpan untuk menindaklanjuti permintaan ini, sesuai kebijakan privasi. Kami tidak mengirim promosi tanpa persetujuan Anda.
       </p>
     </form>
   );

@@ -20,7 +20,7 @@ interface Props {
   initialServiceId?: string;
 }
 
-const MIN_ORDER_ERROR = "Minimum pemesanan belum terpenuhi";
+const MIN_ORDER_ERROR = "Minimal pemesanan belum terpenuhi";
 
 function stepFor(item: PriceItem): number {
   return item.qtyDecimals ? 0.5 : 1;
@@ -156,15 +156,19 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     }
 
     const transportNote =
-      quote.transport.status === "free" ? "Transport: gratis" : `Transport: ${quote.transport.reason.toLowerCase()}`;
+      quote.transport.status === "free"
+        ? "Biaya transport: gratis"
+        : quote.transport.status === "unverified"
+          ? "Biaya transport: dikonfirmasi admin"
+          : `Biaya transport: ${quote.transport.reason.toLowerCase()}`;
     const startingAtNote = lines.some((l) => itemOf(l)?.model === "starting_at")
-      ? "Sebagian harga adalah harga mulai dari; harga final menyesuaikan luas, kondisi dan jumlah petugas."
+      ? "Sebagian harga masih harga mulai. Harga akhirnya menyesuaikan luas, kondisi, dan jumlah petugas."
       : null;
     const comboNote = quote.combo?.applied ? `${quote.combo.applied.label}: -${formatRupiah(quote.combo.applied.amount)}` : null;
     const message = templates.booking({
       name: name.trim(),
       address: [address.trim(), area].filter(Boolean).join(", "),
-      lines: quote.lines.map((l) => ({ label: `${l.serviceName} — ${l.label}`, quantity: l.quantity, unit: l.unit })),
+      lines: quote.lines.map((l) => ({ label: `${l.serviceName}: ${l.label}`, quantity: l.quantity, unit: l.unit })),
       date,
       time,
       estimate,
@@ -191,7 +195,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
   }
 
   if (services.length === 0) {
-    return <p className="card text-ink-muted">Kalkulator belum tersedia. Silakan hubungi kami via WhatsApp.</p>;
+    return <p className="card text-ink-muted">Kalkulator belum tersedia. Silakan hubungi kami lewat WhatsApp.</p>;
   }
 
   return (
@@ -199,7 +203,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       {/* Picker + lines */}
       <div className="card space-y-5 lg:col-span-3">
         <fieldset className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <legend className="mb-2 font-heading text-lg font-bold">1. Pilih layanan</legend>
+          <legend className="mb-2 text-lg font-extrabold">1. Pilih layanan</legend>
           <label className="text-sm font-medium">
             Layanan
             <select
@@ -220,11 +224,11 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             </select>
           </label>
           <label className="text-sm font-medium">
-            Jenis / ukuran
+            Jenis/ukuran
             <select className="input mt-1" value={priceItemId} onChange={(e) => setPriceItemId(e.target.value)}>
               {selectedService?.prices.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.label} — {p.model === "starting_at" ? "mulai dari " : ""}
+                  {p.label} · {p.model === "starting_at" ? "mulai " : ""}
                   {formatRupiah(p.amount)}
                   {p.unit ? `/${p.unit}` : ""}
                 </option>
@@ -237,11 +241,11 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
         </fieldset>
 
         {lines.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-ink-muted">
-            Belum ada layanan dipilih. Tambahkan satu atau beberapa layanan untuk satu kunjungan.
+          <p className="rounded border border-dashed border-line-strong p-6 text-center text-sm text-ink-muted">
+            Belum ada layanan yang dipilih. Tambahkan satu atau beberapa layanan untuk satu kunjungan.
           </p>
         ) : (
-          <ul className="divide-y divide-slate-100" aria-label="Layanan dipilih">
+          <ul className="divide-y divide-line" aria-label="Layanan yang dipilih">
             {lines.map((l, i) => {
               const item = itemOf(l);
               const service = services.find((s) => s.id === l.serviceId);
@@ -260,7 +264,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300"
+                      className="flex h-9 w-9 items-center justify-center rounded border border-line-strong"
                       aria-label={`Kurangi ${item.label}`}
                       onClick={() => updateQty(i, Math.max(step, +(l.quantity - step).toFixed(1)))}
                     >
@@ -281,14 +285,14 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
                     />
                     <button
                       type="button"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300"
+                      className="flex h-9 w-9 items-center justify-center rounded border border-line-strong"
                       aria-label={`Tambah ${item.label}`}
                       onClick={() => updateQty(i, +(l.quantity + step).toFixed(1))}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <p className="w-28 text-right font-heading font-bold">{qLine ? formatRupiah(qLine.lineTotal) : "–"}</p>
+                  <p className="num w-28 text-right font-bold">{qLine ? formatRupiah(qLine.lineTotal) : "–"}</p>
                   <button
                     type="button"
                     className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:text-red-600"
@@ -304,7 +308,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
         )}
 
         <fieldset className="grid gap-3 sm:grid-cols-2">
-          <legend className="mb-2 font-heading text-lg font-bold">2. Lokasi & jadwal (opsional)</legend>
+          <legend className="mb-2 text-lg font-extrabold">2. Data pemesan dan jadwal (boleh dikosongkan)</legend>
           <label className="text-sm font-medium">
             Nama
             <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
@@ -341,7 +345,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             )}
           </label>
           <label className="text-sm font-medium sm:col-span-2">
-            Alamat / patokan
+            Alamat atau patokan
             <input className="input mt-1" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
           </label>
           <label className="text-sm font-medium">
@@ -353,7 +357,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             <input type="time" className="input mt-1" value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
           <p className="text-xs text-ink-muted sm:col-span-2">
-            Data ini disimpan sebagai permintaan pesanan agar admin bisa menindaklanjuti, dan dimasukkan ke pesan WhatsApp Anda. Lihat{" "}
+            Data ini disimpan sebagai permintaan pesanan supaya admin bisa menindaklanjutinya, dan ikut dimasukkan ke pesan WhatsApp. Lihat{" "}
             <Link href="/kebijakan-privasi" className="underline">
               kebijakan privasi
             </Link>
@@ -364,40 +368,40 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
 
       {/* Summary */}
       <aside className="card h-fit space-y-4 lg:sticky lg:top-24 lg:col-span-2" aria-live="polite">
-        <h3 className="font-heading text-lg font-bold">Ringkasan estimasi</h3>
+        <h3 className="text-lg">Perkiraan biaya</h3>
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-ink-muted">Subtotal layanan</dt>
-            <dd className="font-semibold">{formatRupiah(quote.serviceSubtotal)}</dd>
+            <dd className="num font-semibold">{formatRupiah(quote.serviceSubtotal)}</dd>
           </div>
           {combo?.applied && (
             <div className="flex justify-between gap-4 text-wa-dark">
               <dt>{combo.applied.label}</dt>
-              <dd className="font-semibold">−{formatRupiah(combo.applied.amount)}</dd>
+              <dd className="num font-semibold">−{formatRupiah(combo.applied.amount)}</dd>
             </div>
           )}
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-muted">Transport</dt>
+            <dt className="text-ink-muted">Biaya transport</dt>
             <dd className="text-right font-semibold">
               {lines.length === 0 ? "–" : quote.transport.status === "free" ? "Gratis" : "Dikonfirmasi admin"}
             </dd>
           </div>
-          <div className="flex justify-between border-t border-slate-200 pt-2 text-base">
-            <dt className="font-semibold">Estimasi total</dt>
-            <dd className="font-heading text-xl font-bold text-brand">{formatRupiah(quote.estimatedTotal)}</dd>
+          <div className="flex justify-between border-t-2 border-ink pt-2 text-base">
+            <dt className="font-bold">Perkiraan total</dt>
+            <dd className="num text-xl font-extrabold">{formatRupiah(quote.estimatedTotal)}</dd>
           </div>
         </dl>
 
         {lines.length > 0 && quote.minimumOrder.required > 0 && (
           <div>
             <div className="mb-1 flex justify-between text-xs text-ink-muted">
-              <span>Minimum pemesanan {minimumOrderRules[quote.minimumOrder.category!]?.label.toLowerCase()}</span>
+              <span>Minimal pemesanan {minimumOrderRules[quote.minimumOrder.category!]?.label.toLowerCase()}</span>
               <span>{formatRupiah(quote.minimumOrder.required)}</span>
             </div>
             <div
-              className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+              className="h-2 overflow-hidden rounded-full bg-paper-dark"
               role="progressbar"
-              aria-label="Progres minimum pemesanan"
+              aria-label="Progres minimal pemesanan"
               aria-valuemin={0}
               aria-valuemax={quote.minimumOrder.required}
               aria-valuenow={Math.min(quote.minimumOrder.subtotal, quote.minimumOrder.required)}
@@ -408,29 +412,29 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               />
             </div>
             {quote.minimumOrder.satisfied ? (
-              <p className="mt-2 text-sm font-medium text-wa-dark">Minimum pemesanan terpenuhi.</p>
+              <p className="mt-2 text-sm font-medium text-wa-dark">Minimal pemesanan sudah terpenuhi.</p>
             ) : (
               <p className="mt-2 text-sm font-medium text-amber-800">
-                Tambahkan layanan senilai {formatRupiah(quote.minimumOrder.shortfall)} lagi untuk memenuhi minimum pemesanan.
+                Tambah layanan senilai {formatRupiah(quote.minimumOrder.shortfall)} lagi untuk memenuhi minimal pemesanan.
               </p>
             )}
           </div>
         )}
 
         {combo && lines.length > 0 && !combo.applied && combo.distinctServices === combo.required - 1 && (
-          <p className="rounded-xl bg-emerald-50 p-3 text-sm text-wa-dark">
-            Tambah 1 jenis barang lain ({comboNames}) dalam kunjungan ini, hemat {comboDiscountRule.bps / 100}%.
+          <p className="rounded bg-paper p-3 text-sm text-ink">
+            Tambah 1 jenis barang lain ({comboNames}) di kunjungan ini untuk mendapat potongan {comboDiscountRule.bps / 100}%.
           </p>
         )}
         {combo?.applied && combo.applied.amount < combo.applied.fullAmount && (
           <p className="text-xs text-ink-muted">
-            Diskon combo disesuaikan agar pesanan tetap memenuhi minimum pemesanan dan gratis transport.
+            Potongan disesuaikan supaya pesanan tetap memenuhi minimal pemesanan dan gratis biaya transport.
           </p>
         )}
 
         {suggestions.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">Bisa ditambahkan</p>
+            <p className="mb-2 text-sm font-bold">Bisa ditambahkan</p>
             <ul className="space-y-2">
               {suggestions.map(({ service, item }) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
@@ -447,7 +451,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
         )}
 
         {blockingErrors.length > 0 && (
-          <ul className="space-y-1 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <ul className="space-y-1 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
             {blockingErrors.map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -455,7 +459,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
         )}
 
         {serverErrors.length > 0 && (
-          <ul className="space-y-1 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <ul className="space-y-1 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
             {serverErrors.map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -471,10 +475,10 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
         </div>
 
         <button type="button" className="btn-wa w-full" disabled={!quote.valid || phoneInvalid || submitting} onClick={submit}>
-          <WhatsAppIcon /> {submitting ? "Mengirim…" : "Kirim permintaan via WhatsApp"}
+          <WhatsAppIcon /> {submitting ? "Menyimpan…" : "Kirim rincian ke WhatsApp"}
         </button>
         <p className="text-xs leading-relaxed text-ink-muted">
-          Ini adalah permintaan pesanan, belum reservasi. Jadwal dan harga final dikonfirmasi admin melalui WhatsApp.
+          Ini permintaan pesanan, belum reservasi. Jadwal dan harga akhir dikonfirmasi admin lewat WhatsApp.
         </p>
       </aside>
     </div>

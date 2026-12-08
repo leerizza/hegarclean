@@ -1,6 +1,4 @@
-import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 import { Coverage } from "@/components/sections/Coverage";
 import { FaqList } from "@/components/sections/FaqList";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -8,7 +6,7 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { PackageGrid, SubscriptionGrid } from "@/components/sections/Packages";
 import { Proof } from "@/components/sections/Proof";
 import { SectionHeading } from "@/components/sections/SectionHeading";
-import { ServiceGrid } from "@/components/sections/ServiceCard";
+import { ServiceGrid, servicePriceLabel } from "@/components/sections/ServiceCard";
 import { WhyUs } from "@/components/sections/WhyUs";
 import { JsonLd } from "@/components/site/JsonLd";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
@@ -20,143 +18,143 @@ import { formatRupiah } from "@/lib/money";
 import { buildMetadata, faqSchema, localBusinessSchema } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Jasa Cuci Sofa, Kasur & Karpet Panggilan Bandung | Hegar Clean",
+  title: "Jasa Cuci Sofa, Kasur, dan Karpet Bandung | Hegar Clean",
   description:
-    "Cuci sofa, kasur, karpet, kursi & jok mobil, plus cleaning rumah dan kos — Bandung, Cimahi, Lembang. Harga tertulis, gratis transport order Rp300.000+.",
+    "Cuci sofa, kasur, karpet, kursi, dan jok mobil, serta cleaning rumah dan kos di Bandung, Cimahi, dan Lembang. Gratis biaya transport mulai Rp300.000.",
   path: "/",
 });
 
+/** Services shown on the hero price board: what most people come for. */
+const BOARD_IDS = ["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-kursi", "cuci-jok-mobil", "cleaning-rumah"];
+
 export default function HomePage() {
   const services = visibleServices();
+  const board = BOARD_IDS.map((id) => services.find((s) => s.id === id)).filter((s) => s !== undefined);
   const bundles = visibleBundles();
   const subscriptions = visibleSubscriptions();
 
   return (
     <>
-      {/* 1–2. Hero + primary CTAs */}
-      <section className="border-b border-slate-100 bg-slate-50">
-        <div className="container grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
-          <div>
-            <p className="eyebrow mb-3">Bandung · Cimahi · Lembang</p>
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
-              Jasa Cuci Sofa, Kasur & Karpet <span className="text-brand">Panggilan</span> di Bandung
+      {/* Hero: plain statement on the left, the price board on the right. */}
+      <section className="border-b border-line">
+        <div className="container grid gap-10 py-10 lg:grid-cols-12 lg:gap-8 lg:py-16">
+          <div className="lg:col-span-6 lg:pt-4">
+            <p className="text-sm font-semibold text-brand">Bandung, Cimahi, Lembang, dan sekitarnya</p>
+            <h1 className="mt-3 text-4xl leading-[1.08] sm:text-5xl lg:text-[3.5rem]">
+              Jasa cuci sofa, kasur, dan karpet panggilan di Bandung
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
-              Furnitur lebih bersih dan segar tanpa diangkut keluar rumah. Pilih layanan, cek harganya, lalu pesan lewat WhatsApp.
+              Tim kami datang membawa mesin dan bahan pembersih, lalu mencuci di tempat. Barang tidak perlu diangkut keluar rumah.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <WhatsAppLink placement="hero" className="btn-wa h-12 px-7 text-base">
-                <WhatsAppIcon /> Pesan via WhatsApp
+              <WhatsAppLink placement="hero" className="btn-wa h-12 px-6 text-base">
+                <WhatsAppIcon /> Pesan lewat WhatsApp
               </WhatsAppLink>
-              <Link href="/harga#estimasi" className="btn-outline h-12 px-7 text-base">
-                Hitung estimasi harga
+              <Link href="/harga#estimasi" className="btn-outline h-12 px-6 text-base">
+                Hitung perkiraan biaya
               </Link>
             </div>
-            <ul className="mt-8 grid gap-2 text-sm text-ink-muted sm:grid-cols-2">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden="true" /> Dikerjakan di lokasi Anda
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden="true" /> Gratis transport order mulai {formatRupiah(liveTransportPolicy.freeAboveSubtotal ?? 0)}
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden="true" /> Harga per item tercantum jelas
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden="true" /> Jadwal dikonfirmasi lewat WhatsApp
-              </li>
-            </ul>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-slate-200">
-            <Image
-              src="/images/living-room-1080.webp"
-              alt="Ruang tamu terang dengan sofa putih dan karpet yang bersih"
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+
+          <aside className="lg:col-span-5 lg:col-start-8" aria-labelledby="papan-harga">
+            <div className="rounded border border-line bg-paper p-5 sm:p-6">
+              <h2 id="papan-harga" className="flex items-baseline justify-between border-b-2 border-ink pb-3 text-lg">
+                Harga
+                <span className="text-xs font-semibold text-ink-muted">mulai dari</span>
+              </h2>
+              <ul>
+                {board.map((s) => (
+                  <li key={s.id} className="border-b border-line last:border-0">
+                    <Link href={s.path} className="flex items-baseline justify-between gap-4 py-3 hover:text-brand">
+                      <span className="font-semibold">{s.name}</span>
+                      <span className="num whitespace-nowrap text-sm font-bold">{servicePriceLabel(s).replace(/^mulai /, "")}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-muted">
+                Minimal pemesanan cuci furnitur {formatRupiah(minimumOrderRules.furniture.amount)} per kunjungan. Gratis biaya transport
+                untuk pesanan mulai {formatRupiah(liveTransportPolicy.freeAboveSubtotal ?? 0)}.
+              </p>
+              <Link href="/harga" className="link mt-3 inline-block text-sm">
+                Lihat semua harga
+              </Link>
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* 3–4. Popular services + starting prices */}
       <section className="section" aria-labelledby="layanan">
         <div className="container">
           <SectionHeading
             id="layanan"
-            eyebrow="Layanan & harga mulai"
-            title="Layanan paling sering dipesan"
-            intro={`Minimum pemesanan cuci furnitur ${formatRupiah(minimumOrderRules.furniture.amount)} per kunjungan — layanan boleh digabung.`}
+            title="Semua layanan"
+            intro="Cuci furnitur dikerjakan dengan mesin ekstraksi. Cleaning rumah, kos, dan apartemen dikerjakan petugas dengan alat dan bahan dari kami."
           />
           <ServiceGrid services={services} />
-          <p className="mt-6 text-sm">
-            <Link href="/harga" className="font-semibold text-brand hover:underline">
-              Lihat daftar harga lengkap →
-            </Link>
-          </p>
         </div>
       </section>
 
-      {/* 5. Bundles — only when approved */}
       {bundles.length > 0 && (
-        <section className="section bg-slate-50" aria-labelledby="paket">
+        <section className="section bg-paper" aria-labelledby="paket">
           <div className="container">
-            <SectionHeading id="paket" eyebrow="Paket hemat" title="Gabungkan layanan dalam satu kunjungan" />
+            <SectionHeading id="paket" title="Paket gabungan" />
             <PackageGrid bundles={bundles} />
           </div>
         </section>
       )}
 
-      {/* 6 + 9. Before/after & testimonials */}
-      <Proof />
-
-      {/* 7. How it works */}
-      <HowItWorks />
-
-      {/* 8. Why us */}
       <WhyUs />
 
-      {/* 10. Subscriptions — only when approved */}
+      <HowItWorks />
+
       {subscriptions.length > 0 && (
-        <section className="section bg-slate-50" aria-labelledby="langganan">
+        <section className="section bg-paper" aria-labelledby="langganan">
           <div className="container">
-            <SectionHeading id="langganan" eyebrow="Langganan bulanan" title="Rumah tetap rapi tanpa harus ingat jadwal" />
+            <SectionHeading
+              id="langganan"
+              title="Langganan bulanan"
+              intro="General cleaning rumah atau kamar kos dengan jadwal tetap setiap bulan. Hari kunjungan diatur bersama admin."
+            />
             <SubscriptionGrid plans={subscriptions} />
           </div>
         </section>
       )}
 
-      {/* 11. Corporate */}
-      <section className="section bg-slate-50" aria-labelledby="bisnis">
-        <div className="container grid gap-8 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="eyebrow mb-2">Untuk bisnis</p>
-            <h2 id="bisnis" className="text-3xl font-bold">Hotel, kos, villa & kantor</h2>
-            <p className="mt-3 leading-relaxed text-ink-muted">
-              Butuh cuci banyak kasur, sofa atau kursi sekaligus? Ceritakan jenis properti, jumlah unit dan jadwal yang diinginkan. Kami siapkan penawaran tertulis sesuai kebutuhan Anda.
+      <Proof />
+
+      <section className="bg-ink py-12 text-white lg:py-14" aria-labelledby="bisnis">
+        <div className="container grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-8">
+            <h2 id="bisnis" className="text-2xl text-white sm:text-3xl">
+              Untuk hotel, kos, villa, dan kantor
+            </h2>
+            <p className="mt-2 max-w-2xl leading-relaxed text-white/75">
+              Perlu mencuci banyak kasur, sofa, atau kursi sekaligus? Kirim jenis properti, jumlah unit, dan jadwal yang diinginkan. Kami
+              kirim penawaran tertulis.
             </p>
           </div>
-          <div className="flex lg:justify-end">
-            <Link href="/corporate-cleaning" className="btn-primary h-12 px-7">
-              Layanan untuk bisnis
+          <div className="lg:col-span-4 lg:text-right">
+            <Link href="/corporate-cleaning" className="btn bg-white text-ink hover:bg-paper">
+              Minta penawaran untuk bisnis
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 12. Coverage */}
       <Coverage />
 
-      {/* 13. FAQ */}
-      <section id="faq" className="section scroll-mt-20 bg-slate-50" aria-labelledby="faq-title">
-        <div className="container max-w-3xl">
-          <SectionHeading id="faq-title" eyebrow="FAQ" title="Pertanyaan yang sering ditanyakan" />
-          <FaqList faqs={generalFaqs} />
+      <section id="faq" className="section scroll-mt-20 bg-paper" aria-labelledby="faq-title">
+        <div className="container grid gap-6 lg:grid-cols-12">
+          <h2 id="faq-title" className="text-2xl sm:text-3xl lg:col-span-4">
+            Pertanyaan yang sering diajukan
+          </h2>
+          <div className="lg:col-span-8">
+            <FaqList faqs={generalFaqs} />
+          </div>
         </div>
       </section>
 
-      {/* 14. Final CTA */}
       <FinalCta />
 
       <JsonLd data={localBusinessSchema()} />

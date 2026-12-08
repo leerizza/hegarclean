@@ -34,7 +34,7 @@ export default async function PostPage({ params }: Props) {
   return (
     <>
       {post.status === "draft" && (
-        <p className="bg-amber-100 py-2 text-center text-sm font-semibold text-amber-900">Pratinjau draf — belum dipublikasikan.</p>
+        <p className="bg-amber-100 py-2 text-center text-sm font-semibold text-amber-900">Pratinjau draf: belum dipublikasikan.</p>
       )}
       <Breadcrumbs
         items={[

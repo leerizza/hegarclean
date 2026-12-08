@@ -4,20 +4,22 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 
 export function FinalCta({ message, serviceId, title }: { message?: string; serviceId?: string; title?: string }) {
   return (
-    <section className="bg-brand py-14 text-white" aria-labelledby="cta-akhir">
-      <div className="container flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 id="cta-akhir" className="text-2xl font-bold text-white sm:text-3xl">
-            {title ?? "Siap dibersihkan minggu ini?"}
+    <section className="bg-brand-dark py-12 text-white lg:py-14" aria-labelledby="cta-akhir">
+      <div className="container grid gap-6 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-7">
+          <h2 id="cta-akhir" className="text-2xl text-white sm:text-3xl">
+            {title ?? "Cek jadwal dan harga lewat WhatsApp"}
           </h2>
-          <p className="mt-2 text-blue-100">Kirim detail lewat WhatsApp — admin membalas dengan jadwal dan harga final.</p>
+          <p className="mt-2 max-w-xl text-white/80">
+            Kirim jenis barang, ukuran, dan alamat. Admin akan membalas dengan jadwal yang tersedia dan harga akhirnya.
+          </p>
         </div>
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
           <WhatsAppLink placement="final_cta" message={message} serviceId={serviceId} className="btn-wa">
-            <WhatsAppIcon /> Pesan via WhatsApp
+            <WhatsAppIcon /> Pesan lewat WhatsApp
           </WhatsAppLink>
-          <Link href="/harga#estimasi" className="btn border border-white/60 text-white hover:bg-white/10">
-            Hitung estimasi
+          <Link href="/harga#estimasi" className="btn border border-white/50 text-white hover:border-white">
+            Hitung perkiraan biaya
           </Link>
         </div>
       </div>

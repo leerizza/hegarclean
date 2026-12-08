@@ -8,7 +8,7 @@ export const site = {
   legalName: "Hegar Clean",
   tagline: "Kebersihan sebagian dari ketagihan",
   description:
-    "Jasa cuci sofa, kasur, karpet & jok mobil panggilan di Bandung, Cimahi, Lembang dan sekitarnya. Harga transparan, pesan mudah lewat WhatsApp.",
+    "Jasa cuci sofa, kasur, karpet, dan jok mobil panggilan di Bandung, Cimahi, Lembang, dan sekitarnya. Harga tercantum per item, pemesanan lewat WhatsApp.",
   /** Verified business WhatsApp number in E.164 without "+". */
   whatsapp: "6281779944683",
   phoneDisplay: "0817-7994-4683",
@@ -25,8 +25,8 @@ export const site = {
     country: "ID",
   },
   geo: { latitude: -6.8522584, longitude: 107.5768808 },
-  /** Opening hours as published on the previous site. Closing time is NOT confirmed. */
-  openingHoursText: "Buka setiap hari mulai pukul 08.00 (konfirmasi jadwal via WhatsApp)",
+  /** Opening time as published on the previous site ("Buka jam 08.00"). Days and closing time are NOT confirmed. */
+  openingHoursText: "Buka mulai pukul 08.00. Jadwal dikonfirmasi lewat WhatsApp.",
   timezone: "Asia/Jakarta",
   locale: "id_ID",
 } as const;

@@ -66,7 +66,7 @@ export const liveTransportPolicy: TransportPolicy = {
   approval: "approved",
   freeAboveSubtotal: 300_000,
   customerNote:
-    "Gratis ongkos transport untuk order mulai Rp300.000. Di bawah itu, biaya transport dikonfirmasi admin sesuai lokasi Anda.",
+    "Gratis biaya transport untuk pesanan mulai Rp300.000. Untuk pesanan di bawah itu, biaya transport dikonfirmasi admin sesuai lokasi.",
 };
 
 /**
@@ -84,7 +84,7 @@ export const proposedTransportPolicy: TransportPolicy = {
     { maxKm: null, fee: null, label: "di atas 20 km" },
   ],
   customerNote:
-    "Biaya transport dihitung dari jarak titik operasional Hegar Clean ke lokasi Anda. Order mulai Rp300.000 gratis transport sampai 10 km.",
+    "Biaya transport dihitung dari jarak basecamp Hegar Clean ke lokasi pengerjaan. Pesanan mulai Rp300.000 gratis biaya transport sampai 10 km.",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -198,11 +198,11 @@ export interface ComboDiscountRule {
 export const comboDiscountRule: ComboDiscountRule = {
   id: "combo-2-jenis-10",
   approval: "approved",
-  label: "Hemat combo 10%",
+  label: "Potongan 10% untuk 2 jenis barang",
   bps: 1_000,
   minDistinctServices: 2,
   eligibleServiceIds: ["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-kursi"],
   nonQualifyingPriceItemIds: ["bantal", "guling"],
   customerNote:
-    "Cuci 2 jenis barang atau lebih dalam satu kunjungan (sofa, kasur, karpet, kursi), hemat 10%. Bantal dan guling ikut didiskon, tetapi tidak dihitung sebagai jenis tersendiri.",
+    "Kalau dalam satu kunjungan Anda mencuci 2 jenis barang atau lebih (sofa, kasur, karpet, atau kursi), totalnya dipotong 10%. Bantal dan guling ikut dipotong, tetapi tidak dihitung sebagai jenis tersendiri.",
 };

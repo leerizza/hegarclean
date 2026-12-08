@@ -10,7 +10,7 @@ export const metadata = buildMetadata({
 });
 
 export default function RequestQuotationPage() {
-  const options = [...publicServices().map((s) => s.name), "Cuci kursi kantor / restoran", "Lainnya (jelaskan di catatan)"];
+  const options = [...publicServices().map((s) => s.name), "Cuci kursi kantor atau restoran", "Lainnya (jelaskan di catatan)"];
   return (
     <>
       <Breadcrumbs
@@ -20,9 +20,9 @@ export default function RequestQuotationPage() {
         ]}
       />
       <section className="container max-w-3xl py-8 lg:py-12">
-        <h1 className="text-4xl font-bold">Minta Penawaran</h1>
+        <h1 className="text-4xl">Minta Penawaran</h1>
         <p className="mb-8 mt-3 text-lg text-ink-muted">
-          Isi kebutuhan properti Anda. Kami membalas lewat WhatsApp dengan pertanyaan lanjutan atau penawaran tertulis.
+          Ceritakan kebutuhan properti Anda. Kami akan membalas lewat WhatsApp untuk menanyakan rincian atau langsung mengirim penawaran tertulis.
         </p>
         <QuotationForm serviceOptions={options} />
       </section>

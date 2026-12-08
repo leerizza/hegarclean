@@ -14,25 +14,25 @@
 import type { Service, ServiceCategory } from "@/lib/types";
 
 export const categories: ServiceCategory[] = [
-  { id: "furniture", name: "Cuci Furnitur", description: "Sofa, kasur, karpet dan kursi dicuci langsung di lokasi Anda." },
-  { id: "vehicle", name: "Cuci Interior Kendaraan", description: "Jok mobil bersih dan segar tanpa perlu ke bengkel." },
-  { id: "residential", name: "Cleaning Rumah, Kos & Apartemen", description: "General cleaning dan deep cleaning hunian." },
-  { id: "specialized", name: "Cleaning Khusus", description: "Kamar mandi, dapur, kaca dan area khusus lainnya." },
-  { id: "commercial", name: "Cleaning Komersial", description: "Kantor, hotel, guest house, kos dan properti sewa." },
+  { id: "furniture", name: "Cuci Furnitur", description: "Sofa, kasur, karpet, dan kursi dicuci di tempat." },
+  { id: "vehicle", name: "Cuci Interior Kendaraan", description: "Jok mobil dicuci di garasi atau halaman rumah." },
+  { id: "residential", name: "Cleaning Rumah, Kos, dan Apartemen", description: "General cleaning dan deep cleaning untuk rumah, kos, dan apartemen." },
+  { id: "specialized", name: "Cleaning Khusus", description: "Kamar mandi, dapur, kaca, balkon, dan gorden." },
+  { id: "commercial", name: "Cleaning Komersial", description: "Kantor, hotel, guest house, kos, dan properti sewa." },
   { id: "recurring", name: "Cleaning Berkala", description: "Jadwal rutin mingguan atau bulanan." },
 ];
 
 const commonFurnitureInclusions = [
-  "Vakum debu dan tungau sebelum pencucian",
-  "Pencucian dengan mesin ekstraksi (semprot dan sedot kotoran)",
+  "Debu disedot dengan vakum sebelum dicuci",
+  "Pencucian dengan mesin ekstraksi: cairan disemprotkan, lalu kotoran dan air disedot kembali",
   "Penanganan noda ringan",
-  "Peralatan dan bahan pembersih dibawa tim",
+  "Alat dan bahan pembersih dibawa tim",
 ];
 
 const commonFurnitureExclusions = [
-  "Noda permanen, luntur warna atau kerusakan bahan yang sudah ada",
-  "Perbaikan jahitan, busa atau rangka",
-  "Pemindahan furnitur berat antar lantai",
+  "Noda permanen, warna luntur, atau kerusakan bahan yang sudah ada sebelumnya",
+  "Perbaikan jahitan, busa, atau rangka",
+  "Memindahkan furnitur berat antarlantai",
 ];
 
 export const services: Service[] = [
@@ -47,13 +47,12 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci sofa panggilan: debu, noda ringan dan bau diangkat langsung di rumah Anda.",
+    summary: "Sofa dicuci di tempat dengan mesin ekstraksi, tidak perlu diangkut keluar rumah. Harga dihitung per dudukan.",
     description: [
-      "Sofa menyerap keringat, debu, remah makanan dan bulu hewan setiap hari. Kotoran ini masuk ke serat kain dan busa, sehingga tidak cukup hanya disikat atau divakum di permukaan.",
-      "Tim Hegar Clean datang ke lokasi Anda dengan mesin ekstraksi: cairan pembersih disemprotkan ke serat, lalu kotoran dan airnya disedot kembali. Sofa tidak perlu dibawa keluar rumah, dan sisa air dibuat seminimal mungkin agar lebih cepat kering.",
-      "Harga dihitung per dudukan untuk sofa biasa, dan per unit untuk sofa L dan sofabed. Ukuran jumbo berlaku untuk dudukan yang lebih lebar atau dalam dari ukuran umum.",
+      "Keringat, debu, remah makanan, dan bulu hewan lama-lama masuk ke serat kain dan busa sofa. Kotoran ini tidak cukup dibersihkan dengan sikat atau vakum biasa.",
+      "Tim kami datang membawa mesin ekstraksi. Cairan pembersih disemprotkan ke serat, lalu kotoran dan airnya langsung disedot kembali. Karena sisa airnya sedikit, sofa lebih cepat kering.",
+      "Sofa biasa dihitung per dudukan, sedangkan sofa L dan sofabed dihitung per unit. Ukuran jumbo berlaku untuk dudukan yang lebih lebar atau lebih dalam dari ukuran umum.",
     ],
-    image: { src: "/images/living-room-1080.webp", alt: "Ruang tamu terang dengan sofa putih dan karpet abu-abu" },
     prices: [
       { id: "sofa-standard", label: "Sofa standar", model: "per_unit", amount: 95_000, unit: "dudukan", approval: "approved" },
       { id: "sofa-jumbo", label: "Sofa jumbo", model: "per_unit", amount: 110_000, unit: "dudukan", approval: "approved" },
@@ -66,44 +65,44 @@ export const services: Service[] = [
       // Price list 2026-12-08: sofa kulit Rp125.000/dudukan (owner-approved).
       { id: "sofa-kulit", label: "Sofa kulit", model: "per_unit", amount: 125_000, unit: "dudukan", approval: "approved" },
     ],
-    estimatedDuration: "± 30–45 menit untuk sofa 3 dudukan",
+    estimatedDuration: "Sekitar 30–45 menit untuk sofa 3 dudukan",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
     related: ["cuci-kasur", "cuci-karpet", "cuci-kursi"],
     faqs: [
       {
         q: "Berapa lama sofa kering setelah dicuci?",
-        a: "Umumnya 3–5 jam, tergantung bahan, ketebalan busa dan sirkulasi udara ruangan. Buka jendela atau nyalakan kipas agar lebih cepat kering.",
+        a: "Biasanya 3–5 jam, tergantung bahan, ketebalan busa, dan sirkulasi udara di ruangan. Buka jendela atau nyalakan kipas supaya lebih cepat kering.",
       },
       {
         q: "Apakah sofa kulit bisa dicuci?",
-        a: "Bisa, Rp125.000 per dudukan, dengan penanganan dan bahan khusus kulit. Kirim foto sofa Anda via WhatsApp agar admin bisa memastikan jenis kulitnya.",
+        a: "Bisa, Rp125.000 per dudukan. Sofa kulit ditangani dengan cara dan bahan yang berbeda dari sofa kain. Kirim foto sofanya lewat WhatsApp supaya admin bisa memastikan jenis kulitnya.",
       },
       {
         q: "Apakah semua noda pasti hilang?",
-        a: "Noda ringan biasanya terangkat. Noda lama, tinta, atau noda yang sudah merusak warna kain mungkin hanya memudar. Tim akan menyampaikan kondisinya sebelum mulai bekerja.",
+        a: "Tidak selalu. Noda ringan biasanya terangkat, tetapi noda lama, tinta, atau noda yang sudah mengubah warna kain mungkin hanya memudar. Tim akan memberi tahu kondisinya sebelum mulai mencuci.",
       },
     ],
     seo: {
-      title: "Jasa Cuci Sofa Panggilan Bandung — Mulai Rp95.000/Dudukan",
+      title: "Jasa Cuci Sofa Panggilan Bandung, Mulai Rp95.000/Dudukan",
       description:
-        "Cuci sofa panggilan di Bandung, Cimahi & Lembang. Mesin ekstraksi, dikerjakan di rumah Anda. Harga mulai Rp95.000 per dudukan. Pesan via WhatsApp.",
+        "Cuci sofa panggilan di Bandung, Cimahi, dan Lembang. Sofa dicuci di rumah dengan mesin ekstraksi, mulai Rp95.000 per dudukan. Pesan lewat WhatsApp.",
       primaryQuery: "jasa cuci sofa bandung",
     },
   },
   {
     id: "cuci-kasur",
     path: "/cuci-kasur",
-    name: "Cuci Kasur & Spring Bed",
+    name: "Cuci Kasur dan Spring Bed",
     category: "furniture",
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci kasur dan spring bed di tempat: tungau, debu dan noda diangkat tanpa membawa kasur keluar.",
+    summary: "Kasur dan spring bed dicuci di kamar, tidak perlu diangkat keluar. Harga sesuai ukuran kasur.",
     description: [
-      "Kasur menyimpan sel kulit mati, keringat dan tungau debu yang tidak terlihat. Bagi penderita alergi atau keluarga dengan anak kecil, kasur yang jarang dibersihkan bisa memicu bersin dan gatal.",
-      "Kami memvakum permukaan kasur untuk mengangkat debu dan tungau, lalu mencuci dengan mesin ekstraksi. Kasur tidak perlu diangkat keluar kamar, dan Anda bisa memakainya lagi setelah kering.",
-      "Harga mengikuti ukuran kasur. Bantal dan guling bisa ditambahkan pada kunjungan yang sama.",
+      "Keringat, sel kulit mati, dan debu menumpuk di kasur tanpa terlihat. Berbeda dengan sprei, kasur tidak bisa dicuci sendiri di mesin cuci.",
+      "Permukaan kasur divakum dulu untuk mengangkat debu, lalu dicuci dengan mesin ekstraksi. Kasur tetap di kamar dan bisa dipakai lagi setelah kering.",
+      "Harga mengikuti ukuran kasur. Bantal, guling, dan headboard bisa dicuci di kunjungan yang sama.",
     ],
     prices: [
       { id: "kasur-100", label: "Kasur 100×200", model: "per_unit", amount: 235_000, unit: "kasur", approval: "approved" },
@@ -123,32 +122,32 @@ export const services: Service[] = [
       { id: "headboard", label: "Headboard", model: "per_unit", amount: 100_000, unit: "unit", approval: "approved" },
       { id: "vacuum-tungau", label: "Vacuum tungau tanpa cuci", model: "per_unit", amount: 100_000, unit: "kasur", approval: "approved" },
     ],
-    estimatedDuration: "± 30–60 menit per kasur",
+    estimatedDuration: "Sekitar 30–60 menit per kasur, tergantung ukuran",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
     related: ["cuci-sofa", "cuci-karpet"],
     faqs: [
       {
-        q: "Apakah ada layanan vacuum tungau saja tanpa cuci?",
-        a: "Ada, Rp100.000 per kasur: debu dan tungau disedot dengan vakum khusus tanpa pencucian basah, jadi kasur bisa langsung dipakai. Harga cuci kasur sudah termasuk vakum.",
+        q: "Ada layanan vakum saja, tanpa dicuci?",
+        a: "Ada, Rp100.000 per kasur. Debu dan tungau disedot dengan vakum tanpa pencucian basah, jadi kasur bisa langsung dipakai. Harga cuci kasur sudah termasuk vakum.",
       },
       {
-        q: "Berapa lama kasur bisa dipakai lagi?",
-        a: "Rata-rata 4–6 jam setelah pencucian, tergantung ketebalan kasur dan kelembapan ruangan. Di daerah dingin seperti Lembang bisa lebih lama.",
+        q: "Kapan kasur bisa dipakai lagi?",
+        a: "Setelah kering. Lama keringnya tergantung ketebalan kasur dan kelembapan ruangan; di daerah dingin seperti Lembang biasanya lebih lama. Tim akan memberi perkiraan waktunya setelah selesai mencuci.",
       },
       {
-        q: "Bagaimana kalau saya tidak tahu ukuran kasur?",
-        a: "Ukur panjang dan lebar kasur, atau kirim fotonya via WhatsApp. Admin akan membantu menentukan harganya.",
+        q: "Saya tidak tahu ukuran kasurnya. Bagaimana?",
+        a: "Ukur panjang dan lebar kasur, atau kirim fotonya lewat WhatsApp. Admin akan membantu menentukan harganya.",
       },
       {
-        q: "Apakah bisa sekaligus cuci bantal dan guling?",
-        a: "Bisa. Bantal Rp19.000 dan guling Rp24.000 per buah, dikerjakan pada kunjungan yang sama.",
+        q: "Bantal dan guling bisa sekalian dicuci?",
+        a: "Bisa. Bantal Rp19.000 dan guling Rp24.000 per buah, dikerjakan di kunjungan yang sama.",
       },
     ],
     seo: {
-      title: "Jasa Cuci Kasur & Spring Bed Bandung — Mulai Rp235.000",
+      title: "Jasa Cuci Kasur dan Spring Bed Bandung, Mulai Rp235.000",
       description:
-        "Cuci kasur dan spring bed panggilan di Bandung dan sekitarnya. Vakum tungau + ekstraksi, dikerjakan di kamar Anda. Mulai Rp235.000. Pesan via WhatsApp.",
+        "Cuci kasur dan spring bed panggilan di Bandung dan sekitarnya. Kasur divakum, lalu dicuci dengan mesin ekstraksi di kamar. Mulai Rp235.000.",
       primaryQuery: "jasa cuci kasur bandung",
     },
   },
@@ -160,12 +159,11 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci karpet di lokasi dengan mesin ekstraksi. Harga per meter, transparan sebelum dikerjakan.",
+    summary: "Karpet dicuci di tempat dengan mesin ekstraksi. Harga dihitung per meter.",
     description: [
-      "Karpet menahan pasir, debu dan bau dari alas kaki dan hewan peliharaan. Kotoran yang turun ke dasar serat membuat warna karpet kusam dan memicu bau apak, terutama di musim hujan.",
-      "Karpet divakum terlebih dulu, lalu dicuci dengan mesin ekstraksi di lokasi Anda. Harga dihitung per meter karpet; ukur panjang karpet atau kirim fotonya agar estimasi lebih tepat.",
+      "Pasir, debu, dan bau dari alas kaki atau hewan peliharaan turun sampai ke dasar serat karpet. Akibatnya, warna karpet kusam dan muncul bau apak, apalagi di musim hujan.",
+      "Karpet divakum dulu, lalu dicuci dengan mesin ekstraksi di tempat. Kirim ukuran panjang dan lebar karpet, atau fotonya, supaya admin bisa menghitung biayanya.",
     ],
-    image: { src: "/images/living-room-1080.webp", alt: "Ruang tamu dengan karpet abu-abu di bawah meja kaca" },
     prices: [
       { id: "karpet-meter", label: "Karpet", model: "per_meter", amount: 30_000, unit: "meter", approval: "approved", qtyDecimals: 1 },
       // Master spec §5 per-m² prices — rejected by the owner on 2026-12-08 (per-meter price stays).
@@ -174,24 +172,24 @@ export const services: Service[] = [
       { id: "karpet-shaggy-m2", label: "Karpet bulu/shaggy", model: "per_m2", amount: 50_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
       { id: "karpet-premium-m2", label: "Karpet premium", model: "per_m2", amount: 60_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
     ],
-    estimatedDuration: "Tergantung luas karpet",
+    estimatedDuration: "Tergantung ukuran karpet",
     inclusions: commonFurnitureInclusions,
-    exclusions: [...commonFurnitureExclusions, "Karpet berbahan sutra atau antik (perlu konsultasi)"],
+    exclusions: [...commonFurnitureExclusions, "Karpet sutra atau karpet antik (tanyakan dulu ke admin)"],
     related: ["cuci-sofa", "cuci-kasur"],
     faqs: [
       {
-        q: "Bagaimana cara menghitung harga cuci karpet?",
-        a: "Harga Rp30.000 per meter. Ukur panjang karpet dalam meter, lalu kirim ukuran dan foto karpet via WhatsApp untuk konfirmasi.",
+        q: "Bagaimana biaya cuci karpet dihitung?",
+        a: "Tarifnya Rp30.000 per meter. Kirim ukuran panjang dan lebar karpet beserta fotonya lewat WhatsApp, lalu admin menghitung totalnya.",
       },
       {
-        q: "Apakah karpet dibawa ke workshop?",
-        a: "Tidak. Karpet dicuci di lokasi Anda dengan mesin ekstraksi.",
+        q: "Apakah karpetnya dibawa untuk dicuci di tempat lain?",
+        a: "Tidak. Karpet dicuci di rumah atau kantor dengan mesin ekstraksi.",
       },
     ],
     seo: {
-      title: "Jasa Cuci Karpet Panggilan Bandung — Rp30.000/Meter",
+      title: "Jasa Cuci Karpet Panggilan Bandung, Rp30.000 per Meter",
       description:
-        "Cuci karpet di rumah atau kantor Anda di Bandung, Cimahi & Lembang. Vakum + ekstraksi, harga Rp30.000 per meter. Konsultasi gratis via WhatsApp.",
+        "Cuci karpet di rumah atau kantor di Bandung, Cimahi, dan Lembang. Karpet divakum, lalu dicuci dengan mesin ekstraksi. Rp30.000 per meter.",
       primaryQuery: "jasa cuci karpet bandung",
     },
   },
@@ -203,26 +201,25 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci jok mobil di rumah Anda: noda, debu dan bau kabin diangkat per jok.",
+    summary: "Jok mobil berbahan kain dicuci di garasi atau halaman rumah. Harga dihitung per jok.",
     description: [
-      "Jok mobil sering terkena tumpahan minuman, remah makanan dan keringat, sementara kabin yang tertutup membuat bau mudah menempel.",
-      "Tim kami membersihkan jok kain langsung di garasi atau halaman Anda dengan vakum dan mesin ekstraksi. Harga dihitung per jok.",
+      "Tumpahan minuman, remah makanan, dan keringat mudah menempel di jok mobil. Karena kabin sering tertutup, baunya juga cepat terasa.",
+      "Tim kami mencuci jok kain di garasi atau halaman rumah dengan vakum dan mesin ekstraksi.",
     ],
     prices: [{ id: "jok-mobil", label: "Jok mobil", model: "per_unit", amount: 80_000, unit: "jok", approval: "approved" }],
-    estimatedDuration: "± 1–2 jam untuk satu mobil",
-    inclusions: ["Vakum jok dan sela-sela jok", "Pencucian jok dengan mesin ekstraksi", "Penanganan noda ringan"],
-    exclusions: ["Plafon, dashboard dan karpet dasar mobil (tanyakan admin)", "Jok kulit yang retak atau mengelupas"],
+    inclusions: ["Vakum jok dan sela-selanya", "Pencucian jok dengan mesin ekstraksi", "Penanganan noda ringan"],
+    exclusions: ["Plafon, dasbor, dan karpet dasar mobil (tanyakan ke admin)", "Jok kulit yang sudah retak atau mengelupas"],
     related: ["cuci-sofa", "cuci-karpet"],
     faqs: [
       {
-        q: "Berapa jok yang dihitung untuk satu mobil?",
-        a: "Setiap kursi dihitung satu jok. Bangku baris belakang yang menyatu biasanya dihitung sesuai jumlah dudukannya — admin akan mengonfirmasi lewat WhatsApp.",
+        q: "Bagaimana jumlah jok dihitung?",
+        a: "Setiap kursi dihitung satu jok. Bangku belakang yang menyatu biasanya dihitung sesuai jumlah dudukannya. Admin akan memastikannya lewat WhatsApp.",
       },
     ],
     seo: {
-      title: "Jasa Cuci Jok Mobil Panggilan Bandung — Rp80.000/Jok",
+      title: "Jasa Cuci Jok Mobil Panggilan Bandung, Rp80.000 per Jok",
       description:
-        "Cuci jok mobil di rumah Anda di Bandung dan sekitarnya. Vakum + ekstraksi, Rp80.000 per jok. Pesan mudah via WhatsApp.",
+        "Cuci jok mobil di rumah Anda di Bandung dan sekitarnya. Jok divakum, lalu dicuci dengan mesin ekstraksi. Rp80.000 per jok. Pesan lewat WhatsApp.",
       primaryQuery: "cuci jok mobil bandung",
     },
   },
@@ -239,11 +236,11 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "general_rumah",
-    summary: "General cleaning dan deep cleaning rumah dengan tarif per jam atau per tipe rumah.",
+    summary: "General cleaning per jam atau deep cleaning sesuai tipe rumah. Alat dan bahan dibawa petugas.",
     description: [
-      "General cleaning untuk perawatan rutin: menyapu, mengepel, mengelap debu di perabot, membersihkan kamar mandi dan dapur ringan, serta merapikan ruangan. Tarifnya per durasi, minimal 2 jam, dikerjakan 1 petugas dengan alat dan bahan pembersih dari kami.",
-      "Deep cleaning untuk rumah yang lama tidak dibersihkan menyeluruh: kerak kamar mandi, lemak dapur, debu di sudut, kusen, jendela dan bawah perabot. Harga mulai dari tipe rumah dan disesuaikan dengan kondisi setelah admin melihat foto.",
-      "Butuh lebih lama? Tambahan jam bisa dipesan bersama paket utama. Untuk jadwal rutin mingguan, lihat paket langganan.",
+      "General cleaning untuk perawatan rutin: menyapu, mengepel, mengelap debu di perabot, membersihkan kamar mandi dan dapur ringan, lalu merapikan ruangan. Tarifnya per jam, minimal 2 jam, dikerjakan oleh 1 petugas.",
+      "Deep cleaning untuk rumah yang sudah lama tidak dibersihkan menyeluruh: kerak kamar mandi, lemak di dapur, debu di sudut, kusen, jendela, dan kolong perabot. Harganya mulai dari tipe rumah, lalu disesuaikan dengan kondisi setelah admin melihat foto.",
+      "Waktu tambahan bisa dipesan bersama paket utama. Untuk jadwal rutin setiap minggu, lihat paket langganan.",
     ],
     prices: [
       { id: "rumah-2j", label: "Cleaning rumah 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
@@ -273,35 +270,35 @@ export const services: Service[] = [
     estimatedDuration: "Minimal 2 jam",
     inclusions: [
       "1 petugas untuk general cleaning",
-      "Peralatan dan bahan pembersih standar dibawa petugas",
-      "Sapu, pel, lap debu, kamar mandi dan dapur ringan (general cleaning)",
-      "Pembersihan menyeluruh termasuk kerak, lemak dan sudut ruangan (deep cleaning)",
+      "Alat dan bahan pembersih standar dibawa petugas",
+      "General cleaning: menyapu, mengepel, mengelap debu, kamar mandi, dan dapur ringan",
+      "Deep cleaning: kerak, lemak, dan sudut ruangan dibersihkan menyeluruh",
     ],
     exclusions: [
-      "Cuci sofa, kasur dan karpet (layanan terpisah, bisa dipesan di kunjungan yang sama)",
-      "Pembersihan di ketinggian yang membutuhkan perancah",
-      "Pemindahan barang berat antar lantai",
-      "Cleaning 1 jam tanpa paket utama",
+      "Cuci sofa, kasur, dan karpet (layanan terpisah, bisa dipesan di kunjungan yang sama)",
+      "Membersihkan bagian tinggi yang memerlukan perancah",
+      "Memindahkan barang berat antarlantai",
+      "Tambahan 1 jam tanpa paket utama",
     ],
     related: ["cleaning-kos", "cleaning-kamar-mandi", "cuci-sofa"],
     faqs: [
       {
         q: "Apa bedanya general cleaning dan deep cleaning?",
-        a: "General cleaning untuk perawatan rutin rumah yang cukup terawat, dihitung per jam. Deep cleaning untuk pembersihan menyeluruh termasuk kerak dan noda membandel, dihitung per tipe rumah.",
+        a: "General cleaning untuk rumah yang rutin dibersihkan, dihitung per jam. Deep cleaning untuk pembersihan menyeluruh, termasuk kerak dan noda yang sulit hilang, dihitung per tipe rumah.",
       },
       {
         q: "Apakah saya perlu menyediakan alat dan sabun?",
-        a: "Tidak. Petugas membawa peralatan dan bahan pembersih standar. Cukup sediakan akses air dan listrik.",
+        a: "Tidak perlu. Petugas membawa alat dan bahan pembersih standar. Cukup sediakan air dan listrik.",
       },
       {
         q: "Bisakah durasinya ditambah di tempat?",
-        a: "Bisa, dengan tambahan Rp60.000 per jam selama jadwal petugas memungkinkan. Sebaiknya sampaikan saat pemesanan agar jadwal disiapkan.",
+        a: "Bisa, Rp60.000 per jam, selama jadwal petugas memungkinkan. Sebaiknya sampaikan saat memesan supaya jadwalnya disiapkan.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Rumah Bandung — Mulai Rp135.000/2 Jam",
+      title: "Jasa Cleaning Rumah Bandung, Mulai Rp135.000 untuk 2 Jam",
       description:
-        "Jasa bersih rumah panggilan di Bandung. General cleaning mulai Rp135.000 untuk 2 jam, deep cleaning mulai Rp350.000. Alat dibawa petugas. Pesan via WhatsApp.",
+        "Jasa bersih-bersih rumah panggilan di Bandung. General cleaning mulai Rp135.000 untuk 2 jam, deep cleaning mulai Rp350.000. Alat dibawa petugas.",
       primaryQuery: "jasa cleaning rumah bandung",
     },
   },
@@ -313,42 +310,42 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "general_kos",
-    summary: "Bersih kamar kos 2 jam atau deep cleaning sebelum dan sesudah pindah.",
+    summary: "General cleaning kamar kos 2 jam, atau deep cleaning sebelum dan sesudah pindahan.",
     description: [
-      "Kamar kos yang sempit cepat terasa pengap dan berdebu. General cleaning 2 jam dengan 1 petugas mencakup menyapu, mengepel, mengelap debu, merapikan dan membersihkan kamar mandi dalam.",
-      "Deep cleaning cocok sebelum kamar ditempati atau setelah ditinggalkan: debu di sudut, kerak kamar mandi, jendela dan lantai dibersihkan menyeluruh. Pemilik kos dengan banyak kamar kosong bisa meminta penawaran korporat.",
+      "Kamar kos yang sempit cepat berdebu dan terasa pengap. General cleaning 2 jam oleh 1 petugas mencakup menyapu, mengepel, mengelap debu, merapikan kamar, dan membersihkan kamar mandi dalam.",
+      "Deep cleaning cocok sebelum kamar ditempati atau setelah ditinggalkan: debu di sudut, kerak kamar mandi, jendela, dan lantai dibersihkan menyeluruh. Pemilik kos dengan banyak kamar bisa meminta penawaran untuk bisnis.",
     ],
     prices: [
-      { id: "kos-2j", label: "Kos Basic — 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
-      { id: "kos-3j", label: "Kos Premium — 3 jam", model: "fixed", amount: 185_000, approval: "approved", hours: 3, workers: 1 },
-      { id: "deep-kos", label: "Kos Deep Cleaning", model: "starting_at", amount: 225_000, approval: "approved" },
-      { id: "kos-pindahan", label: "Kos Pindahan", model: "starting_at", amount: 250_000, approval: "approved" },
+      { id: "kos-2j", label: "Kos Basic, 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
+      { id: "kos-3j", label: "Kos Premium, 3 jam", model: "fixed", amount: 185_000, approval: "approved", hours: 3, workers: 1 },
+      { id: "deep-kos", label: "Deep cleaning kos", model: "starting_at", amount: 225_000, approval: "approved" },
+      { id: "kos-pindahan", label: "Cleaning kos pindahan", model: "starting_at", amount: 250_000, approval: "approved" },
     ],
     workers: 1,
     inclusions: [
       "1 petugas",
-      "Peralatan dan bahan pembersih standar dibawa petugas",
-      "Sapu, pel, lap debu dan kamar mandi dalam",
+      "Alat dan bahan pembersih standar dibawa petugas",
+      "Menyapu, mengepel, mengelap debu, dan membersihkan kamar mandi dalam",
     ],
     exclusions: [
       "Cuci kasur (layanan terpisah, bisa dipesan di kunjungan yang sama)",
-      "Mencuci pakaian dan perlengkapan pribadi",
+      "Mencuci pakaian dan barang pribadi",
     ],
     related: ["cuci-kasur", "cleaning-rumah"],
     faqs: [
       {
-        q: "Apakah bisa untuk banyak kamar sekaligus?",
-        a: "Bisa. Untuk pemilik atau pengelola kos dengan beberapa kamar, ajukan penawaran lewat halaman layanan bisnis agar harga dan jadwal disesuaikan.",
+        q: "Bisa untuk banyak kamar sekaligus?",
+        a: "Bisa. Pemilik atau pengelola kos dengan beberapa kamar bisa meminta penawaran lewat halaman Untuk Bisnis, supaya harga dan jadwalnya disesuaikan.",
       },
       {
         q: "Apakah saya harus ada di kamar saat dibersihkan?",
-        a: "Sebaiknya ada Anda atau orang yang dititipi, untuk membukakan pintu dan memastikan barang pribadi aman.",
+        a: "Sebaiknya Anda atau orang yang dititipi ada di tempat untuk membukakan pintu dan menjaga barang pribadi.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Kamar Kos Bandung — Mulai Rp135.000",
+      title: "Jasa Cleaning Kamar Kos Bandung, Mulai Rp135.000",
       description:
-        "Jasa bersih kamar kos di Bandung: cleaning 2 jam Rp135.000, deep cleaning mulai Rp225.000 sebelum atau sesudah pindah. Alat dibawa petugas.",
+        "Jasa bersih kamar kos di Bandung: general cleaning 2 jam Rp135.000, deep cleaning mulai Rp225.000 sebelum atau sesudah pindahan. Alat dibawa petugas.",
       primaryQuery: "jasa cleaning kos bandung",
     },
   },
@@ -360,10 +357,10 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "general_apartemen",
-    summary: "General dan deep cleaning unit apartemen studio hingga 2 BR.",
+    summary: "General cleaning dan deep cleaning unit apartemen, dari studio sampai 2 BR.",
     description: [
-      "Cleaning unit apartemen dari studio hingga 2 BR. General cleaning 2 jam untuk perawatan rutin, deep cleaning untuk unit yang akan disewakan, baru diserahterimakan, atau lama tidak dibersihkan.",
-      "Kami mengikuti aturan pengelola gedung. Mohon urus izin kerja atau akses tamu dari pengelola, dan informasikan jam kerja yang diperbolehkan saat pemesanan.",
+      "General cleaning 2 jam untuk perawatan rutin. Deep cleaning untuk unit yang akan disewakan, baru serah terima, atau sudah lama tidak dibersihkan.",
+      "Kami mengikuti aturan pengelola gedung. Izin kerja atau akses tamu diurus oleh pemilik atau penyewa unit. Sampaikan juga jam kerja yang diizinkan gedung saat memesan.",
     ],
     prices: [
       { id: "apartemen-2j", label: "Cleaning apartemen 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
@@ -372,45 +369,45 @@ export const services: Service[] = [
       { id: "deep-2br", label: "Deep cleaning apartemen 2 BR", model: "starting_at", amount: 600_000, approval: "approved" },
     ],
     inclusions: [
-      "Peralatan dan bahan pembersih standar dibawa petugas",
-      "Sapu, pel, lap debu, kamar mandi dan dapur",
-      "Pembersihan menyeluruh termasuk kerak dan sudut ruangan (deep cleaning)",
+      "Alat dan bahan pembersih standar dibawa petugas",
+      "Menyapu, mengepel, mengelap debu, kamar mandi, dan dapur",
+      "Deep cleaning: kerak dan sudut ruangan dibersihkan menyeluruh",
     ],
     exclusions: [
-      "Kaca luar gedung dan area yang hanya bisa dijangkau dari luar",
+      "Kaca luar gedung dan bagian yang hanya bisa dijangkau dari luar",
       "Izin dan biaya akses dari pengelola gedung",
       "Cuci sofa dan kasur (layanan terpisah)",
     ],
     related: ["cuci-sofa", "cuci-kasur"],
     faqs: [
       {
-        q: "Apakah bisa untuk unit sewa harian atau bulanan?",
-        a: "Bisa. Untuk banyak unit atau jadwal rutin, ajukan penawaran lewat halaman layanan bisnis.",
+        q: "Bisa untuk unit sewa harian atau bulanan?",
+        a: "Bisa. Untuk banyak unit atau jadwal rutin, minta penawaran lewat halaman Untuk Bisnis.",
       },
       {
         q: "Siapa yang mengurus izin dari pengelola apartemen?",
-        a: "Pemilik atau penyewa unit. Kirimkan info aturan gedung via WhatsApp agar petugas datang sesuai ketentuan.",
+        a: "Pemilik atau penyewa unit. Kirim info aturan gedung lewat WhatsApp supaya petugas datang sesuai ketentuan.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Apartemen Bandung — Studio hingga 2 BR",
+      title: "Jasa Cleaning Apartemen Bandung, Studio sampai 2 BR",
       description:
-        "Jasa cleaning apartemen di Bandung: cleaning 2 jam Rp135.000, deep cleaning studio mulai Rp325.000 hingga 2 BR. Mengikuti aturan pengelola gedung.",
+        "Jasa cleaning apartemen di Bandung: general cleaning 2 jam Rp135.000, deep cleaning studio mulai Rp325.000. Petugas mengikuti aturan pengelola gedung.",
       primaryQuery: "jasa cleaning apartemen bandung",
     },
   },
   {
     id: "cleaning-pasca-renovasi",
     path: "/jasa-cleaning/pasca-renovasi",
-    name: "Cleaning Pasca Renovasi & Pindahan",
+    name: "Cleaning Pasca Renovasi dan Pindahan",
     category: "residential",
     status: "published",
     operational: true,
     minimumOrderCategory: "deep_cleaning",
-    summary: "Bersihkan debu semen, cat dan sisa material setelah renovasi, atau rumah kosong sebelum/sesudah pindahan.",
+    summary: "Membersihkan debu semen, bercak cat, dan sisa material setelah renovasi, atau rumah kosong saat pindahan.",
     description: [
-      "Setelah renovasi, debu semen, bercak cat dan sisa material menempel di lantai, kusen, kaca dan dinding. Pembersihan ini butuh alat dan cara kerja berbeda dari cleaning rutin.",
-      "Layanan ini juga untuk rumah kosong sebelum ditempati dan rumah yang baru ditinggalkan saat pindahan. Harga dihitung per m² luas bangunan; kirim foto dan perkiraan luas via WhatsApp agar admin bisa mengonfirmasi harga dan jumlah petugas.",
+      "Setelah renovasi, debu semen, bercak cat, dan sisa material menempel di lantai, kusen, kaca, dan dinding. Membersihkannya perlu alat dan cara kerja yang berbeda dari bersih-bersih rutin.",
+      "Layanan ini juga untuk rumah kosong sebelum ditempati atau rumah yang baru ditinggalkan. Harga dihitung per m² luas bangunan. Kirim foto dan perkiraan luasnya lewat WhatsApp supaya admin bisa memastikan harga dan jumlah petugas.",
     ],
     prices: [
       { id: "pasca-renovasi-m2", label: "Pasca renovasi", model: "per_m2", amount: 25_000, unit: "m²", approval: "approved", minQty: 1 },
@@ -418,30 +415,30 @@ export const services: Service[] = [
       { id: "pindahan-m2", label: "Cleaning pindahan", model: "per_m2", amount: 18_000, unit: "m²", approval: "approved", minQty: 1 },
     ],
     inclusions: [
-      "Peralatan dan bahan pembersih dibawa petugas",
-      "Debu semen dan sisa material ringan di lantai, kusen, kaca dan dinding",
-      "Kamar mandi dan dapur dalam bangunan",
+      "Alat dan bahan pembersih dibawa petugas",
+      "Debu semen dan sisa material ringan di lantai, kusen, kaca, dan dinding",
+      "Kamar mandi dan dapur di dalam bangunan",
     ],
     exclusions: [
-      "Pembuangan puing dan material bangunan",
+      "Membuang puing dan material bangunan",
       "Bercak cat yang sudah mengering permanen atau merusak permukaan",
-      "Perbaikan kerusakan bangunan",
+      "Memperbaiki kerusakan bangunan",
     ],
     related: ["cleaning-rumah"],
     faqs: [
       {
         q: "Bagaimana luasnya dihitung?",
-        a: "Dari luas bangunan yang dibersihkan. Jika belum tahu pasti, kirim foto dan perkiraan ukuran ruangan; admin akan membantu menghitung.",
+        a: "Dari luas bangunan yang dibersihkan. Kalau belum tahu pasti, kirim foto dan perkiraan ukuran ruangannya. Admin akan membantu menghitung.",
       },
       {
         q: "Apakah puing renovasi ikut dibuang?",
-        a: "Tidak. Puing dan material bangunan perlu diangkut terlebih dahulu oleh kontraktor sebelum pembersihan.",
+        a: "Tidak. Puing dan material bangunan perlu diangkut dulu oleh kontraktor sebelum kami mulai membersihkan.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Pasca Renovasi Bandung — Mulai Rp15.000/m²",
+      title: "Jasa Cleaning Pasca Renovasi Bandung, Mulai Rp15.000/m²",
       description:
-        "Bersihkan debu semen dan sisa material setelah renovasi, atau rumah kosong saat pindahan di Bandung. Mulai Rp15.000 per m². Kirim foto untuk estimasi.",
+        "Membersihkan debu semen dan sisa material setelah renovasi, atau rumah kosong saat pindahan di Bandung. Mulai Rp15.000 per m². Kirim foto untuk cek harga.",
       primaryQuery: "jasa cleaning pasca renovasi bandung",
     },
   },
@@ -453,40 +450,40 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "specialized",
-    summary: "Kerak, jamur nat dan noda air di kamar mandi dibersihkan menyeluruh.",
+    summary: "Kerak, jamur di nat, dan noda air di kamar mandi dibersihkan menyeluruh.",
     description: [
-      "Kerak air, jamur di nat keramik, noda kloset dan wastafel sering tidak hilang dengan pembersihan biasa. Deep cleaning kamar mandi mengangkat kotoran ini menyeluruh di lantai, dinding, kloset, wastafel, shower dan kaca.",
-      "Harga mulai untuk kamar mandi ukuran umum. Kondisi berat seperti kerak tebal atau jamur luas dikonfirmasi admin setelah melihat foto.",
+      "Kerak air, jamur di nat keramik, serta noda di kloset dan wastafel sering tidak hilang dengan sikat biasa. Deep cleaning kamar mandi membersihkan lantai, dinding, kloset, wastafel, shower, dan kaca.",
+      "Harga mulai berlaku untuk kamar mandi ukuran umum. Untuk kondisi berat, seperti kerak tebal atau jamur yang luas, harganya dikonfirmasi admin setelah melihat foto.",
     ],
     prices: [
       { id: "kamar-mandi-standar", label: "Kamar mandi standar", model: "starting_at", amount: 150_000, approval: "approved" },
       { id: "kamar-mandi-berat", label: "Kamar mandi kondisi berat", model: "starting_at", amount: 250_000, approval: "approved" },
     ],
     inclusions: [
-      "Lantai, dinding dan nat keramik",
-      "Kloset, wastafel, shower dan keran",
+      "Lantai, dinding, dan nat keramik",
+      "Kloset, wastafel, shower, dan keran",
       "Cermin dan kaca shower",
-      "Peralatan dan bahan pembersih dibawa petugas",
+      "Alat dan bahan pembersih dibawa petugas",
     ],
     exclusions: [
-      "Perbaikan nat, keramik atau saluran yang rusak",
+      "Memperbaiki nat, keramik, atau saluran yang rusak",
       "Noda permanen pada keramik atau logam yang sudah berkarat",
     ],
     related: ["cleaning-dapur", "cleaning-rumah"],
     faqs: [
       {
         q: "Apakah kerak pasti hilang semua?",
-        a: "Kerak dan noda air umumnya terangkat. Noda yang sudah merusak lapisan keramik atau logam mungkin hanya memudar; petugas menyampaikan kondisinya sebelum mulai.",
+        a: "Kerak dan noda air umumnya terangkat. Noda yang sudah merusak lapisan keramik atau logam mungkin hanya memudar. Petugas akan menyampaikan kondisinya sebelum mulai.",
       },
       {
         q: "Bisa digabung dengan cleaning lain?",
-        a: "Bisa, misalnya bersama deep cleaning dapur atau cleaning rumah di kunjungan yang sama.",
+        a: "Bisa, misalnya dengan deep cleaning dapur atau cleaning rumah di kunjungan yang sama.",
       },
     ],
     seo: {
-      title: "Jasa Deep Cleaning Kamar Mandi Bandung — Mulai Rp150.000",
+      title: "Jasa Deep Cleaning Kamar Mandi Bandung, Mulai Rp150.000",
       description:
-        "Deep cleaning kamar mandi di Bandung: kerak air, jamur nat, kloset, wastafel dan kaca shower. Mulai Rp150.000 per kamar mandi. Pesan via WhatsApp.",
+        "Deep cleaning kamar mandi di Bandung: kerak air, jamur di nat, kloset, wastafel, dan kaca shower. Mulai Rp150.000 per kamar mandi.",
       primaryQuery: "jasa cleaning kamar mandi bandung",
     },
   },
@@ -498,10 +495,10 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "specialized",
-    summary: "Lemak, kerak kompor, kitchen set dan kulkas dibersihkan menyeluruh.",
+    summary: "Lemak di kompor, dinding dapur, kitchen set, dan kulkas dibersihkan menyeluruh.",
     description: [
-      "Lemak yang menempel di kompor, dinding, kitchen set dan cooker hood makin sulit dibersihkan bila dibiarkan. Deep cleaning dapur mengangkat lemak dan kerak dari permukaan dapur secara menyeluruh.",
-      "Kitchen set dan kulkas bisa dipesan terpisah atau bersamaan. Harga mulai untuk ukuran umum; dapur besar atau kondisi berat dikonfirmasi admin setelah melihat foto.",
+      "Lemak yang menempel di kompor, dinding, kitchen set, dan cooker hood makin sulit dibersihkan kalau dibiarkan. Deep cleaning dapur mengangkat lemak dan kerak dari permukaan-permukaan itu.",
+      "Kitchen set dan kulkas bisa dipesan terpisah atau sekaligus. Harga mulai berlaku untuk ukuran umum. Dapur besar atau kondisi berat dikonfirmasi admin setelah melihat foto.",
     ],
     prices: [
       { id: "dapur", label: "Deep cleaning dapur", model: "starting_at", amount: 250_000, approval: "approved" },
@@ -509,31 +506,31 @@ export const services: Service[] = [
       { id: "kulkas", label: "Kulkas", model: "starting_at", amount: 125_000, approval: "approved" },
     ],
     inclusions: [
-      "Kompor, dinding, meja dapur dan wastafel",
+      "Kompor, dinding, meja dapur, dan bak cuci piring",
       "Bagian luar kitchen set dan cooker hood",
-      "Bagian dalam kulkas (bila dipesan)",
-      "Peralatan dan bahan pembersih dibawa petugas",
+      "Bagian dalam kulkas (kalau dipesan)",
+      "Alat dan bahan pembersih dibawa petugas",
     ],
     exclusions: [
-      "Servis atau perbaikan peralatan dapur",
+      "Servis atau perbaikan alat dapur",
       "Bagian dalam mesin cooker hood dan kompor tanam",
-      "Mencuci peralatan makan",
+      "Mencuci alat makan",
     ],
     related: ["cleaning-kamar-mandi"],
     faqs: [
       {
         q: "Apakah kulkas harus dikosongkan?",
-        a: "Ya, mohon kosongkan dan matikan kulkas sebelum petugas datang agar bagian dalamnya bisa dibersihkan.",
+        a: "Ya. Kosongkan dan matikan kulkas sebelum petugas datang supaya bagian dalamnya bisa dibersihkan.",
       },
       {
         q: "Berapa lama deep cleaning dapur?",
-        a: "Umumnya 2–4 jam, tergantung ukuran dan kondisi dapur.",
+        a: "Tergantung ukuran dan kondisi dapur. Admin akan memberi perkiraan waktunya saat mengonfirmasi jadwal.",
       },
     ],
     seo: {
-      title: "Jasa Deep Cleaning Dapur Bandung — Mulai Rp250.000",
+      title: "Jasa Deep Cleaning Dapur Bandung, Mulai Rp250.000",
       description:
-        "Deep cleaning dapur di Bandung: lemak kompor, dinding, kitchen set dan kulkas. Mulai Rp250.000, kitchen set dan kulkas bisa dipesan terpisah.",
+        "Deep cleaning dapur di Bandung: lemak di kompor, dinding, kitchen set, dan kulkas. Mulai Rp250.000. Kitchen set dan kulkas bisa dipesan terpisah.",
       primaryQuery: "jasa cleaning dapur bandung",
     },
   },
@@ -545,54 +542,53 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci kursi makan dan kursi kantor berbahan kain, dikerjakan langsung di lokasi Anda.",
+    summary: "Kursi makan dan kursi kantor berbahan kain dicuci di tempat. Harga dihitung per kursi.",
     description: [
-      "Dudukan dan sandaran kursi kain menyerap keringat, tumpahan makanan dan minuman, serta debu setiap hari. Lama-lama warnanya kusam, muncul noda, dan baunya tidak sedap.",
-      "Tim Hegar Clean mencuci kursi di tempat dengan mesin ekstraksi yang sama seperti cuci sofa: kain divakum, cairan pembersih disemprotkan ke serat, lalu kotoran dan airnya disedot kembali. Kursi tidak perlu dibawa keluar.",
-      "Harga dihitung per kursi: kursi makan untuk kursi dengan dudukan (dan sandaran) kain, kursi kantor untuk kursi kerja dengan dudukan dan sandaran kain. Untuk kantor, restoran atau kafe dengan banyak kursi, ajukan penawaran korporat.",
+      "Dudukan dan sandaran kursi kain menyerap keringat, tumpahan makanan dan minuman, serta debu. Lama-lama warnanya kusam, muncul noda, dan baunya tidak sedap.",
+      "Kursi dicuci di tempat dengan mesin ekstraksi yang sama dengan cuci sofa. Kain divakum, cairan pembersih disemprotkan ke serat, lalu kotoran dan airnya disedot kembali.",
+      "Harga kursi makan berlaku untuk kursi dengan dudukan (dan sandaran) kain. Harga kursi kantor berlaku untuk kursi kerja dengan dudukan dan sandaran kain. Kantor, restoran, atau kafe dengan banyak kursi bisa meminta penawaran untuk bisnis.",
     ],
     prices: [
       // Owner-approved 2026-12-08 (D3); kursi makan revised Rp40.000 → Rp45.000 in the price list of the same day.
       { id: "kursi-makan", label: "Kursi makan", model: "per_unit", amount: 45_000, unit: "kursi", approval: "approved" },
       { id: "kursi-kantor", label: "Kursi kantor", model: "per_unit", amount: 50_000, unit: "kursi", approval: "approved" },
     ],
-    estimatedDuration: "± 10–15 menit per kursi",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
     related: ["cuci-sofa", "cuci-karpet"],
     faqs: [
       {
-        q: "Apakah bisa pesan cuci kursi saja?",
-        a: "Bisa, selama total pesanan mencapai minimum pemesanan cuci furnitur Rp150.000 per kunjungan, misalnya 4 kursi makan. Digabung dengan sofa, kasur atau karpet, Anda juga dapat hemat combo 10%.",
+        q: "Bisa pesan cuci kursi saja?",
+        a: "Bisa, selama total pesanan mencapai minimal pemesanan cuci furnitur Rp150.000 per kunjungan, misalnya 4 kursi makan. Kalau digabung dengan sofa, kasur, atau karpet, ada potongan 10%.",
       },
       {
         q: "Berapa lama kursi kering setelah dicuci?",
-        a: "Umumnya 2–4 jam, tergantung bahan dan sirkulasi udara ruangan.",
+        a: "Tergantung bahan kain dan sirkulasi udara di ruangan. Tim akan memberi perkiraannya setelah selesai mencuci. Buka jendela atau nyalakan kipas supaya lebih cepat kering.",
       },
       {
         q: "Apakah kursi kulit atau kursi rotan bisa dicuci?",
-        a: "Kursi kulit, kulit sintetis dan rotan memerlukan penanganan berbeda. Kirim foto kursinya via WhatsApp agar admin bisa memastikan metode dan harganya.",
+        a: "Kursi kulit, kulit sintetis, dan rotan perlu penanganan yang berbeda. Kirim foto kursinya lewat WhatsApp supaya admin bisa memastikan cara dan harganya.",
       },
     ],
     seo: {
-      title: "Jasa Cuci Kursi Bandung — Kursi Makan & Kantor Mulai Rp45.000",
+      title: "Jasa Cuci Kursi Makan dan Kantor Bandung, Mulai Rp45.000",
       description:
-        "Cuci kursi makan dan kursi kantor panggilan di Bandung. Mesin ekstraksi, dikerjakan di lokasi Anda. Mulai Rp45.000 per kursi. Pesan via WhatsApp.",
+        "Cuci kursi makan dan kursi kantor panggilan di Bandung. Kursi dicuci di tempat dengan mesin ekstraksi, mulai Rp45.000 per kursi. Pesan lewat WhatsApp.",
       primaryQuery: "jasa cuci kursi bandung",
     },
   },
   {
     id: "cleaning-khusus-lain",
     path: "/jasa-cleaning/kaca-balkon",
-    name: "Cleaning Kaca, Balkon & Area Laundry",
+    name: "Cleaning Kaca, Balkon, dan Area Laundry",
     category: "specialized",
     status: "published",
     operational: true,
     minimumOrderCategory: "specialized",
-    summary: "Kaca, balkon, area laundry dan cuci gorden.",
+    summary: "Kaca jendela, balkon, area laundry, dan cuci gorden.",
     description: [
-      "Layanan untuk area yang sering terlewat saat bersih-bersih rutin: kaca jendela dan pintu, balkon, area laundry dan gorden. Vacuum tungau kasur tanpa cuci tersedia di layanan cuci kasur.",
-      "Harga kaca dihitung per m², gorden per kg, dan balkon serta area laundry mulai dari ukuran umum. Kirim foto via WhatsApp agar admin bisa memastikan harganya.",
+      "Untuk bagian rumah yang sering terlewat saat bersih-bersih rutin: kaca jendela dan pintu, balkon, area laundry, dan gorden. Vakum kasur tanpa cuci ada di layanan cuci kasur.",
+      "Kaca dihitung per m² dan gorden per kg, sedangkan balkon dan area laundry memakai harga mulai untuk ukuran umum. Kirim foto lewat WhatsApp supaya admin bisa memastikan harganya.",
     ],
     prices: [
       { id: "kaca-m2", label: "Kaca", model: "per_m2", amount: 20_000, unit: "m²", approval: "approved", qtyDecimals: 1 },
@@ -601,24 +597,24 @@ export const services: Service[] = [
       { id: "gorden-kg", label: "Gorden", model: "per_kg", amount: 45_000, unit: "kg", approval: "approved", qtyDecimals: 1 },
     ],
     inclusions: [
-      "Kaca bagian dalam dan luar yang terjangkau dengan aman",
-      "Peralatan dan bahan pembersih dibawa petugas",
+      "Kaca bagian dalam dan luar yang bisa dijangkau dengan aman",
+      "Alat dan bahan pembersih dibawa petugas",
     ],
     exclusions: [
-      "Kaca di ketinggian yang membutuhkan tali atau perancah",
-      "Gorden berbahan yang tidak boleh dicuci air (sesuai label)",
+      "Kaca di ketinggian yang memerlukan tali atau perancah",
+      "Gorden yang menurut labelnya tidak boleh dicuci dengan air",
     ],
     related: ["cleaning-rumah"],
     faqs: [
       {
         q: "Bagaimana gorden ditimbang?",
-        a: "Gorden dilepas dan ditimbang saat dijemput atau di lokasi; harga final mengikuti berat sebenarnya.",
+        a: "Gorden ditimbang setelah dilepas, dan harga akhirnya mengikuti berat sebenarnya. Admin akan menjelaskan cara pengerjaannya saat konfirmasi.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Kaca, Balkon & Cuci Gorden Bandung",
+      title: "Jasa Cleaning Kaca, Balkon, dan Cuci Gorden Bandung",
       description:
-        "Cleaning kaca mulai Rp20.000/m², balkon, area laundry, dan cuci gorden Rp45.000/kg di Bandung. Kirim foto untuk estimasi via WhatsApp.",
+        "Cleaning kaca Rp20.000/m², balkon, area laundry, dan cuci gorden Rp45.000/kg di Bandung. Kirim foto lewat WhatsApp untuk cek harga.",
     },
   },
 ];

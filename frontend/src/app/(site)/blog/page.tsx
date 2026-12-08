@@ -6,8 +6,8 @@ import { buildMetadata } from "@/lib/seo";
 
 export function generateMetadata() {
   return buildMetadata({
-    title: "Blog Tips Perawatan Sofa, Kasur & Karpet",
-    description: "Tips merawat sofa, kasur dan karpet dari tim Hegar Clean di Bandung.",
+    title: "Blog Tips Merawat Sofa, Kasur, dan Karpet",
+    description: "Tips merawat sofa, kasur, dan karpet dari tim Hegar Clean di Bandung.",
     path: "/blog",
     noindex: publishedPosts().length === 0,
   });
@@ -19,7 +19,7 @@ export default function BlogIndex() {
     <>
       <Breadcrumbs items={[{ name: "Blog", path: "/blog" }]} />
       <section className="container max-w-3xl py-8 lg:py-12">
-        <h1 className="text-4xl font-bold">Blog</h1>
+        <h1 className="text-4xl">Blog</h1>
         {list.length === 0 ? (
           <p className="card mt-8 text-ink-muted" role="status">
             Artikel sedang kami siapkan.

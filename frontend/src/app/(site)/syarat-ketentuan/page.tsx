@@ -5,44 +5,44 @@ import { formatRupiah } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Syarat & Ketentuan Layanan",
-  description: "Syarat dan ketentuan pemesanan layanan Hegar Clean: harga, minimum order, transport, jadwal dan pembatalan.",
+  title: "Syarat dan Ketentuan Layanan",
+  description: "Syarat dan ketentuan pemesanan layanan Hegar Clean: harga, minimal pemesanan, biaya transport, jadwal, dan pembatalan.",
   path: "/syarat-ketentuan",
 });
 
 export default function TermsPage() {
   return (
     <>
-      <Breadcrumbs items={[{ name: "Syarat & Ketentuan", path: "/syarat-ketentuan" }]} />
+      <Breadcrumbs items={[{ name: "Syarat dan Ketentuan", path: "/syarat-ketentuan" }]} />
       <article className="container prose-hc max-w-3xl py-8 lg:py-12">
-        <h1 className="mb-2 text-4xl font-bold">Syarat & Ketentuan</h1>
+        <h1 className="mb-2 text-4xl">Syarat dan Ketentuan</h1>
         <p className="text-sm">Terakhir diperbarui: 8 Desember 2026</p>
 
         <h2>Pemesanan</h2>
         <ul>
           <li>Permintaan yang dikirim lewat website atau WhatsApp adalah permintaan pesanan, bukan reservasi. Pesanan terkonfirmasi setelah admin {site.name} mengonfirmasi jadwal dan harga secara tertulis.</li>
-          <li>Estimasi di website dihitung dari harga per item yang berlaku. Harga final dapat berbeda bila ukuran, jumlah atau kondisi barang berbeda dari informasi awal; perbedaan disampaikan sebelum pekerjaan dimulai.</li>
+          <li>Perkiraan biaya di website dihitung dari harga per item yang berlaku. Harga akhir bisa berbeda kalau ukuran, jumlah, atau kondisi barang tidak sesuai dengan informasi awal. Perbedaannya disampaikan sebelum pekerjaan dimulai.</li>
         </ul>
 
-        <h2>Minimum pemesanan</h2>
+        <h2>Minimal pemesanan</h2>
         <p>
-          Minimum pemesanan cuci furnitur adalah {formatRupiah(minimumOrderRules.furniture.amount)} per kunjungan dan per alamat, dihitung dari total layanan setelah diskon, tidak termasuk transport. Pesanan di alamat atau kunjungan berbeda tidak dapat digabung untuk memenuhi minimum.
+          Minimal pemesanan cuci furnitur adalah {formatRupiah(minimumOrderRules.furniture.amount)} per kunjungan dan per alamat, dihitung dari total layanan setelah potongan, di luar biaya transport. Pesanan di alamat atau kunjungan yang berbeda tidak bisa digabung untuk memenuhi minimal pemesanan.
         </p>
 
-        <h2>Transport</h2>
-        <p>{liveTransportPolicy.customerNote} Biaya parkir atau tol, bila diperlukan, dikonfirmasi sebelum keberangkatan.</p>
+        <h2>Biaya transport</h2>
+        <p>{liveTransportPolicy.customerNote} Biaya parkir atau tol, kalau ada, dikonfirmasi sebelum tim berangkat.</p>
 
         <h2>Hasil pengerjaan</h2>
         <p>
-          Kami berupaya mengangkat kotoran dan noda semaksimal mungkin. Noda permanen, luntur warna, dan kerusakan bahan yang sudah ada sebelumnya mungkin tidak dapat dihilangkan; tim akan menyampaikan kondisi barang sebelum mulai bekerja.
+          Kami berusaha mengangkat kotoran dan noda sebersih mungkin. Noda permanen, warna yang luntur, dan kerusakan bahan yang sudah ada sebelumnya mungkin tidak bisa dihilangkan. Tim akan menyampaikan kondisi barang sebelum mulai bekerja.
         </p>
 
-        <h2>Perubahan jadwal & pembatalan</h2>
-        <p>Mohon kabari perubahan jadwal atau pembatalan secepatnya melalui WhatsApp agar slot dapat dialihkan ke pelanggan lain.</p>
+        <h2>Perubahan jadwal dan pembatalan</h2>
+        <p>Kabari kami secepatnya lewat WhatsApp kalau ada perubahan jadwal atau pembatalan, supaya jadwalnya bisa dialihkan ke pelanggan lain.</p>
 
         <h2>Kontak</h2>
         <p>
-          {site.email} — WhatsApp {site.phoneDisplay}
+          {site.email} · WhatsApp {site.phoneDisplay}
         </p>
       </article>
     </>
