@@ -102,7 +102,7 @@ describe("POST /api/bookings", () => {
 
   it("rejects proposed, rejected, orphan add-on and unknown items", async () => {
     for (const line of [
-      { serviceId: "cuci-kasur", priceItemId: "headboard", quantity: 2 },
+      { serviceId: "cuci-karpet", priceItemId: "karpet-standar-m2", quantity: 4 }, // draft revision
       { serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 },
       { serviceId: "cleaning-rumah", priceItemId: "tambah-1j", quantity: 1 }, // add-on without its base item
       { serviceId: "cuci-sofa", priceItemId: "x", quantity: 2 },
@@ -227,13 +227,13 @@ describe("combo discount", () => {
       ctx(),
     );
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ serviceSubtotal: 270_000, discount: 27_000, estimatedTotal: 243_000 });
+    expect(res.body).toMatchObject({ serviceSubtotal: 280_000, discount: 28_000, estimatedTotal: 252_000 });
     const [row] = await db.query<{ discount: number; estimated_total: number; pricing_snapshot: { comboDiscount: { amount: number } } }>(
       `select discount, estimated_total, pricing_snapshot from bookings where reference = $1`,
       [res.body.reference],
     );
-    expect(Number(row!.discount)).toBe(27_000);
-    expect(Number(row!.estimated_total)).toBe(243_000);
-    expect(row!.pricing_snapshot.comboDiscount.amount).toBe(27_000);
+    expect(Number(row!.discount)).toBe(28_000);
+    expect(Number(row!.estimated_total)).toBe(252_000);
+    expect(row!.pricing_snapshot.comboDiscount.amount).toBe(28_000);
   });
 });

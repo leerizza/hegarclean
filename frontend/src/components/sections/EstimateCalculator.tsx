@@ -157,6 +157,9 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
 
     const transportNote =
       quote.transport.status === "free" ? "Transport: gratis" : `Transport: ${quote.transport.reason.toLowerCase()}`;
+    const startingAtNote = lines.some((l) => itemOf(l)?.model === "starting_at")
+      ? "Sebagian harga adalah harga mulai dari; harga final menyesuaikan luas, kondisi dan jumlah petugas."
+      : null;
     const comboNote = quote.combo?.applied ? `${quote.combo.applied.label}: -${formatRupiah(quote.combo.applied.amount)}` : null;
     const message = templates.booking({
       name: name.trim(),
@@ -166,7 +169,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       time,
       estimate,
       reference,
-      note: [comboNote, transportNote].filter(Boolean).join("\n"),
+      note: [comboNote, transportNote, startingAtNote].filter(Boolean).join("\n"),
     });
     trackEvent("submit_booking", {
       booking_reference: reference,
@@ -221,7 +224,8 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             <select className="input mt-1" value={priceItemId} onChange={(e) => setPriceItemId(e.target.value)}>
               {selectedService?.prices.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.label} — {formatRupiah(p.amount)}
+                  {p.label} — {p.model === "starting_at" ? "mulai dari " : ""}
+                  {formatRupiah(p.amount)}
                   {p.unit ? `/${p.unit}` : ""}
                 </option>
               ))}

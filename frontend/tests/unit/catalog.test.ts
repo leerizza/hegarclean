@@ -103,17 +103,14 @@ describe("public visibility", () => {
     expect(visibleBundles({ preview: false })).toEqual([]);
     // Subscriptions approved by the owner on 2026-12-08.
     expect(visibleSubscriptions({ preview: false })).toEqual(subscriptionPlans);
-    // Bundles built on owner-rejected prices are hidden even in preview until recomposed.
-    expect(visibleBundles({ preview: true }).map((b) => b.id)).toEqual(["paket-rumah-nyaman"]);
+    // Bundles are drafts (price list 2026-12-08): visible in preview only.
+    expect(visibleBundles({ preview: true }).map((b) => b.id)).toEqual(bundles.map((b) => b.id));
   });
 
   it("flags bundles that use rejected prices", () => {
-    expect(bundles.filter(bundleUsesRejectedPrice).map((b) => b.id)).toEqual([
-      "paket-anak-kos",
-      "paket-keluarga-sehat",
-      "paket-furniture-lengkap",
-      "paket-pindahan-studio",
-    ]);
+    expect(bundles.filter(bundleUsesRejectedPrice)).toEqual([]);
+    const legacy = { ...bundles[0]!, components: [{ serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 }] };
+    expect(bundleUsesRejectedPrice(legacy)).toBe(true);
   });
 
   it("never shows rejected prices, even in preview", () => {
@@ -123,12 +120,21 @@ describe("public visibility", () => {
 
 describe("package & subscription value", () => {
   it("never claims savings computed from unapproved component prices", () => {
-    for (const b of bundles.filter(bundleUsesRejectedPrice)) expect(bundleValue(b)).toEqual({ individualTotal: null, savings: null });
+    // Furniture Lengkap includes the draft karpet rate per m².
+    expect(bundleValue(bundles.find((b) => b.id === "paket-furniture-lengkap")!)).toEqual({ individualTotal: null, savings: null });
     const kosBasic = subscriptionPlans.find((p) => p.id === "kos-basic")!;
-    expect(subscriptionValue({ ...kosBasic, baseVisitPriceItem: { serviceId: "cuci-kasur", priceItemId: "headboard" } })).toEqual({
+    expect(subscriptionValue({ ...kosBasic, baseVisitPriceItem: { serviceId: "cuci-karpet", priceItemId: "karpet-standar-m2" } })).toEqual({
       individualTotal: null,
       savings: null,
     });
+  });
+
+  it("computes bundle normal prices and savings from active prices (price list 2026-12-08)", () => {
+    const v = (id: string) => bundleValue(bundles.find((b) => b.id === id)!);
+    expect(v("paket-anak-kos")).toEqual({ individualTotal: 370_000, savings: 31_000 });
+    expect(v("paket-rumah-nyaman")).toEqual({ individualTotal: 335_000, savings: 16_000 });
+    expect(v("paket-keluarga-sehat")).toEqual({ individualTotal: 580_000, savings: 41_000 });
+    expect(v("paket-pindahan-studio")).toEqual({ individualTotal: 620_000, savings: 51_000 });
   });
 
   it("shows honest subscription savings against single visits", () => {

@@ -61,9 +61,10 @@ export const services: Service[] = [
       { id: "sofa-l-jumbo", label: "Sofa L jumbo", model: "per_unit", amount: 450_000, unit: "unit", approval: "approved" },
       { id: "sofabed-standard", label: "Sofabed standar", model: "per_unit", amount: 315_000, unit: "unit", approval: "approved" },
       { id: "sofabed-jumbo", label: "Sofabed jumbo", model: "per_unit", amount: 420_000, unit: "unit", approval: "approved" },
-      // Master spec §5 prices — rejected by the owner on 2026-12-08 (existing prices stay).
+      // Master spec §5 price — rejected by the owner on 2026-12-08 (existing prices stay).
       { id: "sofa-kain", label: "Sofa kain", model: "per_unit", amount: 75_000, unit: "dudukan", approval: "rejected" },
-      { id: "sofa-kulit", label: "Sofa kulit", model: "per_unit", amount: 100_000, unit: "dudukan", approval: "rejected" },
+      // Price list 2026-12-08: sofa kulit Rp125.000/dudukan (owner-approved).
+      { id: "sofa-kulit", label: "Sofa kulit", model: "per_unit", amount: 125_000, unit: "dudukan", approval: "approved" },
     ],
     estimatedDuration: "± 30–45 menit untuk sofa 3 dudukan",
     inclusions: commonFurnitureInclusions,
@@ -76,7 +77,7 @@ export const services: Service[] = [
       },
       {
         q: "Apakah sofa kulit bisa dicuci?",
-        a: "Bisa, tetapi penanganannya berbeda dari sofa kain. Kirim foto sofa Anda via WhatsApp agar admin bisa memastikan metode dan harganya.",
+        a: "Bisa, Rp125.000 per dudukan, dengan penanganan dan bahan khusus kulit. Kirim foto sofa Anda via WhatsApp agar admin bisa memastikan jenis kulitnya.",
       },
       {
         q: "Apakah semua noda pasti hilang?",
@@ -119,13 +120,18 @@ export const services: Service[] = [
       { id: "kasur-queen", label: "Kasur queen", model: "per_unit", amount: 175_000, unit: "kasur", approval: "rejected" },
       { id: "kasur-king", label: "Kasur king", model: "per_unit", amount: 200_000, unit: "kasur", approval: "rejected" },
       { id: "kasur-super-king", label: "Kasur super king", model: "per_unit", amount: 250_000, unit: "kasur", approval: "rejected" },
-      { id: "headboard", label: "Headboard", model: "per_unit", amount: 100_000, unit: "unit", approval: "proposed" },
+      { id: "headboard", label: "Headboard", model: "per_unit", amount: 100_000, unit: "unit", approval: "approved" },
+      { id: "vacuum-tungau", label: "Vacuum tungau tanpa cuci", model: "per_unit", amount: 100_000, unit: "kasur", approval: "approved" },
     ],
     estimatedDuration: "± 30–60 menit per kasur",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
     related: ["cuci-sofa", "cuci-karpet"],
     faqs: [
+      {
+        q: "Apakah ada layanan vacuum tungau saja tanpa cuci?",
+        a: "Ada, Rp100.000 per kasur: debu dan tungau disedot dengan vakum khusus tanpa pencucian basah, jadi kasur bisa langsung dipakai. Harga cuci kasur sudah termasuk vakum.",
+      },
       {
         q: "Berapa lama kasur bisa dipakai lagi?",
         a: "Rata-rata 4–6 jam setelah pencucian, tergantung ketebalan kasur dan kelembapan ruangan. Di daerah dingin seperti Lembang bisa lebih lama.",
@@ -163,9 +169,10 @@ export const services: Service[] = [
     prices: [
       { id: "karpet-meter", label: "Karpet", model: "per_meter", amount: 30_000, unit: "meter", approval: "approved", qtyDecimals: 1 },
       // Master spec §5 per-m² prices — rejected by the owner on 2026-12-08 (per-meter price stays).
-      { id: "karpet-standar-m2", label: "Karpet standar", model: "per_m2", amount: 60_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
-      { id: "karpet-tebal-m2", label: "Karpet tebal", model: "per_m2", amount: 75_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
-      { id: "karpet-premium-m2", label: "Karpet premium", model: "per_m2", amount: 90_000, unit: "m²", approval: "rejected", qtyDecimals: 1 },
+      { id: "karpet-standar-m2", label: "Karpet standar", model: "per_m2", amount: 35_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
+      { id: "karpet-tebal-m2", label: "Karpet tebal", model: "per_m2", amount: 45_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
+      { id: "karpet-shaggy-m2", label: "Karpet bulu/shaggy", model: "per_m2", amount: 50_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
+      { id: "karpet-premium-m2", label: "Karpet premium", model: "per_m2", amount: 60_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
     ],
     estimatedDuration: "Tergantung luas karpet",
     inclusions: commonFurnitureInclusions,
@@ -239,26 +246,28 @@ export const services: Service[] = [
       "Butuh lebih lama? Tambahan jam bisa dipesan bersama paket utama. Untuk jadwal rutin mingguan, lihat paket langganan.",
     ],
     prices: [
-      { id: "rumah-2j", label: "Cleaning rumah 2 jam", model: "fixed", amount: 150_000, approval: "approved", hours: 2, workers: 1 },
-      { id: "rumah-3j", label: "Cleaning rumah 3 jam", model: "fixed", amount: 200_000, approval: "approved", hours: 3, workers: 1 },
-      { id: "rumah-4j", label: "Cleaning rumah 4 jam", model: "fixed", amount: 250_000, approval: "approved", hours: 4, workers: 1 },
-      { id: "rumah-6j", label: "Cleaning rumah 6 jam", model: "fixed", amount: 350_000, approval: "approved", hours: 6, workers: 1 },
+      { id: "rumah-2j", label: "Cleaning rumah 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
+      { id: "rumah-3j", label: "Cleaning rumah 3 jam", model: "fixed", amount: 185_000, approval: "approved", hours: 3, workers: 1 },
+      { id: "rumah-4j", label: "Cleaning rumah 4 jam", model: "fixed", amount: 235_000, approval: "approved", hours: 4, workers: 1 },
+      { id: "rumah-5j", label: "Cleaning rumah 5 jam", model: "fixed", amount: 290_000, approval: "approved", hours: 5, workers: 1 },
+      { id: "rumah-6j", label: "Cleaning rumah 6 jam", model: "fixed", amount: 345_000, approval: "approved", hours: 6, workers: 1 },
       { id: "rumah-8j", label: "Cleaning rumah 8 jam", model: "fixed", amount: 450_000, approval: "approved", hours: 8, workers: 1 },
       {
         id: "tambah-1j",
         label: "Tambahan 1 jam",
         model: "per_hour",
-        amount: 65_000,
+        amount: 60_000,
         unit: "jam",
         approval: "approved",
         hours: 1,
-        addOnOf: ["rumah-2j", "rumah-3j", "rumah-4j", "rumah-6j", "rumah-8j", "kos-2j", "apartemen-2j"],
+        addOnOf: ["rumah-2j", "rumah-3j", "rumah-4j", "rumah-5j", "rumah-6j", "rumah-8j", "kos-2j", "kos-3j", "apartemen-2j"],
       },
-      { id: "deep-rumah-36", label: "Deep cleaning rumah tipe 36", model: "starting_at", amount: 600_000, approval: "approved" },
-      { id: "deep-rumah-45", label: "Deep cleaning rumah tipe 45", model: "starting_at", amount: 750_000, approval: "approved" },
-      { id: "deep-rumah-60", label: "Deep cleaning rumah tipe 60", model: "starting_at", amount: 950_000, approval: "approved" },
+      { id: "deep-rumah-21", label: "Deep cleaning rumah tipe 21", model: "starting_at", amount: 350_000, approval: "approved" },
+      { id: "deep-rumah-36", label: "Deep cleaning rumah tipe 36", model: "starting_at", amount: 550_000, approval: "approved" },
+      { id: "deep-rumah-45", label: "Deep cleaning rumah tipe 45", model: "starting_at", amount: 675_000, approval: "approved" },
+      { id: "deep-rumah-60", label: "Deep cleaning rumah tipe 60", model: "starting_at", amount: 900_000, approval: "approved" },
       { id: "deep-rumah-90", label: "Deep cleaning rumah tipe 90", model: "starting_at", amount: 1_350_000, approval: "approved" },
-      { id: "deep-rumah-120", label: "Deep cleaning rumah tipe 120", model: "starting_at", amount: 1_750_000, approval: "approved" },
+      { id: "deep-rumah-120", label: "Deep cleaning rumah tipe 120", model: "starting_at", amount: 1_800_000, approval: "approved" },
     ],
     workers: 1,
     estimatedDuration: "Minimal 2 jam",
@@ -286,13 +295,13 @@ export const services: Service[] = [
       },
       {
         q: "Bisakah durasinya ditambah di tempat?",
-        a: "Bisa, dengan tambahan Rp65.000 per jam selama jadwal petugas memungkinkan. Sebaiknya sampaikan saat pemesanan agar jadwal disiapkan.",
+        a: "Bisa, dengan tambahan Rp60.000 per jam selama jadwal petugas memungkinkan. Sebaiknya sampaikan saat pemesanan agar jadwal disiapkan.",
       },
     ],
     seo: {
-      title: "Jasa Cleaning Rumah Bandung — Mulai Rp150.000/2 Jam",
+      title: "Jasa Cleaning Rumah Bandung — Mulai Rp135.000/2 Jam",
       description:
-        "Jasa bersih rumah panggilan di Bandung. General cleaning mulai Rp150.000 untuk 2 jam, deep cleaning mulai Rp600.000. Alat dibawa petugas. Pesan via WhatsApp.",
+        "Jasa bersih rumah panggilan di Bandung. General cleaning mulai Rp135.000 untuk 2 jam, deep cleaning mulai Rp350.000. Alat dibawa petugas. Pesan via WhatsApp.",
       primaryQuery: "jasa cleaning rumah bandung",
     },
   },
@@ -310,8 +319,10 @@ export const services: Service[] = [
       "Deep cleaning cocok sebelum kamar ditempati atau setelah ditinggalkan: debu di sudut, kerak kamar mandi, jendela dan lantai dibersihkan menyeluruh. Pemilik kos dengan banyak kamar kosong bisa meminta penawaran korporat.",
     ],
     prices: [
-      { id: "kos-2j", label: "Cleaning kos 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
-      { id: "deep-kos", label: "Deep cleaning kamar kos", model: "starting_at", amount: 225_000, approval: "approved" },
+      { id: "kos-2j", label: "Kos Basic — 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
+      { id: "kos-3j", label: "Kos Premium — 3 jam", model: "fixed", amount: 185_000, approval: "approved", hours: 3, workers: 1 },
+      { id: "deep-kos", label: "Kos Deep Cleaning", model: "starting_at", amount: 225_000, approval: "approved" },
+      { id: "kos-pindahan", label: "Kos Pindahan", model: "starting_at", amount: 250_000, approval: "approved" },
     ],
     workers: 1,
     inclusions: [
@@ -355,7 +366,7 @@ export const services: Service[] = [
       "Kami mengikuti aturan pengelola gedung. Mohon urus izin kerja atau akses tamu dari pengelola, dan informasikan jam kerja yang diperbolehkan saat pemesanan.",
     ],
     prices: [
-      { id: "apartemen-2j", label: "Cleaning apartemen 2 jam", model: "fixed", amount: 150_000, approval: "approved", hours: 2, workers: 1 },
+      { id: "apartemen-2j", label: "Cleaning apartemen 2 jam", model: "fixed", amount: 135_000, approval: "approved", hours: 2, workers: 1 },
       { id: "deep-studio", label: "Deep cleaning apartemen studio", model: "starting_at", amount: 325_000, approval: "approved" },
       { id: "deep-1br", label: "Deep cleaning apartemen 1 BR", model: "starting_at", amount: 450_000, approval: "approved" },
       { id: "deep-2br", label: "Deep cleaning apartemen 2 BR", model: "starting_at", amount: 600_000, approval: "approved" },
@@ -384,7 +395,7 @@ export const services: Service[] = [
     seo: {
       title: "Jasa Cleaning Apartemen Bandung — Studio hingga 2 BR",
       description:
-        "Jasa cleaning apartemen di Bandung: cleaning 2 jam Rp150.000, deep cleaning studio mulai Rp325.000 hingga 2 BR. Mengikuti aturan pengelola gedung.",
+        "Jasa cleaning apartemen di Bandung: cleaning 2 jam Rp135.000, deep cleaning studio mulai Rp325.000 hingga 2 BR. Mengikuti aturan pengelola gedung.",
       primaryQuery: "jasa cleaning apartemen bandung",
     },
   },
@@ -541,8 +552,8 @@ export const services: Service[] = [
       "Harga dihitung per kursi: kursi makan untuk kursi dengan dudukan (dan sandaran) kain, kursi kantor untuk kursi kerja dengan dudukan dan sandaran kain. Untuk kantor, restoran atau kafe dengan banyak kursi, ajukan penawaran korporat.",
     ],
     prices: [
-      // Owner-approved 2026-12-08 (D3).
-      { id: "kursi-makan", label: "Kursi makan", model: "per_unit", amount: 40_000, unit: "kursi", approval: "approved" },
+      // Owner-approved 2026-12-08 (D3); kursi makan revised Rp40.000 → Rp45.000 in the price list of the same day.
+      { id: "kursi-makan", label: "Kursi makan", model: "per_unit", amount: 45_000, unit: "kursi", approval: "approved" },
       { id: "kursi-kantor", label: "Kursi kantor", model: "per_unit", amount: 50_000, unit: "kursi", approval: "approved" },
     ],
     estimatedDuration: "± 10–15 menit per kursi",
@@ -564,9 +575,9 @@ export const services: Service[] = [
       },
     ],
     seo: {
-      title: "Jasa Cuci Kursi Bandung — Kursi Makan & Kantor Mulai Rp40.000",
+      title: "Jasa Cuci Kursi Bandung — Kursi Makan & Kantor Mulai Rp45.000",
       description:
-        "Cuci kursi makan dan kursi kantor panggilan di Bandung. Mesin ekstraksi, dikerjakan di lokasi Anda. Mulai Rp40.000 per kursi. Pesan via WhatsApp.",
+        "Cuci kursi makan dan kursi kantor panggilan di Bandung. Mesin ekstraksi, dikerjakan di lokasi Anda. Mulai Rp45.000 per kursi. Pesan via WhatsApp.",
       primaryQuery: "jasa cuci kursi bandung",
     },
   },
@@ -578,9 +589,9 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "specialized",
-    summary: "Kaca, balkon, area laundry, gorden dan vakum tungau.",
+    summary: "Kaca, balkon, area laundry dan cuci gorden.",
     description: [
-      "Layanan untuk area yang sering terlewat saat bersih-bersih rutin: kaca jendela dan pintu, balkon, area laundry, gorden dan vakum tungau untuk kasur atau sofa.",
+      "Layanan untuk area yang sering terlewat saat bersih-bersih rutin: kaca jendela dan pintu, balkon, area laundry dan gorden. Vacuum tungau kasur tanpa cuci tersedia di layanan cuci kasur.",
       "Harga kaca dihitung per m², gorden per kg, dan balkon serta area laundry mulai dari ukuran umum. Kirim foto via WhatsApp agar admin bisa memastikan harganya.",
     ],
     prices: [
@@ -588,7 +599,6 @@ export const services: Service[] = [
       { id: "balkon", label: "Balkon", model: "starting_at", amount: 150_000, approval: "approved" },
       { id: "area-laundry", label: "Area laundry", model: "starting_at", amount: 125_000, approval: "approved" },
       { id: "gorden-kg", label: "Gorden", model: "per_kg", amount: 45_000, unit: "kg", approval: "approved", qtyDecimals: 1 },
-      { id: "vacuum-tungau", label: "Vacuum tungau", model: "fixed", amount: 100_000, approval: "approved" },
     ],
     inclusions: [
       "Kaca bagian dalam dan luar yang terjangkau dengan aman",
@@ -604,15 +614,11 @@ export const services: Service[] = [
         q: "Bagaimana gorden ditimbang?",
         a: "Gorden dilepas dan ditimbang saat dijemput atau di lokasi; harga final mengikuti berat sebenarnya.",
       },
-      {
-        q: "Apa itu vacuum tungau?",
-        a: "Penyedotan debu dan tungau dari kasur, sofa atau bantal dengan vakum khusus, tanpa pencucian basah.",
-      },
     ],
     seo: {
-      title: "Jasa Cleaning Kaca, Balkon & Gorden Bandung",
+      title: "Jasa Cleaning Kaca, Balkon & Cuci Gorden Bandung",
       description:
-        "Cleaning kaca mulai Rp20.000/m², balkon, area laundry, cuci gorden Rp45.000/kg dan vacuum tungau di Bandung. Kirim foto untuk estimasi via WhatsApp.",
+        "Cleaning kaca mulai Rp20.000/m², balkon, area laundry, dan cuci gorden Rp45.000/kg di Bandung. Kirim foto untuk estimasi via WhatsApp.",
     },
   },
 ];

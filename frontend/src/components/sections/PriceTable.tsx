@@ -23,7 +23,7 @@ export function PriceTable({ service, caption }: { service: Service; caption?: s
               )}
             </th>
             <td className="whitespace-nowrap py-3 text-right font-heading font-bold text-ink">
-              {p.model === "starting_at" && <span className="font-sans text-xs font-normal text-ink-muted">mulai </span>}
+              {p.model === "starting_at" && <span className="font-sans text-xs font-normal text-ink-muted">Mulai dari </span>}
               {formatRupiah(p.amount)}
               <span className="font-sans text-xs font-normal text-ink-muted">{unitSuffix(p)}</span>
             </td>

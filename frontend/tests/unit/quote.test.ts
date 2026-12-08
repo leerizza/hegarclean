@@ -41,8 +41,9 @@ describe("minimum order", () => {
       },
       draftCtx,
     );
+    // general rumah Rp135.000 = general kos Rp135.000; the first category reaching the maximum wins.
     expect(q.minimumOrder.category).toBe("general_rumah");
-    expect(q.minimumOrder.required).toBe(150_000);
+    expect(q.minimumOrder.required).toBe(135_000);
 
     const deep = calculateQuote(
       {
@@ -64,7 +65,7 @@ describe("minimum order", () => {
       { ...draftCtx, transportPolicy: proposedTransportPolicy },
     );
     expect(q.subtotalAfterDiscount).toBe(140_000);
-    expect(q.transport.fee).toBe(20_000);
+    expect(q.transport.fee).toBe(25_000);
     expect(q.minimumOrder.shortfall).toBe(10_000);
     expect(q.valid).toBe(false);
   });
@@ -82,15 +83,15 @@ describe("minimum order", () => {
 
 describe("price integrity", () => {
   it("never activates proposed prices on the public site", () => {
-    const q = calculateQuote({ lines: [{ serviceId: "cuci-kasur", priceItemId: "headboard", quantity: 1 }] }, publicCtx);
+    const q = calculateQuote({ lines: [{ serviceId: "cuci-karpet", priceItemId: "karpet-standar-m2", quantity: 4 }] }, publicCtx);
     expect(q.valid).toBe(false);
     expect(q.errors[0]).toMatch(/belum disetujui/);
     expect(q.lines).toHaveLength(0);
   });
 
   it("rejects owner-rejected prices even in preview", () => {
-    for (const id of ["sofa-kain", "kasur-queen", "karpet-standar-m2"]) {
-      const serviceId = id.startsWith("sofa") ? "cuci-sofa" : id.startsWith("kasur") ? "cuci-kasur" : "cuci-karpet";
+    for (const id of ["sofa-kain", "kasur-queen", "kasur-single"]) {
+      const serviceId = id.startsWith("sofa") ? "cuci-sofa" : "cuci-kasur";
       const q = calculateQuote({ lines: [{ serviceId, priceItemId: id, quantity: 1 }] }, draftCtx);
       expect(q.errors[0], id).toMatch(/tidak berlaku/);
     }
@@ -160,7 +161,7 @@ describe("general cleaning duration & add-ons", () => {
       draftCtx,
     );
     expect(q.valid).toBe(true);
-    expect(q.serviceSubtotal).toBe(215_000);
+    expect(q.serviceSubtotal).toBe(135_000 + 60_000);
   });
 });
 
@@ -211,11 +212,11 @@ describe("corporate volume pricing", () => {
   });
 
   it("selects the correct tier", () => {
-    expect(resolveUnitPrice(kasurHotel, 10)).toBe(100_000);
-    expect(resolveUnitPrice(kasurHotel, 29)).toBe(100_000);
-    expect(resolveUnitPrice(kasurHotel, 30)).toBe(85_000);
+    expect(resolveUnitPrice(kasurHotel, 10)).toBe(195_000);
+    expect(resolveUnitPrice(kasurHotel, 29)).toBe(195_000);
+    expect(resolveUnitPrice(kasurHotel, 30)).toBe(175_000);
     const q = calculateQuote({ lines: [{ serviceId: "b2b", priceItemId: "b2b-karpet", quantity: 100 }] }, ctx);
-    expect(q.serviceSubtotal).toBe(3_500_000);
+    expect(q.serviceSubtotal).toBe(2_750_000);
     expect(q.minimumOrder.required).toBe(500_000);
     expect(q.valid).toBe(true);
   });

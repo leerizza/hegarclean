@@ -63,7 +63,7 @@ describe("structured data", () => {
   it("emits Service offers from approved prices only", () => {
     const sofa = publicServices().find((s) => s.id === "cuci-sofa")!;
     const schema = serviceSchema(sofa);
-    expect(schema.offers).toMatchObject({ "@type": "AggregateOffer", priceCurrency: "IDR", lowPrice: 95_000, highPrice: 450_000, offerCount: 6 });
+    expect(schema.offers).toMatchObject({ "@type": "AggregateOffer", priceCurrency: "IDR", lowPrice: 95_000, highPrice: 450_000, offerCount: 7 });
   });
 
   it("builds FAQPage entities", () => {

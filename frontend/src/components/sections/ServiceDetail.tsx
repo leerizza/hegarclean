@@ -38,7 +38,7 @@ export function ServiceDetail({ service }: { service: Service }) {
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">{service.summary}</p>
           {price !== null && (
             <p className="mt-6 text-ink-muted">
-              Mulai <span className="font-heading text-3xl font-bold text-ink">{formatRupiah(price)}</span>
+              Mulai dari <span className="font-heading text-3xl font-bold text-ink">{formatRupiah(price)}</span>
             </p>
           )}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

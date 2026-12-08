@@ -58,7 +58,7 @@ test("unknown services and unverified areas return 404", async ({ page }) => {
 test("combo discount: two kinds of items get 10% off", async ({ page }) => {
   const kursi = await page.goto("/cuci-kursi");
   expect(kursi?.status()).toBe(200);
-  await expect(page.getByRole("table")).toContainText("Rp40.000");
+  await expect(page.getByRole("table")).toContainText("Rp45.000");
 
   await page.goto("/harga#estimasi");
   const summary = page.locator("aside");
@@ -72,10 +72,10 @@ test("combo discount: two kinds of items get 10% off", async ({ page }) => {
   await page.getByLabel("Jenis / ukuran").selectOption("kursi-makan");
   await page.getByRole("button", { name: "Tambah", exact: true }).click();
   await page.getByRole("button", { name: "Tambah Kursi makan" }).click();
-  // 190.000 + 80.000 = 270.000 → −27.000 → 243.000
+  // 190.000 + 90.000 = 280.000 → −28.000 → 252.000
   await expect(summary).toContainText("Hemat combo 10%");
-  await expect(summary).toContainText("Rp27.000");
-  await expect(summary).toContainText("Rp243.000");
+  await expect(summary).toContainText("Rp28.000");
+  await expect(summary).toContainText("Rp252.000");
 });
 
 test("service catalog search filters and shows an empty state", async ({ page }) => {

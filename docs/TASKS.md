@@ -11,13 +11,17 @@
 | D5 | Verify Google review count/rating from the Business Profile (screenshot). | `verifiedClaims` in `src/config/site.ts` |
 | D6 | Confirm operating hours (closing time, days off). | `site.openingHoursText` + schema |
 | D7 | Satisfaction guarantee: offer it? On what written terms? | FAQ + terms |
-| D8 | Drop or rework "Diskon 15% follow IG & review GMaps" (incentivised reviews violate Google policy). | — |
+| ~~D8~~ | **Done:** the review-for-discount offer was never carried over; the 2026-12-08 price list confirms it stays removed. | — |
 | D9 | Additional areas from spec §7 (Antapani, Buahbatu, Arcamanik, Cibiru, Ujungberung, Pasteur, Cileunyi, Bojongsoang, Dago): which are actually served? | `verified` in `src/config/areas.ts` |
 | D10 | Custom domain (e.g. hegarclean.id?) — owned? Point to Vercel? | `NEXT_PUBLIC_SITE_URL` |
 | D11 | Provide real photos (team, before/after) and testimonials with customer consent. | `src/data/testimonials.ts`, `assets/images/src` |
 | D12 | Create a GA4 property and share the measurement ID; add Search Console verification token. | Vercel env vars |
 | D13 | Approve Postgres (Neon free tier via Vercel Marketplace) for Phase 2. | ARCHITECTURE.md |
 | D14 | Confirm Vercel plan (Hobby is non-commercial). | — |
+
+## Price list 2026-12-08 (owner)
+- Approved: all service prices (existing sofa/kasur/bantal/guling/jok kept; sofa kulit Rp125.000, kursi makan Rp45.000, kursi kantor Rp50.000, headboard Rp100.000, vacuum tungau Rp100.000/kasur; cleaning rumah/kos/apartemen/deep/specialized), monthly subscriptions, combo discount kept.
+- Draft until owner approval + HPP validation: karpet per m² (Rp35.000–60.000; Rp30.000/meter stays live), distance transport, surcharges, extra-worker fee, promos, bundles, corporate volume prices.
 
 ## Phase 1 — done
 - [x] Audit, docs (8 files)
