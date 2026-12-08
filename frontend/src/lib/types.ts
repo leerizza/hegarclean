@@ -69,6 +69,13 @@ export interface PriceItem {
   tiers?: PriceTier[];
   /** This item may only be ordered together with one of these price item ids. */
   addOnOf?: string[];
+  /**
+   * Not one of the service's main items: an extra ordered alongside them
+   * (pillows, a headboard) or a lighter alternative (vacuum without washing).
+   * It can be ordered on its own, but it is not used for the service's "mulai"
+   * (starting) price, which would otherwise mislead (e.g. "cuci kasur mulai Rp19.000").
+   */
+  accessory?: boolean;
   /** Included duration in hours (general cleaning). */
   hours?: number;
   /** Number of workers included. */

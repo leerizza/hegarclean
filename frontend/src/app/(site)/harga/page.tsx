@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { JsonLd } from "@/components/site/JsonLd";
 import { EstimateCalculator } from "@/components/sections/EstimateCalculator";
 import { PriceTable } from "@/components/sections/PriceTable";
 import { verifiedAreas } from "@/config/areas";
 import { env } from "@/config/env";
 import { comboDiscountRule, liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
-import { visiblePrices, visibleServices } from "@/lib/catalog";
+import { publicServices, visiblePrices, visibleServices } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, offerCatalogSchema } from "@/lib/seo";
 import type { MinimumOrderCategory } from "@/lib/types";
 
 export const metadata = buildMetadata({
@@ -25,6 +26,7 @@ export default function PricingPage() {
   return (
     <>
       <Breadcrumbs items={[{ name: "Harga", path: "/harga" }]} />
+      <JsonLd data={offerCatalogSchema(publicServices())} />
       <section className="container pb-14 pt-6 lg:pb-20 lg:pt-10">
         <h1 className="text-4xl sm:text-5xl">Daftar Harga</h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-muted">

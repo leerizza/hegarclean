@@ -1,5 +1,7 @@
 # SEO Strategy
 
+> **Superseded (2026-12-08)** by the SEO/GEO documents: `seo-audit.md`, `keyword-mapping.md`, `seo-architecture.md`, `geo-strategy.md`, `local-seo-checklist.md`, `content-calendar-90-days.md`, `seo-monitoring.md`, `seo-deployment-checklist.md`. Kept for history. Where they differ, the newer documents win (e.g. the street address is no longer published, and analytics event names changed).
+
 ## Principles
 - One page per real search intent, with content that answers it (prices, inclusions, drying time, how to order). No doorway pages, no keyword stuffing, no fabricated reviews or addresses.
 - Only services the team delivers today and only verified areas get indexable pages. Drafts return 404 in production and never appear in the sitemap.

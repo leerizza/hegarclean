@@ -50,7 +50,7 @@ export function visiblePrices(service: Service, opts: VisibilityOptions = {}): P
 
 /** Lowest visible unit price, used for "mulai Rp…" labels and schema Offer.price. */
 export function startingPrice(service: Service, opts: VisibilityOptions = {}): Rupiah | null {
-  const prices = visiblePrices(service, opts).filter((p) => !p.addOnOf && p.model !== "quote");
+  const prices = visiblePrices(service, opts).filter((p) => !p.addOnOf && !p.accessory && p.model !== "quote");
   if (prices.length === 0) return null;
   return Math.min(...prices.map((p) => p.amount));
 }

@@ -13,9 +13,9 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { WhatsAppLink } from "@/components/site/WhatsAppLink";
 import { liveTransportPolicy, minimumOrderRules } from "@/config/rules";
 import { generalFaqs } from "@/data/faqs";
-import { visibleBundles, visibleServices, visibleSubscriptions } from "@/lib/catalog";
+import { publicServices, visibleBundles, visibleServices, visibleSubscriptions } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
-import { buildMetadata, faqSchema, localBusinessSchema } from "@/lib/seo";
+import { buildMetadata, faqSchema, offerCatalogSchema } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Jasa Cuci Sofa, Kasur, dan Karpet Bandung | Hegar Clean",
@@ -157,7 +157,7 @@ export default function HomePage() {
 
       <FinalCta />
 
-      <JsonLd data={localBusinessSchema()} />
+      <JsonLd data={offerCatalogSchema(publicServices())} />
       <JsonLd data={faqSchema(generalFaqs)} />
     </>
   );

@@ -4,12 +4,14 @@
  * like phone numbers or e-mails are dropped.
  */
 export type AnalyticsEvent =
-  | "view_service"
+  | "service_page_view"
   | "select_service"
-  | "click_whatsapp"
+  | "whatsapp_click"
+  | "phone_click"
   | "add_to_cart"
-  | "begin_booking"
-  | "submit_booking"
+  | "booking_start"
+  | "price_calculator_complete"
+  | "booking_submit"
   | "generate_lead"
   | "request_quotation"
   | "booking_confirmed"
@@ -30,6 +32,7 @@ const ALLOWED_PARAMS = new Set([
   "quantity",
   "items_count",
   "booking_reference",
+  "ai_source",
   "utm_source",
   "utm_medium",
   "utm_campaign",
@@ -63,7 +66,64 @@ declare global {
 
 export function trackEvent(name: AnalyticsEvent, params?: Record<string, ParamValue>): void {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", name, { ...sanitizeParams({ ...getAttribution(), ...params }) });
+  window.gtag("event", name, { ...sanitizeParams({ ...getAttribution(), ...getAiSource(), ...params }) });
+}
+
+/**
+ * Track an event at most once per page view (e.g. the calculator reaching a
+ * valid quote, or the first item added), so re-renders cannot double count.
+ */
+const firedOnce = new Set<string>();
+export function trackOnce(key: string, name: AnalyticsEvent, params?: Record<string, ParamValue>): void {
+  const id = `${typeof window === "undefined" ? "" : window.location.pathname}:${key}`;
+  if (firedOnce.has(id)) return;
+  firedOnce.add(id);
+  trackEvent(name, params);
+}
+
+/* -------------------------------------------------------------------------- */
+/* AI assistant referrals                                                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Referrer hosts of search-enabled AI assistants. Only visits that arrive with
+ * a referrer (or utm_source) are identifiable: many AI-originated visits come
+ * without one and show up as direct traffic, so this undercounts.
+ */
+const AI_REFERRERS: [RegExp, string][] = [
+  [/(^|\.)chatgpt\.com$|(^|\.)chat\.openai\.com$/, "chatgpt"],
+  [/(^|\.)perplexity\.ai$/, "perplexity"],
+  [/^gemini\.google\.com$|^bard\.google\.com$/, "gemini"],
+  [/^copilot\.microsoft\.com$|(^|\.)copilot\.cloud\.microsoft$/, "copilot"],
+  [/(^|\.)claude\.ai$/, "claude"],
+  [/(^|\.)meta\.ai$/, "meta_ai"],
+  [/(^|\.)deepseek\.com$/, "deepseek"],
+];
+
+/** Name of the AI assistant a visit came from, from the referrer URL or utm_source; null if none. */
+export function aiSourceFrom(referrer: string, utmSource?: string): string | null {
+  const candidates: string[] = [];
+  try {
+    if (referrer) candidates.push(new URL(referrer).hostname.toLowerCase());
+  } catch {
+    // malformed referrer
+  }
+  if (utmSource) candidates.push(utmSource.toLowerCase().replace(/^https?:\/\//, "").split("/")[0] ?? "");
+  for (const host of candidates) {
+    for (const [re, name] of AI_REFERRERS) if (re.test(host)) return name;
+  }
+  return null;
+}
+
+const AI_KEY = "hc_ai_source";
+
+function getAiSource(): { ai_source?: string } {
+  try {
+    const v = sessionStorage.getItem(AI_KEY);
+    return v ? { ai_source: v } : {};
+  } catch {
+    return {};
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -84,13 +144,15 @@ export function parseUtm(search: string): Attribution {
   return out;
 }
 
-export function captureAttribution(search: string): void {
+export function captureAttribution(search: string, referrer = ""): void {
   if (typeof window === "undefined") return;
   try {
     const utm = parseUtm(search);
     if (Object.keys(utm).length > 0 && !sessionStorage.getItem(STORAGE_KEY)) {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(utm));
     }
+    const ai = aiSourceFrom(referrer, utm.utm_source);
+    if (ai && !sessionStorage.getItem(AI_KEY)) sessionStorage.setItem(AI_KEY, ai);
   } catch {
     // storage unavailable (private mode) — attribution is best-effort
   }

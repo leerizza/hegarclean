@@ -2,6 +2,7 @@ import Link from "next/link";
 import { verifiedAreas } from "@/config/areas";
 import { site } from "@/config/site";
 import { publicServices } from "@/lib/catalog";
+import { PhoneLink } from "@/components/site/PhoneLink";
 
 export function Footer() {
   const services = publicServices();
@@ -51,9 +52,9 @@ export function Footer() {
           <address className="space-y-2 text-sm not-italic">
             <p>
               Telepon/WhatsApp{" "}
-              <a href={`tel:${site.phoneE164}`} className="num font-semibold text-white hover:underline">
+              <PhoneLink href={`tel:${site.phoneE164}`} placement="footer" className="num font-semibold text-white hover:underline">
                 {site.phoneDisplay}
-              </a>
+              </PhoneLink>
             </p>
             <p>
               <a href={`mailto:${site.email}`} className="hover:text-white">
@@ -67,7 +68,7 @@ export function Footer() {
             </p>
             <p>{site.openingHoursText}</p>
             <p className="text-white/60">
-              {site.address.streetAddress}, {site.address.locality}, {site.address.region} {site.address.postalCode}
+              Berbasis di {site.address.locality}, {site.address.subregion}. Tim datang ke lokasi pelanggan.
             </p>
           </address>
         </div>
@@ -76,6 +77,11 @@ export function Footer() {
         <div className="container flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}</p>
           <ul className="flex gap-5">
+            <li>
+              <Link href="/tentang-kami" className="hover:text-white">
+                Tentang Kami
+              </Link>
+            </li>
             <li>
               <Link href="/kebijakan-privasi" className="hover:text-white">
                 Kebijakan Privasi

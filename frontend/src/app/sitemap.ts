@@ -3,10 +3,9 @@ import { absoluteUrl } from "@/config/env";
 import { sitemapEntries } from "@/lib/sitemap";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return sitemapEntries().map((e) => ({
     url: absoluteUrl(e.path),
-    lastModified,
+    lastModified: e.lastModified,
     changeFrequency: e.changeFrequency,
     priority: e.priority,
   }));

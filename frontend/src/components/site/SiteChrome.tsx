@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { env } from "@/config/env";
 import { mainNav } from "@/config/navigation";
-import { organizationSchema } from "@/lib/seo";
+import { siteGraph } from "@/lib/seo";
 
 /** Public website chrome. The admin dashboard (/admin) has its own layout. */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -18,7 +18,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <main id="konten">{children}</main>
       <Footer />
       <MobileCtaBar />
-      <JsonLd data={organizationSchema()} />
+      <JsonLd data={siteGraph()} />
       <Analytics gaId={env.gaId} />
     </>
   );

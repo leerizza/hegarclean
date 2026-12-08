@@ -86,7 +86,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
           target="_blank"
           rel="noopener noreferrer"
           className="btn-wa"
-          onClick={() => trackEvent("click_whatsapp", { placement: "quotation_success" })}
+          onClick={() => trackEvent("whatsapp_click", { placement: "quotation_success" })}
         >
           <WhatsAppIcon /> Lanjutkan di WhatsApp
         </a>

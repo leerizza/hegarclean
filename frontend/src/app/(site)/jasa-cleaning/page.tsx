@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Layanan Cuci Furnitur dan Cleaning Rumah Bandung",
   description:
-    "Semua layanan Hegar Clean di Bandung: cuci sofa, kasur, karpet, kursi, dan jok mobil, serta cleaning rumah, kos, dan apartemen. Cek harga dan pesan lewat WhatsApp.",
+    "Layanan Hegar Clean di Bandung: cuci sofa, kasur, karpet, kursi, dan jok mobil, serta cleaning rumah, kos, dan apartemen. Cek harga dan pesan lewat WhatsApp.",
   path: "/jasa-cleaning",
 });
 

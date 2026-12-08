@@ -12,7 +12,10 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   formatDetection: { telephone: false },
-  ...(env.gscVerification ? { verification: { google: env.gscVerification } } : {}),
+  verification: {
+    ...(env.gscVerification ? { google: env.gscVerification } : {}),
+    ...(env.bingVerification ? { other: { "msvalidate.01": env.bingVerification } } : {}),
+  },
   ...(env.noindex ? { robots: { index: false, follow: false } } : {}),
 };
 

@@ -5,7 +5,7 @@ import { trackEvent } from "@/lib/analytics";
 
 export function TrackServiceView({ serviceId, serviceName }: { serviceId: string; serviceName: string }) {
   useEffect(() => {
-    trackEvent("view_service", { service_id: serviceId, service_name: serviceName });
+    trackEvent("service_page_view", { service_id: serviceId, service_name: serviceName });
   }, [serviceId, serviceName]);
   return null;
 }

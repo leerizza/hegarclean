@@ -110,7 +110,13 @@ export const templates = {
   },
 
   reviewRequest(p: { customerName: string; reviewUrl: string }): string {
-    return `Halo Kak ${p.customerName}, terima kasih sudah memakai jasa ${site.name}. Kalau berkenan, boleh tulis ulasan di sini: ${p.reviewUrl}`;
+    // Sent to every customer after every completed job, not only happy ones, and
+    // with no discount or gift attached: Google forbids incentivised or selectively requested reviews.
+    return [
+      `Halo Kak ${p.customerName}, terima kasih sudah memakai jasa ${site.name}.`,
+      "Bagaimana hasil pengerjaannya? Kalau ada yang kurang, kabari kami lewat chat ini supaya bisa kami perbaiki.",
+      `Kalau berkenan, Kakak juga bisa menulis ulasan di Google, apa adanya: ${p.reviewUrl}`,
+    ].join("\n\n");
   },
 };
 

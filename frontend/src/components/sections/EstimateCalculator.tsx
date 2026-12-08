@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { comboDiscountRule, minimumOrderRules, type TransportPolicy } from "@/config/rules";
-import { getAttribution, trackEvent } from "@/lib/analytics";
+import { getAttribution, trackEvent, trackOnce } from "@/lib/analytics";
 import { formatRupiah } from "@/lib/money";
 import { calculateQuote, type OrderLineInput } from "@/lib/pricing/quote";
 import type { PriceItem, Service } from "@/lib/types";
@@ -61,6 +61,16 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     [lines, services, transportPolicy, allowProposedPrices],
   );
 
+  // First time the selection forms a valid quote (minimum order met, no blocking errors).
+  const quoteComplete = lines.length > 0 && quote.valid;
+  useEffect(() => {
+    if (quoteComplete) {
+      trackOnce("price_calculator_complete", "price_calculator_complete", { value: quote.estimatedTotal, currency: "IDR", items_count: lines.length });
+    }
+    // Only the transition to a valid quote matters; later edits must not re-fire it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteComplete]);
+
   const combo = quote.combo;
   const comboNames = comboDiscountRule.eligibleServiceIds
     .map((id) => services.find((s) => s.id === id)?.name.replace(/^Cuci /, "").toLowerCase())
@@ -106,6 +116,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       return [...prev, { serviceId: sId, priceItemId: pId, quantity: startQty }];
     });
     trackEvent("add_to_cart", { item_id: pId, item_name: item.label, service_id: sId, value: item.amount, currency: "IDR" });
+    trackOnce("booking_start", "booking_start", { service_id: sId, placement: "estimate_calculator" });
   }
 
   function updateQty(index: number, quantity: number) {
@@ -175,14 +186,14 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       reference,
       note: [comboNote, transportNote, startingAtNote].filter(Boolean).join("\n"),
     });
-    trackEvent("submit_booking", {
+    trackEvent("booking_submit", {
       booking_reference: reference,
       value: estimate,
       currency: "IDR",
       items_count: quote.lines.length,
       placement: stored ? "stored" : "whatsapp_only",
     });
-    trackEvent("click_whatsapp", { placement: "estimate_calculator" });
+    trackEvent("whatsapp_click", { placement: "estimate_calculator" });
 
     const url = buildWhatsAppUrl(message);
     if (popup) {

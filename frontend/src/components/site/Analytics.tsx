@@ -10,7 +10,7 @@ import { captureAttribution } from "@/lib/analytics";
  */
 export function Analytics({ gaId }: { gaId: string }) {
   useEffect(() => {
-    captureAttribution(window.location.search);
+    captureAttribution(window.location.search, document.referrer);
   }, []);
 
   if (!gaId) return null;
