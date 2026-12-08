@@ -202,7 +202,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     <div className="grid gap-6 lg:grid-cols-5">
       {/* Picker + lines */}
       <div className="card space-y-5 lg:col-span-3">
-        <fieldset className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <fieldset className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end">
           <legend className="mb-2 text-lg font-extrabold">1. Pilih layanan</legend>
           <label className="text-sm font-medium">
             Layanan
@@ -253,18 +253,29 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               const step = stepFor(item);
               const qLine = quote.lines.find((x) => x.priceItemId === l.priceItemId);
               return (
-                <li key={`${l.serviceId}-${l.priceItemId}`} className="flex flex-wrap items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
+                <li
+                  key={`${l.serviceId}-${l.priceItemId}`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto_7rem_auto]"
+                >
+                  <div className="min-w-0">
                     <p className="font-medium">{item.label}</p>
                     <p className="text-xs text-ink-muted">
                       {service.name} · {formatRupiah(qLine?.unitPrice ?? item.amount)}
                       {item.unit ? `/${item.unit}` : ""}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    className="flex h-11 w-11 items-center justify-center justify-self-end rounded sm:order-last text-ink-muted hover:text-red-600"
+                    aria-label={`Hapus ${item.label}`}
+                    onClick={() => removeLine(i)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="flex h-9 w-9 items-center justify-center rounded border border-line-strong"
+                      className="flex h-11 w-11 items-center justify-center rounded border border-line-strong"
                       aria-label={`Kurangi ${item.label}`}
                       onClick={() => updateQty(i, Math.max(step, +(l.quantity - step).toFixed(1)))}
                     >
@@ -281,49 +292,29 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
                       step={step}
                       value={l.quantity}
                       onChange={(e) => updateQty(i, Number(e.target.value))}
-                      className="input w-20 text-center"
+                      className="input h-11 w-16 py-0 text-center"
                     />
                     <button
                       type="button"
-                      className="flex h-9 w-9 items-center justify-center rounded border border-line-strong"
+                      className="flex h-11 w-11 items-center justify-center rounded border border-line-strong"
                       aria-label={`Tambah ${item.label}`}
                       onClick={() => updateQty(i, +(l.quantity + step).toFixed(1))}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <p className="num w-28 text-right font-bold">{qLine ? formatRupiah(qLine.lineTotal) : "–"}</p>
-                  <button
-                    type="button"
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:text-red-600"
-                    aria-label={`Hapus ${item.label}`}
-                    onClick={() => removeLine(i)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <p className="num text-right font-bold">{qLine ? formatRupiah(qLine.lineTotal) : "–"}</p>
                 </li>
               );
             })}
           </ul>
         )}
 
-        <fieldset className="grid gap-3 sm:grid-cols-2">
+        <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
           <legend className="mb-2 text-lg font-extrabold">2. Data pemesan dan jadwal (boleh dikosongkan)</legend>
           <label className="text-sm font-medium">
             Nama
             <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
-          </label>
-          <label className="text-sm font-medium">
-            Area
-            <select className="input mt-1" value={area} onChange={(e) => setArea(e.target.value)}>
-              <option value="">Pilih area</option>
-              {areas.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-              <option value="Area lain">Area lain</option>
-            </select>
           </label>
           <label className="text-sm font-medium">
             No. WhatsApp
@@ -344,17 +335,29 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               </span>
             )}
           </label>
-          <label className="text-sm font-medium sm:col-span-2">
+          <label className="text-sm font-medium">
+            Area
+            <select className="input mt-1" value={area} onChange={(e) => setArea(e.target.value)}>
+              <option value="">Pilih area</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+              <option value="Area lain">Area lain</option>
+            </select>
+          </label>
+          <label className="text-sm font-medium">
             Alamat atau patokan
             <input className="input mt-1" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
           </label>
           <label className="text-sm font-medium">
             Tanggal
-            <input type="date" className="input mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="input mt-1 min-h-11 min-w-0 appearance-none text-left" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="text-sm font-medium">
             Jam
-            <input type="time" className="input mt-1" value={time} onChange={(e) => setTime(e.target.value)} />
+            <input type="time" className="input mt-1 min-h-11 min-w-0 appearance-none text-left" value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
           <p className="text-xs text-ink-muted sm:col-span-2">
             Data ini disimpan sebagai permintaan pesanan supaya admin bisa menindaklanjutinya, dan ikut dimasukkan ke pesan WhatsApp. Lihat{" "}
@@ -370,7 +373,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       <aside className="card h-fit space-y-4 lg:sticky lg:top-24 lg:col-span-2" aria-live="polite">
         <h3 className="text-lg">Perkiraan biaya</h3>
         <dl className="space-y-2 text-sm">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-4">
             <dt className="text-ink-muted">Subtotal layanan</dt>
             <dd className="num font-semibold">{formatRupiah(quote.serviceSubtotal)}</dd>
           </div>
@@ -388,13 +391,13 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
           </div>
           <div className="flex justify-between border-t-2 border-ink pt-2 text-base">
             <dt className="font-bold">Perkiraan total</dt>
-            <dd className="num text-xl font-extrabold">{formatRupiah(quote.estimatedTotal)}</dd>
+            <dd className="num whitespace-nowrap text-xl font-extrabold">{formatRupiah(quote.estimatedTotal)}</dd>
           </div>
         </dl>
 
         {lines.length > 0 && quote.minimumOrder.required > 0 && (
           <div>
-            <div className="mb-1 flex justify-between text-xs text-ink-muted">
+            <div className="mb-1 flex justify-between gap-3 text-xs text-ink-muted">
               <span>Minimal pemesanan {minimumOrderRules[quote.minimumOrder.category!]?.label.toLowerCase()}</span>
               <span>{formatRupiah(quote.minimumOrder.required)}</span>
             </div>
