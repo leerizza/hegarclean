@@ -30,7 +30,7 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   await expect(page.locator("aside")).toContainText("Rp190.000");
 
   await page.getByLabel("Nama").fill("Rina");
-  await page.getByLabel("Area").selectOption("Cimahi");
+  await page.getByRole("combobox", { name: /^Area/ }).selectOption("Cimahi");
   await expect(submit).toBeEnabled();
 
   const popupPromise = context.waitForEvent("page");
