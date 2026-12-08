@@ -14,7 +14,7 @@
 - [ ] **Schema.org Validator** on the same URLs
 
 ## Owner: accounts and environment variables (Vercel project `hegarclean-wgcr`, type **Config**, Production)
-1. **Google Analytics 4**: create a property (time zone Asia/Jakarta, currency IDR) and a Web data stream for the site URL. Copy the Measurement ID `G-XXXXXXX` → `NEXT_PUBLIC_GA_ID`.
+1. **Google Analytics 4**: create a property (time zone Asia/Jakarta, currency IDR) and a Web data stream for the site URL. Measurement ID `G-B5RZX24WWY` is the production default in `src/config/env.ts` (2026-12-08); `NEXT_PUBLIC_GA_ID` only overrides it.
    - In GA4: mark `whatsapp_click`, `phone_click`, `booking_submit`, `request_quotation` as **key events**; register `ai_source`, `placement`, `service_id` as event-scoped custom dimensions.
 2. **Google Search Console**: add a *URL-prefix* property for the site URL, choose "HTML tag", copy only the `content` value → `NEXT_PUBLIC_GSC_VERIFICATION`.
 3. **Bing Webmaster Tools**: the easiest route is "Import from Google Search Console". If verifying separately, choose the meta tag and copy the `content` → `NEXT_PUBLIC_BING_VERIFICATION`.
@@ -31,6 +31,7 @@ Never invent or copy IDs from elsewhere: each value must come from the owner's o
 - [x] Vercel `hegarclean-wgcr` domains: `hegarclean.site` serves; `www.hegarclean.site` and `hegarclean-bandung.vercel.app` 308-redirect to it (path kept)
 - [x] `https://hegarclean.site` is the default in `src/config/env.ts`, so canonical/sitemap/JSON-LD are correct even without `NEXT_PUBLIC_SITE_URL`
 - [ ] Search Console: add a **Domain** property `hegarclean.site` (TXT record in Vercel DNS); Bing: import from Search Console; submit `https://hegarclean.site/sitemap.xml`
+- [x] GA4 ID `G-B5RZX24WWY` in code (production only)
 - [ ] GA4 web stream URL = `https://hegarclean.site`
 - [ ] Update GBP website, Instagram bio and every profile in `local-seo-checklist.md` §4
 
