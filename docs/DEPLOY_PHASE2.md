@@ -35,6 +35,16 @@ Redeploy after setting them. Never use the `NEXT_PUBLIC_` prefix for these.
 
 ## 3. Verify
 
+0. Open `<deployment-url>/api/health` (logged in to Vercel if the preview is protected).
+   `"database": "ok"` means storage works. Otherwise it names the missing step:
+   | `database` | Meaning / fix |
+   |---|---|
+   | `not_configured` | `DATABASE_URL` is not in *this* deployment: add it for the right environment (Preview and/or Production), then **Redeploy**. Env changes never reach existing deployments. |
+   | `invalid_url` | Placeholder `[YOUR-PASSWORD]` left in, or a password symbol (`@ # / ? %`) not URL-encoded. |
+   | `connect_failed` | See `error` (e.g. `28P01` = wrong password) and `hint` (direct host `db.<ref>.supabase.co` does not work on Vercel; use the pooler, port 6543). |
+   | `schema_missing` | Connected, but step 1 (migration) has not been run. |
+
+   Production (`main`) gets the API only after PR #1 and PR #2 are merged; until then `/api/*` there answers 404/405.
 1. On the preview, open `/harga`, add 2 sofa seats, send → the WhatsApp message shows a reference `HC-…`.
 2. Supabase → Table Editor → `bookings` has the row with `status = pending_confirmation`.
 3. Send `/request-quotation` → `leads` has an `HQ-…` row.
