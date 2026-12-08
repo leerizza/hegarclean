@@ -1,0 +1,72 @@
+# Business Rules
+
+Source of truth: `frontend/src/config/rules.ts` (rules), `frontend/src/data/catalog.ts` and `packages.ts` (prices). Every rule has an approval status; only `approved` rules affect customers. Phase 3 moves these into the database behind *Admin → Settings → Business Rules* so changes no longer need a deploy.
+
+## Money
+- All amounts are integer Rupiah. Percentages are basis points (1% = 100 bps).
+- Area/length/weight quantities allow at most the item's `qtyDecimals` (1 for m²/meter/kg). Line total = unit price × quantity with a single half-up rounding.
+- Display: `Rp150.000`.
+
+## Price approval
+| Status | Meaning | Public? |
+|---|---|---|
+| `approved` | Confirmed by owner (all prices from the previous live site) | yes |
+| `proposed` | Master-spec seed value awaiting owner review | no (preview only, badge "usulan") |
+| `rejected` | Reviewed and declined by the owner; kept as a record | never, not even in preview |
+
+`calculateQuote()` rejects `proposed` items unless explicitly allowed (preview). Client-supplied prices are ignored — the engine looks every price up by id.
+
+## Service publication
+Public only if `status = published` **and** `operational = true` **and** at least one approved price. Currently: Cuci Sofa, Cuci Kasur & Spring Bed, Cuci Karpet, Cuci Jok Mobil.
+
+## Minimum order — `approved` (confirmed by owner 2026-12-08)
+| Category | Minimum |
+|---|---|
+| General cleaning kos | Rp135.000 |
+| General cleaning rumah / apartemen | Rp150.000 |
+| Deep cleaning | Rp225.000 |
+| Furniture (sofa, kasur, karpet, jok mobil) | Rp150.000 |
+| Specialized | Rp150.000 |
+| Corporate | Rp500.000 |
+| Subscription | Rp249.000 (whole package) |
+
+Rules implemented in `calculateQuote()`:
+- Per visit and per address; never per item.
+- Services may be combined; mixed orders use the **highest** applicable minimum.
+- Compared against service subtotal **after discount**; transport, surcharges, tax and tips excluded.
+- Separate visits/addresses cannot be combined (one quote = one visit).
+- General cleaning: minimum 2 hours; "Tambahan 1 jam" only together with a base package.
+- Corporate volume minimums validated per item via tiers (e.g. kasur hotel ≥ 10).
+- Unmet minimum → `valid: false` → the calculator disables "Kirim permintaan" and shows "Tambahkan layanan senilai RpX lagi…" with up to 3 relevant suggestions (same/related services, closest to the shortfall). Nothing is added without the customer clicking.
+- Owner override: `authorizeOverride()` — owner role only, mandatory reason, produces a frozen audit record (approver, reason, original, modified, margin impact, timestamp). Persisted in Phase 3.
+
+## Transport
+- **Live (`approved`):** free when service subtotal after discount ≥ Rp300.000; otherwise confirmed by admin.
+- **Proposed (§7):** 0–5 km free; >5–10 km Rp20.000; >10–20 km Rp35.000; >20 km custom quote; unknown distance → manual confirmation. Boundaries are inclusive of the upper bound (5.0 km = free, 5.01 km = Rp20.000). Activation requires a free distance source approved by the owner.
+- Parking/toll: confirmed per job, never estimated.
+
+## Surcharges — all `proposed`
+| Rule | Range | Condition key |
+|---|---|---|
+| Heavy cleaning | 20–50% | `condition:heavy` |
+| Night service | 20% | `time:night` |
+| Public holiday | 15% | `date:holiday` |
+
+Applied to the discounted service subtotal; one surcharge per condition key (no duplicates); percentage must be within range.
+
+## Packages & subscriptions — all `proposed`
+- Savings are shown only when **every** component price is approved, computed as Σ(approved individual prices) − package price, and only if positive. Today no saving can be verified, so none is claimed.
+- Subscription value compares against the approved single-visit price × visits.
+
+## Profitability (§9)
+- Net Revenue = service + transport charges + surcharges − discounts − refunds (tax excluded).
+- Total HPP = Σ direct costs (compensation, transport, fuel, parking, toll, materials, depreciation, payment fees, other).
+- Contribution margin = (Net Revenue − HPP) / Net Revenue; undefined (null) when revenue ≤ 0.
+- Minimum selling price solves P ≥ F / (1 − v − m) where F = fixed costs, v = proportional costs (percentage commission, payment fee %), m = 40% target; rounded **up** to Rp5.000. Returns null when v + m ≥ 100%.
+- Maximum discount = max(0, revenue before discount − minimum selling price).
+- Automatic discounts that push margin below 40% are blocked and flagged for owner approval.
+- Compensation is always an input; the engine never lowers employee pay to protect margin.
+- Planning allocation 40/45/10/5 is an assumption for what-if analysis only, not an agreement.
+
+## What customers never see
+HPP, compensation, margins, proposed prices, internal notes.

@@ -1,0 +1,357 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { minimumOrderRules, type TransportPolicy } from "@/config/rules";
+import { trackEvent } from "@/lib/analytics";
+import { formatRupiah } from "@/lib/money";
+import { calculateQuote, type OrderLineInput } from "@/lib/pricing/quote";
+import type { PriceItem, Service } from "@/lib/types";
+import { buildWhatsAppUrl, generateBookingReference, templates } from "@/lib/whatsapp";
+
+interface Props {
+  /** Visible services with only their visible price items (already filtered server-side). */
+  services: Service[];
+  transportPolicy: TransportPolicy;
+  areas: string[];
+  allowProposedPrices: boolean;
+  initialServiceId?: string;
+}
+
+const MIN_ORDER_ERROR = "Minimum pemesanan belum terpenuhi";
+
+function stepFor(item: PriceItem): number {
+  return item.qtyDecimals ? 0.5 : 1;
+}
+
+export function EstimateCalculator({ services, transportPolicy, areas, allowProposedPrices, initialServiceId }: Props) {
+  const firstService = services.find((s) => s.id === initialServiceId) ?? services[0];
+  const [serviceId, setServiceId] = useState(firstService?.id ?? "");
+  const [priceItemId, setPriceItemId] = useState(firstService?.prices[0]?.id ?? "");
+  const [lines, setLines] = useState<OrderLineInput[]>([]);
+  const [name, setName] = useState("");
+  const [area, setArea] = useState("");
+  const [address, setAddress] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+
+  const selectedService = services.find((s) => s.id === serviceId);
+  const itemOf = (l: OrderLineInput) => services.find((s) => s.id === l.serviceId)?.prices.find((p) => p.id === l.priceItemId);
+
+  const quote = useMemo(
+    () =>
+      calculateQuote(
+        { lines },
+        { services, transportPolicy, surchargeRules: [], allowProposedPrices, minimumGeneralCleaningHours: 2 },
+      ),
+    [lines, services, transportPolicy, allowProposedPrices],
+  );
+
+  const blockingErrors = lines.length === 0 ? [] : quote.errors.filter((e) => e !== MIN_ORDER_ERROR);
+  const progress = quote.minimumOrder.required > 0 ? Math.min(100, (quote.minimumOrder.subtotal / quote.minimumOrder.required) * 100) : 0;
+
+  // Suggestions: items from the chosen services and their related services, closest to the shortfall.
+  const minimumOrder = quote.minimumOrder;
+  const suggestions = useMemo(() => {
+    if (minimumOrder.satisfied || lines.length === 0) return [];
+    const ids = new Set<string>();
+    for (const l of lines) {
+      ids.add(l.serviceId);
+      services.find((s) => s.id === l.serviceId)?.related.forEach((r) => ids.add(r));
+    }
+    const candidates: { service: Service; item: PriceItem }[] = [];
+    for (const s of services) {
+      if (!ids.has(s.id)) continue;
+      for (const item of s.prices) {
+        if (item.addOnOf || item.tiers || item.model === "quote") continue;
+        if (lines.some((l) => l.priceItemId === item.id)) continue;
+        candidates.push({ service: s, item });
+      }
+    }
+    const gap = minimumOrder.shortfall;
+    return candidates
+      .sort((a, b) => Math.abs(a.item.amount - gap) - Math.abs(b.item.amount - gap) || a.item.amount - b.item.amount)
+      .slice(0, 3);
+  }, [minimumOrder, lines, services]);
+
+  function addLine(sId: string, pId: string, qty?: number) {
+    const item = services.find((s) => s.id === sId)?.prices.find((p) => p.id === pId);
+    if (!item) return;
+    const startQty = qty ?? Math.max(item.minQty ?? 1, item.tiers?.[0]?.minQty ?? 1);
+    setLines((prev) => {
+      const existing = prev.find((l) => l.serviceId === sId && l.priceItemId === pId);
+      if (existing) {
+        return prev.map((l) => (l === existing ? { ...l, quantity: l.quantity + stepFor(item) } : l));
+      }
+      return [...prev, { serviceId: sId, priceItemId: pId, quantity: startQty }];
+    });
+    trackEvent("add_to_cart", { item_id: pId, item_name: item.label, service_id: sId, value: item.amount, currency: "IDR" });
+  }
+
+  function updateQty(index: number, quantity: number) {
+    setLines((prev) => prev.map((l, i) => (i === index ? { ...l, quantity } : l)));
+  }
+
+  function removeLine(index: number) {
+    setLines((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function submit() {
+    if (!quote.valid) return;
+    const reference = generateBookingReference();
+    const transportNote =
+      quote.transport.status === "free" ? "Transport: gratis" : `Transport: ${quote.transport.reason.toLowerCase()}`;
+    const message = templates.booking({
+      name: name.trim(),
+      address: [address.trim(), area].filter(Boolean).join(", "),
+      lines: quote.lines.map((l) => ({ label: `${l.serviceName} — ${l.label}`, quantity: l.quantity, unit: l.unit })),
+      date,
+      time,
+      estimate: quote.estimatedTotal,
+      reference,
+      note: transportNote,
+    });
+    trackEvent("submit_booking", {
+      booking_reference: reference,
+      value: quote.estimatedTotal,
+      currency: "IDR",
+      items_count: quote.lines.length,
+    });
+    trackEvent("click_whatsapp", { placement: "estimate_calculator" });
+    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
+  }
+
+  if (services.length === 0) {
+    return <p className="card text-ink-muted">Kalkulator belum tersedia. Silakan hubungi kami via WhatsApp.</p>;
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-5">
+      {/* Picker + lines */}
+      <div className="card space-y-5 lg:col-span-3">
+        <fieldset className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <legend className="mb-2 font-heading text-lg font-bold">1. Pilih layanan</legend>
+          <label className="text-sm font-medium">
+            Layanan
+            <select
+              className="input mt-1"
+              value={serviceId}
+              onChange={(e) => {
+                const s = services.find((x) => x.id === e.target.value);
+                setServiceId(e.target.value);
+                setPriceItemId(s?.prices[0]?.id ?? "");
+                if (s) trackEvent("select_service", { service_id: s.id, service_name: s.name });
+              }}
+            >
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-medium">
+            Jenis / ukuran
+            <select className="input mt-1" value={priceItemId} onChange={(e) => setPriceItemId(e.target.value)}>
+              {selectedService?.prices.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label} — {formatRupiah(p.amount)}
+                  {p.unit ? `/${p.unit}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="btn-primary" onClick={() => addLine(serviceId, priceItemId)} disabled={!priceItemId}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> Tambah
+          </button>
+        </fieldset>
+
+        {lines.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-ink-muted">
+            Belum ada layanan dipilih. Tambahkan satu atau beberapa layanan untuk satu kunjungan.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100" aria-label="Layanan dipilih">
+            {lines.map((l, i) => {
+              const item = itemOf(l);
+              const service = services.find((s) => s.id === l.serviceId);
+              if (!item || !service) return null;
+              const step = stepFor(item);
+              const qLine = quote.lines.find((x) => x.priceItemId === l.priceItemId);
+              return (
+                <li key={`${l.serviceId}-${l.priceItemId}`} className="flex flex-wrap items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{item.label}</p>
+                    <p className="text-xs text-ink-muted">
+                      {service.name} · {formatRupiah(qLine?.unitPrice ?? item.amount)}
+                      {item.unit ? `/${item.unit}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300"
+                      aria-label={`Kurangi ${item.label}`}
+                      onClick={() => updateQty(i, Math.max(step, +(l.quantity - step).toFixed(1)))}
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <label className="sr-only" htmlFor={`qty-${i}`}>
+                      Jumlah {item.label}
+                    </label>
+                    <input
+                      id={`qty-${i}`}
+                      type="number"
+                      inputMode="decimal"
+                      min={step}
+                      step={step}
+                      value={l.quantity}
+                      onChange={(e) => updateQty(i, Number(e.target.value))}
+                      className="input w-20 text-center"
+                    />
+                    <button
+                      type="button"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300"
+                      aria-label={`Tambah ${item.label}`}
+                      onClick={() => updateQty(i, +(l.quantity + step).toFixed(1))}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="w-28 text-right font-heading font-bold">{qLine ? formatRupiah(qLine.lineTotal) : "–"}</p>
+                  <button
+                    type="button"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:text-red-600"
+                    aria-label={`Hapus ${item.label}`}
+                    onClick={() => removeLine(i)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-2 font-heading text-lg font-bold">2. Lokasi & jadwal (opsional)</legend>
+          <label className="text-sm font-medium">
+            Nama
+            <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
+          </label>
+          <label className="text-sm font-medium">
+            Area
+            <select className="input mt-1" value={area} onChange={(e) => setArea(e.target.value)}>
+              <option value="">Pilih area</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+              <option value="Area lain">Area lain</option>
+            </select>
+          </label>
+          <label className="text-sm font-medium sm:col-span-2">
+            Alamat / patokan
+            <input className="input mt-1" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+          </label>
+          <label className="text-sm font-medium">
+            Tanggal
+            <input type="date" className="input mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="text-sm font-medium">
+            Jam
+            <input type="time" className="input mt-1" value={time} onChange={(e) => setTime(e.target.value)} />
+          </label>
+          <p className="text-xs text-ink-muted sm:col-span-2">
+            Data ini hanya dimasukkan ke pesan WhatsApp Anda dan tidak disimpan di website.
+          </p>
+        </fieldset>
+      </div>
+
+      {/* Summary */}
+      <aside className="card h-fit space-y-4 lg:sticky lg:top-24 lg:col-span-2" aria-live="polite">
+        <h3 className="font-heading text-lg font-bold">Ringkasan estimasi</h3>
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-ink-muted">Subtotal layanan</dt>
+            <dd className="font-semibold">{formatRupiah(quote.serviceSubtotal)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-ink-muted">Transport</dt>
+            <dd className="text-right font-semibold">
+              {lines.length === 0 ? "–" : quote.transport.status === "free" ? "Gratis" : "Dikonfirmasi admin"}
+            </dd>
+          </div>
+          <div className="flex justify-between border-t border-slate-200 pt-2 text-base">
+            <dt className="font-semibold">Estimasi total</dt>
+            <dd className="font-heading text-xl font-bold text-brand">{formatRupiah(quote.estimatedTotal)}</dd>
+          </div>
+        </dl>
+
+        {lines.length > 0 && quote.minimumOrder.required > 0 && (
+          <div>
+            <div className="mb-1 flex justify-between text-xs text-ink-muted">
+              <span>Minimum pemesanan {minimumOrderRules[quote.minimumOrder.category!]?.label.toLowerCase()}</span>
+              <span>{formatRupiah(quote.minimumOrder.required)}</span>
+            </div>
+            <div
+              className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+              role="progressbar"
+              aria-label="Progres minimum pemesanan"
+              aria-valuemin={0}
+              aria-valuemax={quote.minimumOrder.required}
+              aria-valuenow={Math.min(quote.minimumOrder.subtotal, quote.minimumOrder.required)}
+            >
+              <div
+                className={`h-full rounded-full ${quote.minimumOrder.satisfied ? "bg-wa-dark" : "bg-amber-500"}`}
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            {quote.minimumOrder.satisfied ? (
+              <p className="mt-2 text-sm font-medium text-wa-dark">Minimum pemesanan terpenuhi.</p>
+            ) : (
+              <p className="mt-2 text-sm font-medium text-amber-800">
+                Tambahkan layanan senilai {formatRupiah(quote.minimumOrder.shortfall)} lagi untuk memenuhi minimum pemesanan.
+              </p>
+            )}
+          </div>
+        )}
+
+        {suggestions.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">Bisa ditambahkan</p>
+            <ul className="space-y-2">
+              {suggestions.map(({ service, item }) => (
+                <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                  <span>
+                    {item.label} <span className="text-ink-muted">({formatRupiah(item.amount)})</span>
+                  </span>
+                  <button type="button" className="text-sm font-semibold text-brand hover:underline" onClick={() => addLine(service.id, item.id)}>
+                    + Tambah
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {blockingErrors.length > 0 && (
+          <ul className="space-y-1 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+            {blockingErrors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+
+        <button type="button" className="btn-wa w-full" disabled={!quote.valid} onClick={submit}>
+          <WhatsAppIcon /> Kirim permintaan via WhatsApp
+        </button>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          Ini adalah permintaan pesanan, belum reservasi. Jadwal dan harga final dikonfirmasi admin melalui WhatsApp.
+        </p>
+      </aside>
+    </div>
+  );
+}
