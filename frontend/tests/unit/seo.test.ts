@@ -13,9 +13,15 @@ describe("sitemap", () => {
     for (const s of services.filter((x) => x.status === "draft")) expect(paths).not.toContain(s.path);
   });
 
-  it("excludes thin placeholder pages and has no duplicates", () => {
+  it("includes the corporate pages", () => {
+    expect(paths).toEqual(expect.arrayContaining(["/corporate-cleaning", "/request-quotation"]));
+  });
+
+  it("excludes thin placeholder pages and draft articles, and has no duplicates", () => {
     expect(paths).not.toContain("/paket-cleaning");
     expect(paths).not.toContain("/langganan");
+    expect(paths).not.toContain("/blog");
+    expect(paths.some((p) => p.startsWith("/blog/"))).toBe(false);
     expect(new Set(paths).size).toBe(paths.length);
   });
 

@@ -31,6 +31,22 @@
 - [x] 81 unit tests, Playwright e2e (mobile + desktop), GitHub Actions CI
 - [x] Image optimisation (WebP), next/font self-hosted fonts, removed third-party scripts
 
+## Phase 2 — done (PR stacked on Phase 1)
+- [x] Supabase migration: customers, bookings, booking_items, status history, leads, audit_logs; RLS locked down
+- [x] `POST /api/bookings` (server-side pricing, minimum order, snapshot, reference, rate limit, honeypot, WhatsApp fallback)
+- [x] `POST /api/quotations` + `/corporate-cleaning` + `/request-quotation` form (loading, error, success states)
+- [x] Blog infrastructure + 3 draft articles (kasur lembap, kapan sofa dicuci, bau karpet) awaiting owner review
+- [x] Privacy policy updated for stored submissions
+- [x] PGlite integration tests (real migration), API e2e
+
+## Phase 2 — waiting on owner
+- [ ] Apply migration + set `DATABASE_URL`, `IP_HASH_SALT` (docs/DEPLOY_PHASE2.md)
+- [ ] Review and publish the 3 draft articles (`status: "published"` in `src/data/posts.ts`)
+- [ ] Bundles: recompose 4 bundles on existing prices with new package prices (D4)
+- [ ] Portfolio & testimonials: real photos and consented quotes (D11)
+- [ ] Subscriptions: depend on general cleaning being operational (D3)
+- [ ] Printable/PDF quotation → moved to Phase 3 (needs the admin area to create quotations)
+
 ## Phase 1 — follow-ups
 - [ ] Owner visual review on the Vercel preview (mobile + desktop)
 - [ ] Lighthouse on the preview URL (could not run locally — no browser in the dev sandbox)

@@ -20,7 +20,10 @@
 | `/area-layanan/bandung`, `/cimahi`, `/lembang` | "[service] [area]" | live — each has area-specific content |
 | `/jasa-cleaning/rumah`, `/kosan`, `/apartemen`, `/kamar-mandi`, `/dapur`, `/pasca-renovasi`, `/kaca-balkon`, `/cuci-kursi` | jasa cleaning rumah/kos/… bandung | draft (404 until operational) |
 | `/paket-cleaning`, `/langganan` | packages / subscriptions | live but `noindex` + not in sitemap until approved |
-| `/corporate-cleaning`, `/portfolio`, `/blog`, `/booking`, `/request-quotation` | — | Phase 2 |
+| `/corporate-cleaning` | jasa cleaning hotel / kos / kantor bandung (B2B furniture cleaning) | live (Phase 2) |
+| `/request-quotation` | B2B conversion form | live (Phase 2) |
+| `/blog`, `/blog/<slug>` | informational queries (see content plan) | infrastructure live; `noindex` and out of the sitemap until the first article is published |
+| `/portfolio`, `/booking` | — | portfolio waits for real photos; booking happens in the `/harga` calculator |
 | `/kebijakan-privasi`, `/syarat-ketentuan` | trust | live |
 
 Legacy URLs: the old site had no paths besides `/` (hash links only). Defensive 308 redirects are in `src/config/redirects.json` (`/cuci-spring-bed → /cuci-kasur`, etc.).

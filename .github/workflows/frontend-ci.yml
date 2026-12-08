@@ -2,10 +2,10 @@ name: frontend-ci
 
 on:
   pull_request:
-    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+    paths: ["frontend/**", "supabase/**", ".github/workflows/frontend-ci.yml"]
   push:
     branches: [main]
-    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+    paths: ["frontend/**", "supabase/**", ".github/workflows/frontend-ci.yml"]
 
 permissions:
   contents: read
