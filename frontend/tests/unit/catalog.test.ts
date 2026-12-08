@@ -70,7 +70,7 @@ describe("catalog integrity", () => {
 describe("public visibility", () => {
   it("publishes only operational services with approved prices", () => {
     const pub = publicServices();
-    expect(pub.map((s) => s.id)).toEqual(["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-jok-mobil"]);
+    expect(pub.map((s) => s.id)).toEqual(["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-jok-mobil", "cuci-kursi"]);
     for (const s of pub) expect(s.status === "published" && s.operational).toBe(true);
     expect(visibleServices({ preview: false })).toEqual(pub);
   });

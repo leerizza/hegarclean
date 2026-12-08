@@ -3,7 +3,7 @@
  * be tested against PGlite. Route files only parse the HTTP request.
  */
 import { env } from "@/config/env";
-import { liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
+import { comboDiscountRule, liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
 import { visibleServices } from "@/lib/catalog";
 import { calculateQuote } from "@/lib/pricing/quote";
 import { generateReference } from "@/lib/whatsapp";
@@ -53,6 +53,7 @@ export async function handleCreateBooking(payload: unknown, ctx: HandlerContext)
       surchargeRules: [],
       allowProposedPrices: env.previewDrafts,
       minimumGeneralCleaningHours: minimumOrderPolicy.minimumGeneralCleaningHours,
+      comboDiscount: comboDiscountRule,
     },
   );
   if (!quote.valid) return { status: 422, body: { errors: quote.errors } };
@@ -70,6 +71,7 @@ export async function handleCreateBooking(payload: unknown, ctx: HandlerContext)
       transportPolicyId: liveTransportPolicy.id,
       minimumOrder: quote.minimumOrder.category ? minimumOrderRules[quote.minimumOrder.category] : null,
       lines: quote.lines.map((l) => ({ priceItemId: l.priceItemId, unitPrice: l.unitPrice })),
+      comboDiscount: quote.combo?.applied ?? null,
       previewPrices: env.previewDrafts,
     };
     const saved = await createBooking(ctx.db, { request: req, quote, pricingSnapshot, ipHash: ctx.ipHash }, { now, random: ctx.random });
@@ -79,6 +81,7 @@ export async function handleCreateBooking(payload: unknown, ctx: HandlerContext)
         reference: saved.reference,
         estimatedTotal: quote.estimatedTotal,
         serviceSubtotal: quote.serviceSubtotal,
+        discount: quote.discount,
         transport: { status: quote.transport.status, reason: quote.transport.reason },
         lines: quote.lines.map((l) => ({
           serviceName: l.serviceName,

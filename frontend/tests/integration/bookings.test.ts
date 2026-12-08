@@ -215,3 +215,25 @@ describe("POST /api/quotations", () => {
     expect((await handleCreateQuotation(valid, ctx())).status).toBe(429);
   });
 });
+
+describe("combo discount", () => {
+  it("stores the server-calculated combo discount", async () => {
+    const res = await handleCreateBooking(
+      {
+        lines: [sofa(2), { serviceId: "cuci-kursi", priceItemId: "kursi-makan", quantity: 2 }],
+        customer: { name: "Budi", phone: "081234567890", area: "Antapani", address: "" },
+        schedule: { date: "", time: "" },
+      },
+      ctx(),
+    );
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ serviceSubtotal: 270_000, discount: 27_000, estimatedTotal: 243_000 });
+    const [row] = await db.query<{ discount: number; estimated_total: number; pricing_snapshot: { comboDiscount: { amount: number } } }>(
+      `select discount, estimated_total, pricing_snapshot from bookings where reference = $1`,
+      [res.body.reference],
+    );
+    expect(Number(row!.discount)).toBe(27_000);
+    expect(Number(row!.estimated_total)).toBe(243_000);
+    expect(row!.pricing_snapshot.comboDiscount.amount).toBe(27_000);
+  });
+});

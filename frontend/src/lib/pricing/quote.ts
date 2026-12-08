@@ -4,7 +4,7 @@
  * validation in the Phase 2 booking API). Prices are ALWAYS looked up from the
  * catalog by id — a client-supplied price is never trusted.
  */
-import { minimumOrderRules, type SurchargeRule, type TransportPolicy } from "@/config/rules";
+import { minimumOrderRules, type ComboDiscountRule, type SurchargeRule, type TransportPolicy } from "@/config/rules";
 import { applyBps, multiplyPrice } from "@/lib/money";
 import type { MinimumOrderCategory, PriceItem, Rupiah, Service } from "@/lib/types";
 import { resolveTransport, type TransportResult } from "./transport";
@@ -37,6 +37,8 @@ export interface QuoteContext {
   allowProposedPrices?: boolean;
   minimumOrderAmounts?: Record<MinimumOrderCategory, Rupiah>;
   minimumGeneralCleaningHours?: number;
+  /** Automatic discount for several different services in one visit. Applied only when approved. */
+  comboDiscount?: ComboDiscountRule;
 }
 
 export interface QuoteLine {
@@ -66,10 +68,31 @@ export interface AppliedSurcharge {
   amount: Rupiah;
 }
 
+export interface ComboDiscountResult {
+  ruleId: string;
+  label: string;
+  bps: number;
+  /** Subtotal of the services the discount applies to. */
+  eligibleSubtotal: Rupiah;
+  /** Discount before capping (bps of eligibleSubtotal). */
+  fullAmount: Rupiah;
+  /** Discount applied. Lower than fullAmount when capped by the minimum order or free transport. */
+  amount: Rupiah;
+}
+
+export interface ComboStatus {
+  /** Different qualifying services in the order. */
+  distinctServices: number;
+  required: number;
+  applied: ComboDiscountResult | null;
+}
+
 export interface Quote {
   lines: QuoteLine[];
   serviceSubtotal: Rupiah;
+  /** Manual discount + combo discount. */
   discount: Rupiah;
+  combo: ComboStatus | null;
   subtotalAfterDiscount: Rupiah;
   minimumOrder: MinimumOrderStatus;
   transport: TransportResult;
@@ -187,9 +210,8 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
 
   const serviceSubtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
 
-  const discount = Math.max(0, Math.trunc(input.discount ?? 0));
-  if (discount > serviceSubtotal) errors.push("Diskon melebihi subtotal layanan");
-  const subtotalAfterDiscount = Math.max(0, serviceSubtotal - discount);
+  const manualDiscount = Math.max(0, Math.trunc(input.discount ?? 0));
+  if (manualDiscount > serviceSubtotal) errors.push("Diskon melebihi subtotal layanan");
 
   // Mixed orders use the highest applicable minimum; computed after discounts,
   // excluding transport, surcharges, taxes and tips.
@@ -202,6 +224,10 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
       category = line.minimumOrderCategory;
     }
   }
+
+  const combo = resolveCombo(ctx, lines, Math.max(0, serviceSubtotal - manualDiscount), required);
+  const discount = manualDiscount + (combo?.applied?.amount ?? 0);
+  const subtotalAfterDiscount = Math.max(0, serviceSubtotal - discount);
   const shortfall = Math.max(0, required - subtotalAfterDiscount);
   const minimumOrder: MinimumOrderStatus = {
     category,
@@ -247,6 +273,7 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
     lines,
     serviceSubtotal,
     discount,
+    combo,
     subtotalAfterDiscount,
     minimumOrder,
     transport,
@@ -256,6 +283,33 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
     errors,
     valid: errors.length === 0,
   };
+}
+
+/**
+ * Combo discount: bps of the eligible services' subtotal once the order has
+ * enough different qualifying services. Capped so it never takes the order
+ * below its minimum, and never below the free-transport threshold the order
+ * had already reached.
+ */
+function resolveCombo(ctx: QuoteContext, lines: QuoteLine[], subtotal: Rupiah, minimumRequired: Rupiah): ComboStatus | null {
+  const rule = ctx.comboDiscount;
+  if (!rule || rule.approval === "rejected" || (rule.approval !== "approved" && !ctx.allowProposedPrices)) return null;
+
+  const eligible = lines.filter((l) => rule.eligibleServiceIds.includes(l.serviceId));
+  const distinct = new Set(eligible.filter((l) => !rule.nonQualifyingPriceItemIds.includes(l.priceItemId)).map((l) => l.serviceId)).size;
+  const status: ComboStatus = { distinctServices: distinct, required: rule.minDistinctServices, applied: null };
+  if (distinct < rule.minDistinctServices) return status;
+
+  const eligibleSubtotal = eligible.reduce((sum, l) => sum + l.lineTotal, 0);
+  const fullAmount = applyBps(eligibleSubtotal, rule.bps);
+  let floor = minimumRequired;
+  const freeAbove = ctx.transportPolicy.freeAboveSubtotal;
+  if (freeAbove !== undefined && subtotal >= freeAbove) floor = Math.max(floor, freeAbove);
+  const amount = Math.max(0, Math.min(fullAmount, subtotal - floor));
+  if (amount > 0) {
+    status.applied = { ruleId: rule.id, label: rule.label, bps: rule.bps, eligibleSubtotal, fullAmount, amount };
+  }
+  return status;
 }
 
 function defaultMinimumAmounts(): Record<MinimumOrderCategory, Rupiah> {

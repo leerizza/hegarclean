@@ -116,3 +116,38 @@ export const profitabilityPolicy = {
     materials: 500,
   },
 } as const;
+
+/* -------------------------------------------------------------------------- */
+/* Combo discount                                                              */
+/* -------------------------------------------------------------------------- */
+
+export interface ComboDiscountRule {
+  id: string;
+  approval: ApprovalStatus;
+  label: string;
+  /** Discount on the subtotal of eligible services, in basis points. */
+  bps: BasisPoints;
+  /** How many different eligible services the visit needs. */
+  minDistinctServices: number;
+  eligibleServiceIds: string[];
+  /** Small add-ons that are discounted with their service but do not count as a "jenis" on their own. */
+  nonQualifyingPriceItemIds: string[];
+  customerNote: string;
+}
+
+/**
+ * Owner decision D4 (2026-12-08): replaces fixed bundles. The discount never
+ * pushes the order below the minimum order, and never removes free transport
+ * the order already had (see calculateQuote).
+ */
+export const comboDiscountRule: ComboDiscountRule = {
+  id: "combo-2-jenis-10",
+  approval: "approved",
+  label: "Hemat combo 10%",
+  bps: 1_000,
+  minDistinctServices: 2,
+  eligibleServiceIds: ["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-kursi"],
+  nonQualifyingPriceItemIds: ["bantal", "guling"],
+  customerNote:
+    "Cuci 2 jenis barang atau lebih dalam satu kunjungan (sofa, kasur, karpet, kursi), hemat 10%. Bantal dan guling ikut didiskon, tetapi tidak dihitung sebagai jenis tersendiri.",
+};
