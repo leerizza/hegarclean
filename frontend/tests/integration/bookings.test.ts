@@ -1,0 +1,217 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import type { Db } from "@/server/db-types";
+import { handleCreateBooking, handleCreateQuotation, RATE_LIMITS } from "@/server/handlers";
+import { createTestDb } from "./pglite-db";
+
+const NOW = new Date("2026-12-08T03:00:00Z"); // 10:00 WIB
+const sofa = (quantity: number) => ({ serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity });
+
+let db: Db;
+let pg: PGlite;
+beforeEach(async () => {
+  ({ db, pg } = await createTestDb());
+});
+
+const ctx = (over: Partial<Parameters<typeof handleCreateBooking>[1]> = {}) => ({ db, ipHash: "ip-a", now: NOW, ...over });
+
+describe("migration", () => {
+  it("enables row level security on every table", async () => {
+    const rows = await db.query<{ relname: string; relrowsecurity: boolean }>(
+      `select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname`,
+    );
+    expect(rows.map((r) => r.relname)).toEqual([
+      "audit_logs",
+      "booking_items",
+      "booking_status_history",
+      "bookings",
+      "customers",
+      "leads",
+    ]);
+    expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+  });
+
+  it("enforces money, phone and reference constraints", async () => {
+    await expect(db.query(`insert into customers (name, phone_e164) values ('x', '0812345')`)).rejects.toThrow();
+    await expect(
+      db.query(
+        `insert into bookings (reference, service_subtotal, transport_status, estimated_total, minimum_order_required, pricing_snapshot)
+         values ('bad', 1, 'free', 1, 0, '{}')`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        `insert into bookings (reference, service_subtotal, transport_status, estimated_total, minimum_order_required, pricing_snapshot)
+         values ('HC-261208-ABCD', -1, 'free', 1, 0, '{}')`,
+      ),
+    ).rejects.toThrow();
+  });
+});
+
+describe("POST /api/bookings", () => {
+  it("stores a booking with server-computed prices and item snapshots", async () => {
+    const res = await handleCreateBooking(
+      {
+        lines: [{ ...sofa(2), unitPrice: 1, lineTotal: 1 }, { serviceId: "cuci-kasur", priceItemId: "bantal", quantity: 2 }],
+        customer: { name: "Rina", phone: "0812-3456-7890", area: "Cimahi", address: "Jl. Contoh 1" },
+        schedule: { date: "2026-12-12", time: "09:00" },
+        attribution: { utm_source: "instagram", utm_campaign: "desember" },
+        estimatedTotal: 1,
+      },
+      ctx(),
+    );
+    expect(res.status).toBe(201);
+    expect(res.body.reference).toMatch(/^HC-261208-[A-HJ-NP-Z2-9]{4}$/);
+    expect(res.body.estimatedTotal).toBe(2 * 95_000 + 2 * 19_000);
+
+    const [b] = await db.query<Record<string, unknown>>(`select * from bookings`);
+    expect(b).toMatchObject({
+      reference: res.body.reference,
+      status: "pending_confirmation",
+      customer_name: "Rina",
+      phone_e164: "6281234567890",
+      area: "Cimahi",
+      transport_status: "unverified",
+      ip_hash: "ip-a",
+    });
+    expect(Number(b!.estimated_total)).toBe(228_000);
+    expect(Number(b!.minimum_order_required)).toBe(150_000);
+    expect(b!.acquisition).toEqual({ utm_source: "instagram", utm_campaign: "desember" });
+    expect((b!.pricing_snapshot as { lines: unknown[] }).lines).toEqual([
+      { priceItemId: "sofa-standard", unitPrice: 95_000 },
+      { priceItemId: "bantal", unitPrice: 19_000 },
+    ]);
+
+    const items = await db.query<{ label: string; unit_price: number; line_total: number; position: number }>(
+      `select label, unit_price::int, line_total::int, position from booking_items order by position`,
+    );
+    expect(items).toEqual([
+      { label: "Sofa standar", unit_price: 95_000, line_total: 190_000, position: 1 },
+      { label: "Bantal", unit_price: 19_000, line_total: 38_000, position: 2 },
+    ]);
+    const history = await db.query(`select to_status, changed_by from booking_status_history`);
+    expect(history).toEqual([{ to_status: "pending_confirmation", changed_by: "website" }]);
+  });
+
+  it("rejects orders below the minimum and stores nothing", async () => {
+    const res = await handleCreateBooking({ lines: [sofa(1)] }, ctx());
+    expect(res.status).toBe(422);
+    expect(res.body.errors).toContain("Minimum pemesanan belum terpenuhi");
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
+  });
+
+  it("rejects proposed, rejected, draft and unknown items", async () => {
+    for (const line of [
+      { serviceId: "cuci-kasur", priceItemId: "headboard", quantity: 2 },
+      { serviceId: "cuci-sofa", priceItemId: "sofa-kain", quantity: 3 },
+      { serviceId: "cleaning-rumah", priceItemId: "rumah-4j", quantity: 1 },
+      { serviceId: "cuci-sofa", priceItemId: "x", quantity: 2 },
+    ]) {
+      expect((await handleCreateBooking({ lines: [line, sofa(2)] }, ctx())).status, line.priceItemId).toBe(422);
+    }
+  });
+
+  it("validates contact and schedule input", async () => {
+    const bad = [
+      { customer: { phone: "12345" } },
+      { schedule: { date: "2026-12-07" } }, // yesterday in WIB
+      { schedule: { date: "2027-06-01" } }, // > 90 days
+      { schedule: { time: "25:00" } },
+      { lines: [] },
+    ];
+    for (const extra of bad) {
+      const res = await handleCreateBooking({ lines: [sofa(2)], ...extra }, ctx());
+      expect(res.status, JSON.stringify(extra)).toBe(422);
+    }
+    expect((await handleCreateBooking({ lines: [sofa(2)], schedule: { date: "2026-12-08" } }, ctx())).status).toBe(201);
+  });
+
+  it("links repeat customers by phone without overwriting their record", async () => {
+    await handleCreateBooking({ lines: [sofa(2)], customer: { name: "Rina", phone: "081234567890" } }, ctx());
+    await handleCreateBooking({ lines: [sofa(2)], customer: { name: "Penipu", phone: "+62 812-3456-7890" } }, ctx());
+    const customers = await db.query<{ name: string }>(`select name from customers`);
+    expect(customers).toEqual([{ name: "Rina" }]);
+    const linked = await db.query<{ n: number }>(`select count(distinct customer_id)::int as n from bookings`);
+    expect(linked[0]!.n).toBe(1);
+  });
+
+  it("regenerates the reference on collision", async () => {
+    const constant = () => 0; // always "AAAA"
+    const first = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ random: constant }));
+    expect(first.body.reference).toBe("HC-261208-AAAA");
+    let calls = 0;
+    const collideOnce = () => (calls++ < 4 ? 0 : 0.5);
+    const second = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ random: collideOnce }));
+    expect(second.status).toBe(201);
+    expect(second.body.reference).not.toBe("HC-261208-AAAA");
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(2);
+  });
+
+  it("rate-limits by hashed IP", async () => {
+    for (let i = 0; i < RATE_LIMITS.bookings.max; i++) {
+      expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx())).status).toBe(201);
+    }
+    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx())).status).toBe(429);
+    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx({ ipHash: "ip-b" }))).status).toBe(201);
+  });
+
+  it("silently drops honeypot submissions", async () => {
+    const res = await handleCreateBooking({ lines: [sofa(2)], website: "http://spam" }, ctx());
+    expect(res.status).toBe(201);
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
+  });
+
+  it("returns 503 without a database so the client can fall back to WhatsApp", async () => {
+    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx({ db: null }))).status).toBe(503);
+  });
+
+  it("returns 503 and logs when the database fails", async () => {
+    await pg.exec(`drop table booking_status_history`);
+    const errors: unknown[] = [];
+    const res = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ logError: (e) => errors.push(e) }));
+    expect(res.status).toBe(503);
+    expect(errors).toHaveLength(1);
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(0); // transaction rolled back
+  });
+});
+
+describe("POST /api/quotations", () => {
+  const valid = {
+    companyName: "Villa Sejuk Lembang",
+    picName: "Budi",
+    phone: "0812 3456 7890",
+    email: "budi@example.com",
+    businessCategory: "Airbnb / villa",
+    propertyLocation: "Lembang",
+    requestedServices: ["Cuci Kasur & Spring Bed", "Cuci Sofa"],
+    estimatedQuantity: "12 kasur, 4 sofa",
+    frequency: "Bulanan",
+  };
+
+  it("stores a corporate lead", async () => {
+    const res = await handleCreateQuotation(valid, ctx());
+    expect(res.status).toBe(201);
+    expect(res.body.reference).toMatch(/^HQ-261208-/);
+    const [lead] = await db.query<Record<string, unknown>>(`select * from leads`);
+    expect(lead).toMatchObject({
+      stage: "new",
+      company_name: "Villa Sejuk Lembang",
+      phone_e164: "6281234567890",
+      requested_services: ["Cuci Kasur & Spring Bed", "Cuci Sofa"],
+      frequency: "Bulanan",
+    });
+    const [c] = await db.query(`select customer_type, segment from customers`);
+    expect(c).toEqual({ customer_type: "corporate", segment: "corporate_customer" });
+  });
+
+  it("validates required fields", async () => {
+    const res = await handleCreateQuotation({ ...valid, companyName: "", businessCategory: "Pabrik", requestedServices: [] }, ctx());
+    expect(res.status).toBe(422);
+    expect(res.body.errors).toEqual(expect.arrayContaining(["Nama perusahaan wajib diisi", "Pilih jenis usaha", "Pilih minimal satu layanan"]));
+  });
+
+  it("rate-limits leads", async () => {
+    for (let i = 0; i < RATE_LIMITS.leads.max; i++) expect((await handleCreateQuotation(valid, ctx())).status).toBe(201);
+    expect((await handleCreateQuotation(valid, ctx())).status).toBe(429);
+  });
+});

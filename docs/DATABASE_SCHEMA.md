@@ -1,6 +1,24 @@
-# Database Schema (design — not yet migrated)
+# Database Schema
 
-Phase 1 needs no database. This is the Phase 2–4 design for **PostgreSQL** (see ARCHITECTURE.md for why not the unused MongoDB template). Migrations will be written with a versioned tool (Drizzle Kit or Prisma Migrate), applied to a staging branch database first, and are forward-only with explicit down scripts.
+**Database:** Supabase Postgres, project `sgyvywejeppdfkrwgacw` (owner decision 2026-12-08).
+**Migrations:** plain SQL in `supabase/migrations/` (Supabase CLI convention), applied in filename order. Tested on every CI run against PGlite (real Postgres compiled to WASM) in `frontend/tests/integration/`. Activation steps: `docs/DEPLOY_PHASE2.md`.
+
+## Implemented (Phase 2 — `20261208120000_phase2_bookings_leads.sql`)
+
+| Table | Purpose |
+|---|---|
+| `customers` | One row per normalised phone (`62…`, unique). Public submissions never overwrite an existing customer. |
+| `bookings` | Booking requests from the calculator. Prices computed server-side; `pricing_snapshot` records rule ids and unit prices in force. Status starts at `pending_confirmation` — a request, not a reservation. |
+| `booking_items` | Line snapshots (service name, label, unit, quantity, unit price, line total). |
+| `booking_status_history` | Every status change (first entry written by `website`). |
+| `leads` | Corporate quotation requests (`HQ-…`), stage pipeline `new → … → completed/lost`. |
+| `audit_logs` | Sensitive changes and owner overrides (written from Phase 3). |
+
+Access: RLS enabled on every table with **no policies**, and Supabase's `anon`/`authenticated` roles have all grants revoked, so the public Supabase API exposes nothing. Only the website server (owner connection via `DATABASE_URL`) reads and writes. Visitor IPs are stored only as salted SHA-256 hashes for rate limiting.
+
+The design below (catalog/rules tables, employees, finance) remains the plan for Phases 3–4; the catalog stays in TypeScript until the admin Business Rules screen exists.
+
+## Planned design (Phases 3–4)
 
 ## Conventions
 - `id uuid primary key default gen_random_uuid()`; human references (`HC-261208-AB12`) are separate unique columns.

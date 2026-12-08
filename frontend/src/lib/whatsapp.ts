@@ -116,10 +116,15 @@ export const templates = {
 
 /**
  * Booking reference: HC-YYMMDD-XXXX (Asia/Jakarta date + 4 random chars).
- * Unambiguous alphabet (no 0/O/1/I). The server will enforce uniqueness when
- * bookings are persisted (Phase 2).
+ * Unambiguous alphabet (no 0/O/1/I). The database enforces uniqueness; the
+ * server retries on collision.
  */
 export function generateBookingReference(now: Date = new Date(), random: () => number = Math.random): string {
+  return generateReference("HC", now, random);
+}
+
+/** Reference with any 2-letter prefix: HC = booking request, HQ = corporate quotation request. */
+export function generateReference(prefix: "HC" | "HQ", now: Date = new Date(), random: () => number = Math.random): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: site.timezone,
     year: "2-digit",
@@ -130,5 +135,5 @@ export function generateBookingReference(now: Date = new Date(), random: () => n
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   for (let i = 0; i < 4; i++) code += alphabet[Math.floor(random() * alphabet.length)];
-  return `HC-${get("year")}${get("month")}${get("day")}-${code}`;
+  return `${prefix}-${get("year")}${get("month")}${get("day")}-${code}`;
 }

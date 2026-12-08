@@ -8,7 +8,7 @@ export const metadata = buildMetadata({
   path: "/kebijakan-privasi",
 });
 
-const updated = "8 Desember 2026";
+const updated = "8 Desember 2026 (penyimpanan permintaan pesanan & penawaran)";
 
 export default function PrivacyPage() {
   return (
@@ -20,7 +20,10 @@ export default function PrivacyPage() {
 
         <h2>Data yang kami terima</h2>
         <p>
-          Website ini tidak memiliki formulir yang menyimpan data pribadi. Saat Anda memakai kalkulator estimasi, nama, alamat dan jadwal yang Anda isi hanya dimasukkan ke pesan WhatsApp yang Anda kirim sendiri. Data tersebut kami terima melalui WhatsApp, bukan melalui website.
+          Saat Anda mengirim permintaan pesanan dari kalkulator estimasi, kami menyimpan layanan yang dipilih, estimasi harga, serta nama, nomor WhatsApp, area, alamat dan jadwal yang Anda isi (semua kolom data diri bersifat opsional). Saat Anda mengirim formulir permintaan penawaran bisnis, kami menyimpan nama perusahaan, nama PIC, nomor WhatsApp, email, lokasi properti dan kebutuhan yang Anda tuliskan.
+        </p>
+        <p>
+          Untuk mencegah spam, kami menyimpan sidik acak (hash) dari alamat IP Anda — bukan alamat IP itu sendiri. Data disimpan di layanan database cloud (Supabase) yang hanya dapat diakses oleh server website dan tim {site.name}.
         </p>
         <p>
           Melalui WhatsApp, telepon atau e-mail kami dapat menerima: nama, nomor telepon, alamat lokasi pengerjaan, detail layanan, jadwal, foto barang yang akan dibersihkan, dan riwayat pembayaran.

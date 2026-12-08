@@ -38,7 +38,26 @@ Browser ──HTTPS──▶ Vercel (Next.js 16, App Router, static HTML)
 3. **Integer money.** Rupiah are integers, percentages are basis points; area/weight quantities are scaled before a single half-up rounding.
 4. **Approval gates.** Anything `proposed`/`draft` is invisible publicly. `NEXT_PUBLIC_PREVIEW_DRAFTS=true` (preview deployments only) shows it with a "usulan" badge and `noindex`.
 
-## Target (Phases 2–5)
+## Phase 2 (implemented)
+
+```
+Browser ──fetch POST──▶ /api/bookings, /api/quotations   (Vercel Functions, Node)
+                          │  same-origin check · JSON only · 16 KB cap · zod validation
+                          │  honeypot · rate limit per hashed IP (5 bookings / 3 leads per 10 min)
+                          │  calculateQuote() recomputes every price from the catalog
+                          ▼
+                    Supabase Postgres (transaction pooler, RLS on, no public policies)
+   └─▶ then opens WhatsApp with the server-issued reference.
+       If the API fails (no DB, 503, network), the visitor still reaches WhatsApp with a local reference.
+```
+
+- `src/server/handlers.ts` — request logic, framework-independent (tested with PGlite).
+- `src/server/repositories.ts` — transactional inserts, unique reference with retry, customer find-or-create.
+- `src/server/validation.ts` — zod schemas (dates in Asia/Jakarta, max 90 days ahead).
+- `src/server/db.ts` — postgres.js client, `server-only`, `prepare: false` for the pooler.
+- New pages: `/corporate-cleaning`, `/request-quotation`, `/blog` (+ draft articles, noindex until published).
+
+## Target (Phases 3–5)
 
 ```
 Next.js on Vercel

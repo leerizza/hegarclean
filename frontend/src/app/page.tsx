@@ -18,7 +18,6 @@ import { generalFaqs } from "@/data/faqs";
 import { visibleBundles, visibleServices, visibleSubscriptions } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 import { buildMetadata, faqSchema, localBusinessSchema } from "@/lib/seo";
-import { templates } from "@/lib/whatsapp";
 
 export const metadata = buildMetadata({
   title: "Jasa Cuci Sofa, Kasur & Karpet Panggilan Bandung | Hegar Clean",
@@ -139,9 +138,9 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex lg:justify-end">
-            <WhatsAppLink placement="home_corporate" message={templates.corporate()} className="btn-primary h-12 px-7">
-              Minta penawaran bisnis
-            </WhatsAppLink>
+            <Link href="/corporate-cleaning" className="btn-primary h-12 px-7">
+              Layanan untuk bisnis
+            </Link>
           </div>
         </div>
       </section>

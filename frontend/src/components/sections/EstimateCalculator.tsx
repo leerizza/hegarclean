@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { minimumOrderRules, type TransportPolicy } from "@/config/rules";
-import { trackEvent } from "@/lib/analytics";
+import { getAttribution, trackEvent } from "@/lib/analytics";
 import { formatRupiah } from "@/lib/money";
 import { calculateQuote, type OrderLineInput } from "@/lib/pricing/quote";
 import type { PriceItem, Service } from "@/lib/types";
-import { buildWhatsAppUrl, generateBookingReference, templates } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, generateBookingReference, normalizePhone, templates } from "@/lib/whatsapp";
 
 interface Props {
   /** Visible services with only their visible price items (already filtered server-side). */
@@ -35,6 +36,11 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
   const [address, setAddress] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot
+  const [submitting, setSubmitting] = useState(false);
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const phoneInvalid = phone.trim() !== "" && normalizePhone(phone) === null;
 
   const selectedService = services.find((s) => s.id === serviceId);
   const itemOf = (l: OrderLineInput) => services.find((s) => s.id === l.serviceId)?.prices.find((p) => p.id === l.priceItemId);
@@ -97,9 +103,45 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     setLines((prev) => prev.filter((_, i) => i !== index));
   }
 
-  function submit() {
-    if (!quote.valid) return;
-    const reference = generateBookingReference();
+  async function submit() {
+    if (!quote.valid || phoneInvalid || submitting) return;
+    setServerErrors([]);
+    setSubmitting(true);
+    // Open the tab synchronously inside the click so mobile browsers do not block it,
+    // then point it at WhatsApp once the server has issued the booking reference.
+    const popup = window.open("", "_blank");
+
+    let reference = generateBookingReference();
+    let estimate = quote.estimatedTotal;
+    let stored = false;
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          lines,
+          customer: { name, phone, area, address },
+          schedule: { date, time },
+          attribution: getAttribution(),
+          website,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { reference?: string; estimatedTotal?: number; errors?: string[] };
+      if (res.status === 422 && data.errors?.length) {
+        popup?.close();
+        setServerErrors(data.errors);
+        setSubmitting(false);
+        return;
+      }
+      if (res.ok && data.reference) {
+        reference = data.reference;
+        estimate = data.estimatedTotal ?? estimate;
+        stored = true;
+      }
+    } catch {
+      // Network/server problem: never block the customer — continue to WhatsApp with a local reference.
+    }
+
     const transportNote =
       quote.transport.status === "free" ? "Transport: gratis" : `Transport: ${quote.transport.reason.toLowerCase()}`;
     const message = templates.booking({
@@ -108,18 +150,27 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       lines: quote.lines.map((l) => ({ label: `${l.serviceName} — ${l.label}`, quantity: l.quantity, unit: l.unit })),
       date,
       time,
-      estimate: quote.estimatedTotal,
+      estimate,
       reference,
       note: transportNote,
     });
     trackEvent("submit_booking", {
       booking_reference: reference,
-      value: quote.estimatedTotal,
+      value: estimate,
       currency: "IDR",
       items_count: quote.lines.length,
+      placement: stored ? "stored" : "whatsapp_only",
     });
     trackEvent("click_whatsapp", { placement: "estimate_calculator" });
-    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
+
+    const url = buildWhatsAppUrl(message);
+    if (popup) {
+      popup.opener = null;
+      popup.location.href = url;
+    } else {
+      window.location.href = url;
+    }
+    setSubmitting(false);
   }
 
   if (services.length === 0) {
@@ -252,6 +303,25 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               <option value="Area lain">Area lain</option>
             </select>
           </label>
+          <label className="text-sm font-medium">
+            No. WhatsApp
+            <input
+              type="tel"
+              inputMode="tel"
+              className="input mt-1"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
+              placeholder="08xx-xxxx-xxxx"
+              aria-invalid={phoneInvalid}
+              aria-describedby={phoneInvalid ? "phone-error" : undefined}
+            />
+            {phoneInvalid && (
+              <span id="phone-error" className="mt-1 block text-xs text-red-700">
+                Nomor WhatsApp tidak valid
+              </span>
+            )}
+          </label>
           <label className="text-sm font-medium sm:col-span-2">
             Alamat / patokan
             <input className="input mt-1" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
@@ -265,7 +335,11 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             <input type="time" className="input mt-1" value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
           <p className="text-xs text-ink-muted sm:col-span-2">
-            Data ini hanya dimasukkan ke pesan WhatsApp Anda dan tidak disimpan di website.
+            Data ini disimpan sebagai permintaan pesanan agar admin bisa menindaklanjuti, dan dimasukkan ke pesan WhatsApp Anda. Lihat{" "}
+            <Link href="/kebijakan-privasi" className="underline">
+              kebijakan privasi
+            </Link>
+            .
           </p>
         </fieldset>
       </div>
@@ -345,8 +419,24 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
           </ul>
         )}
 
-        <button type="button" className="btn-wa w-full" disabled={!quote.valid} onClick={submit}>
-          <WhatsAppIcon /> Kirim permintaan via WhatsApp
+        {serverErrors.length > 0 && (
+          <ul className="space-y-1 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
+            {serverErrors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+
+        {/* Honeypot — hidden from people and assistive tech. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>
+            Website
+            <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+          </label>
+        </div>
+
+        <button type="button" className="btn-wa w-full" disabled={!quote.valid || phoneInvalid || submitting} onClick={submit}>
+          <WhatsAppIcon /> {submitting ? "Mengirim…" : "Kirim permintaan via WhatsApp"}
         </button>
         <p className="text-xs leading-relaxed text-ink-muted">
           Ini adalah permintaan pesanan, belum reservasi. Jadwal dan harga final dikonfirmasi admin melalui WhatsApp.
