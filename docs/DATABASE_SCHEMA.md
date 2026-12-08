@@ -173,3 +173,11 @@ create table audit_logs (
 - Customer exports are never committed; CSV/XLSX imports processed in memory, rows validated, duplicates detected by `phone_e164`.
 - Retention: leads without bookings purged/anonymised after 24 months (owner to confirm).
 - Backups: provider point-in-time recovery + weekly `pg_dump` to private storage.
+
+## Phase 3 — admin (migration `20261208150000_phase3_admin.sql`)
+- `staff_members` (email unique lower-case, name, role `owner|admin|staff`, active, auth_user_id → Supabase Auth user, linked on first login, last_login_at)
+- `lead_stage_history` (lead_id, from_stage, to_stage, changed_by = staff id, reason, changed_at)
+- `booking_status_history.changed_by` = `'website'` or a staff id
+- `audit_logs.actor` = staff id; actions `booking.status`, `lead.stage`, `staff.add`, `staff.update`
+- Indexes for admin filters: bookings(scheduled_date), bookings(phone_e164), leads(phone_e164)
+
