@@ -62,13 +62,13 @@ test("combo discount: two kinds of items get 10% off", async ({ page }) => {
 
   await page.goto("/harga#estimasi");
   const summary = page.locator("aside");
-  await page.getByLabel("Layanan").selectOption("cuci-sofa");
+  await page.getByLabel("Layanan", { exact: true }).selectOption("cuci-sofa");
   await page.getByLabel("Jenis / ukuran").selectOption("sofa-standard");
   await page.getByRole("button", { name: "Tambah", exact: true }).click();
   await page.getByRole("button", { name: "Tambah Sofa standar" }).click();
   await expect(summary).toContainText("Tambah 1 jenis barang lain");
 
-  await page.getByLabel("Layanan").selectOption("cuci-kursi");
+  await page.getByLabel("Layanan", { exact: true }).selectOption("cuci-kursi");
   await page.getByLabel("Jenis / ukuran").selectOption("kursi-makan");
   await page.getByRole("button", { name: "Tambah", exact: true }).click();
   await page.getByRole("button", { name: "Tambah Kursi makan" }).click();
