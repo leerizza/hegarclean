@@ -49,10 +49,33 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
 });
 
 test("draft services and unknown pages return 404", async ({ page }) => {
-  for (const path of ["/jasa-cleaning/rumah", "/cuci-kursi", "/area-layanan/dago"]) {
+  for (const path of ["/jasa-cleaning/rumah", "/jasa-cleaning/dapur", "/area-layanan/dago"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(404);
   }
+});
+
+test("combo discount: two kinds of items get 10% off", async ({ page }) => {
+  const kursi = await page.goto("/cuci-kursi");
+  expect(kursi?.status()).toBe(200);
+  await expect(page.getByRole("table")).toContainText("Rp40.000");
+
+  await page.goto("/harga#estimasi");
+  const summary = page.locator("aside");
+  await page.getByRole("combobox", { name: /^Layanan/ }).selectOption("cuci-sofa");
+  await page.getByLabel("Jenis / ukuran").selectOption("sofa-standard");
+  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah Sofa standar" }).click();
+  await expect(summary).toContainText("Tambah 1 jenis barang lain");
+
+  await page.getByRole("combobox", { name: /^Layanan/ }).selectOption("cuci-kursi");
+  await page.getByLabel("Jenis / ukuran").selectOption("kursi-makan");
+  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah Kursi makan" }).click();
+  // 190.000 + 80.000 = 270.000 → −27.000 → 243.000
+  await expect(summary).toContainText("Hemat combo 10%");
+  await expect(summary).toContainText("Rp27.000");
+  await expect(summary).toContainText("Rp243.000");
 });
 
 test("service catalog search filters and shows an empty state", async ({ page }) => {

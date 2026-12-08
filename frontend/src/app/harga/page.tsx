@@ -4,16 +4,16 @@ import { EstimateCalculator } from "@/components/sections/EstimateCalculator";
 import { PriceTable } from "@/components/sections/PriceTable";
 import { verifiedAreas } from "@/config/areas";
 import { env } from "@/config/env";
-import { liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
+import { comboDiscountRule, liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
 import { visiblePrices, visibleServices } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo";
 import type { MinimumOrderCategory } from "@/lib/types";
 
 export const metadata = buildMetadata({
-  title: "Daftar Harga Cuci Sofa, Kasur & Karpet Bandung",
+  title: "Daftar Harga Cuci Sofa, Kasur, Karpet & Kursi Bandung",
   description:
-    "Harga resmi Hegar Clean: cuci sofa mulai Rp95.000/dudukan, kasur mulai Rp235.000, karpet Rp30.000/meter, jok mobil Rp80.000. Hitung estimasi online.",
+    "Harga resmi Hegar Clean: cuci sofa mulai Rp95.000/dudukan, kasur mulai Rp235.000, karpet Rp30.000/meter, kursi mulai Rp40.000, jok mobil Rp80.000. Hemat 10% untuk 2 jenis barang.",
   path: "/harga",
 });
 
@@ -63,6 +63,15 @@ export default function PricingPage() {
             <h2 className="text-xl font-bold">Transport</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">{liveTransportPolicy.customerNote}</p>
           </div>
+          {comboDiscountRule.approval === "approved" && (
+            <div className="card border-emerald-200 bg-emerald-50 md:col-span-2">
+              <h2 className="text-xl font-bold">{comboDiscountRule.label}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+                {comboDiscountRule.customerNote} Diskon dihitung otomatis di kalkulator, dan tidak membuat pesanan turun di bawah minimum
+                pemesanan atau kehilangan gratis transport.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

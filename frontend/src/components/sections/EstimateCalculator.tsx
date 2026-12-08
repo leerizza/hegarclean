@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { minimumOrderRules, type TransportPolicy } from "@/config/rules";
+import { comboDiscountRule, minimumOrderRules, type TransportPolicy } from "@/config/rules";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { formatRupiah } from "@/lib/money";
 import { calculateQuote, type OrderLineInput } from "@/lib/pricing/quote";
@@ -49,10 +49,23 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     () =>
       calculateQuote(
         { lines },
-        { services, transportPolicy, surchargeRules: [], allowProposedPrices, minimumGeneralCleaningHours: 2 },
+        {
+          services,
+          transportPolicy,
+          surchargeRules: [],
+          allowProposedPrices,
+          minimumGeneralCleaningHours: 2,
+          comboDiscount: comboDiscountRule,
+        },
       ),
     [lines, services, transportPolicy, allowProposedPrices],
   );
+
+  const combo = quote.combo;
+  const comboNames = comboDiscountRule.eligibleServiceIds
+    .map((id) => services.find((s) => s.id === id)?.name.replace(/^Cuci /, "").toLowerCase())
+    .filter(Boolean)
+    .join(", ");
 
   const blockingErrors = lines.length === 0 ? [] : quote.errors.filter((e) => e !== MIN_ORDER_ERROR);
   const progress = quote.minimumOrder.required > 0 ? Math.min(100, (quote.minimumOrder.subtotal / quote.minimumOrder.required) * 100) : 0;
@@ -144,6 +157,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
 
     const transportNote =
       quote.transport.status === "free" ? "Transport: gratis" : `Transport: ${quote.transport.reason.toLowerCase()}`;
+    const comboNote = quote.combo?.applied ? `${quote.combo.applied.label}: -${formatRupiah(quote.combo.applied.amount)}` : null;
     const message = templates.booking({
       name: name.trim(),
       address: [address.trim(), area].filter(Boolean).join(", "),
@@ -152,7 +166,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       time,
       estimate,
       reference,
-      note: transportNote,
+      note: [comboNote, transportNote].filter(Boolean).join("\n"),
     });
     trackEvent("submit_booking", {
       booking_reference: reference,
@@ -352,6 +366,12 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             <dt className="text-ink-muted">Subtotal layanan</dt>
             <dd className="font-semibold">{formatRupiah(quote.serviceSubtotal)}</dd>
           </div>
+          {combo?.applied && (
+            <div className="flex justify-between gap-4 text-wa-dark">
+              <dt>{combo.applied.label}</dt>
+              <dd className="font-semibold">−{formatRupiah(combo.applied.amount)}</dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4">
             <dt className="text-ink-muted">Transport</dt>
             <dd className="text-right font-semibold">
@@ -391,6 +411,17 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               </p>
             )}
           </div>
+        )}
+
+        {combo && lines.length > 0 && !combo.applied && combo.distinctServices === combo.required - 1 && (
+          <p className="rounded-xl bg-emerald-50 p-3 text-sm text-wa-dark">
+            Tambah 1 jenis barang lain ({comboNames}) dalam kunjungan ini, hemat {comboDiscountRule.bps / 100}%.
+          </p>
+        )}
+        {combo?.applied && combo.applied.amount < combo.applied.fullAmount && (
+          <p className="text-xs text-ink-muted">
+            Diskon combo disesuaikan agar pesanan tetap memenuhi minimum pemesanan dan gratis transport.
+          </p>
         )}
 
         {suggestions.length > 0 && (

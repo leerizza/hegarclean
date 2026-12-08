@@ -68,7 +68,7 @@ export const services: Service[] = [
     estimatedDuration: "± 30–45 menit untuk sofa 3 dudukan",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
-    related: ["cuci-kasur", "cuci-karpet"],
+    related: ["cuci-kasur", "cuci-karpet", "cuci-kursi"],
     faqs: [
       {
         q: "Berapa lama sofa kering setelah dicuci?",
@@ -401,22 +401,42 @@ export const services: Service[] = [
     path: "/cuci-kursi",
     name: "Cuci Kursi",
     category: "furniture",
-    status: "draft",
-    operational: false,
+    status: "published",
+    operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Cuci kursi makan dan kursi kantor berbahan kain.",
-    description: ["Kursi makan dan kursi kantor kain dicuci dengan mesin ekstraksi."],
-    prices: [
-      { id: "kursi-makan", label: "Kursi makan", model: "per_unit", amount: 40_000, unit: "unit", approval: "proposed" },
-      { id: "kursi-kantor", label: "Kursi kantor", model: "per_unit", amount: 45_000, unit: "unit", approval: "proposed" },
+    summary: "Cuci kursi makan dan kursi kantor berbahan kain, dikerjakan langsung di lokasi Anda.",
+    description: [
+      "Dudukan dan sandaran kursi kain menyerap keringat, tumpahan makanan dan minuman, serta debu setiap hari. Lama-lama warnanya kusam, muncul noda, dan baunya tidak sedap.",
+      "Tim Hegar Clean mencuci kursi di tempat dengan mesin ekstraksi yang sama seperti cuci sofa: kain divakum, cairan pembersih disemprotkan ke serat, lalu kotoran dan airnya disedot kembali. Kursi tidak perlu dibawa keluar.",
+      "Harga dihitung per kursi: kursi makan untuk kursi dengan dudukan (dan sandaran) kain, kursi kantor untuk kursi kerja dengan dudukan dan sandaran kain. Untuk kantor, restoran atau kafe dengan banyak kursi, ajukan penawaran korporat.",
     ],
+    prices: [
+      // Owner-approved 2026-12-08 (D3).
+      { id: "kursi-makan", label: "Kursi makan", model: "per_unit", amount: 40_000, unit: "kursi", approval: "approved" },
+      { id: "kursi-kantor", label: "Kursi kantor", model: "per_unit", amount: 50_000, unit: "kursi", approval: "approved" },
+    ],
+    estimatedDuration: "± 10–15 menit per kursi",
     inclusions: commonFurnitureInclusions,
     exclusions: commonFurnitureExclusions,
-    related: ["cuci-sofa"],
-    faqs: [],
+    related: ["cuci-sofa", "cuci-karpet"],
+    faqs: [
+      {
+        q: "Apakah bisa pesan cuci kursi saja?",
+        a: "Bisa, selama total pesanan mencapai minimum pemesanan cuci furnitur Rp150.000 per kunjungan, misalnya 4 kursi makan. Digabung dengan sofa, kasur atau karpet, Anda juga dapat hemat combo 10%.",
+      },
+      {
+        q: "Berapa lama kursi kering setelah dicuci?",
+        a: "Umumnya 2–4 jam, tergantung bahan dan sirkulasi udara ruangan.",
+      },
+      {
+        q: "Apakah kursi kulit atau kursi rotan bisa dicuci?",
+        a: "Kursi kulit, kulit sintetis dan rotan memerlukan penanganan berbeda. Kirim foto kursinya via WhatsApp agar admin bisa memastikan metode dan harganya.",
+      },
+    ],
     seo: {
-      title: "Jasa Cuci Kursi Bandung",
-      description: "Cuci kursi makan dan kursi kantor panggilan di Bandung.",
+      title: "Jasa Cuci Kursi Bandung — Kursi Makan & Kantor Mulai Rp40.000",
+      description:
+        "Cuci kursi makan dan kursi kantor panggilan di Bandung. Mesin ekstraksi, dikerjakan di lokasi Anda. Mulai Rp40.000 per kursi. Pesan via WhatsApp.",
       primaryQuery: "jasa cuci kursi bandung",
     },
   },
