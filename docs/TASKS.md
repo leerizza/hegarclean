@@ -25,7 +25,7 @@
 - [x] Leads: list, detail, stage changes with history
 - [x] Staff management (owner): add, role, deactivate; last active owner protected
 - [x] Audit log for every change; /admin noindex + robots disallow
-- [ ] Owner: run migration, disable sign-up, set 2 env vars, create first owner (docs/ADMIN_SETUP.md)
+- [x] Owner: run migration, disable sign-up, set 2 env vars, create first owner (docs/ADMIN_SETUP.md) — done 2026-12-08, login verified on preview
 - Next steps: employees & availability + assignment, calendar, job checklist/photos, CRM import, Business Rules UI
 
 ## Price list 2026-12-08 (owner)
