@@ -1,5 +1,5 @@
 /** Public runtime configuration. Only NEXT_PUBLIC_* values are read here. */
-const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hegarclean-bandung.vercel.app";
+const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hegarclean.site";
 
 export const env = {
   siteUrl: rawUrl.replace(/\/+$/, ""),

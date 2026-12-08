@@ -80,7 +80,7 @@ Next.js on Vercel
 
 | Env | URL | Indexing | Drafts |
 |---|---|---|---|
-| Production | `NEXT_PUBLIC_SITE_URL` (currently `hegarclean-bandung.vercel.app`) | index | hidden |
+| Production | `NEXT_PUBLIC_SITE_URL` (currently `https://hegarclean.site`; the old `hegarclean-bandung.vercel.app` 308-redirects to it) | index | hidden |
 | Preview | Vercel preview URL per branch/PR | noindex (automatic via `VERCEL_ENV=preview`) | optional via `NEXT_PUBLIC_PREVIEW_DRAFTS=true` |
 | Local | `localhost:3000` | n/a | optional |
 

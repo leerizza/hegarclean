@@ -27,7 +27,7 @@ The brief suggested `/layanan/cuci-sofa`, `/artikel`, `/kontak`, `/faq`, `/hasil
 `/hasil-pengerjaan` is not created until there are real, consented photos (see `local-seo-checklist.md`). An empty gallery would be a thin page.
 
 ## Hostname, slashes, redirects
-- Canonical host: `NEXT_PUBLIC_SITE_URL` (today `https://hegarclean-bandung.vercel.app`). Every canonical, OG URL, sitemap URL and JSON-LD `@id` derives from it.
+- Canonical host: `NEXT_PUBLIC_SITE_URL` (today `https://hegarclean.site`, also the code default in `src/config/env.ts`). Every canonical, OG URL, sitemap URL and JSON-LD `@id` derives from it.
 - No trailing slash; `/path/` 308-redirects to `/path`.
 - Legacy redirects: `src/config/redirects.json` (permanent).
 - When a custom domain is added: set it as the primary domain in Vercel (other hosts 308 to it), change `NEXT_PUBLIC_SITE_URL`, redeploy, add the new property in Search Console and Bing.

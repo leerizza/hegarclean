@@ -8,7 +8,7 @@ For the owner. Nothing here has been changed on any external profile: every item
 |---|---|
 | Name | Hegar Clean |
 | Phone / WhatsApp | 0817-7994-4683 (+62 817-7994-4683) |
-| Website | https://hegarclean-bandung.vercel.app (update everywhere if a custom domain is added) |
+| Website | https://hegarclean.site (custom domain since 2026-12-08; www and the old .vercel.app host redirect here) |
 | Address | **hidden**: service-area business. Base district: Parongpong, Kabupaten Bandung Barat |
 | Service areas | Kota Bandung, Cimahi, Lembang, Padalarang, Parongpong, Bandung Barat |
 | Hours | Every day 08.00–17.00 WIB |
@@ -26,7 +26,7 @@ Use the same spelling of "Hegar Clean" everywhere. Do not add keywords to the bu
 - [ ] Description (≤ 750 characters), factual:
   > Hegar Clean melayani cuci sofa, kasur, karpet, kursi, dan jok mobil langsung di lokasi pelanggan, serta cleaning rumah, kos, dan apartemen. Tim datang membawa mesin ekstraksi dan bahan pembersih; pelanggan cukup menyediakan listrik dan air. Area layanan: Kota Bandung, Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Harga tercantum per item di website. Pemesanan dan konfirmasi jadwal lewat WhatsApp.
 - [ ] Services: add each service with its starting price exactly as on the website (cuci sofa mulai Rp95.000/dudukan, cuci kasur mulai Rp235.000, cuci karpet Rp30.000/meter, …).
-- [ ] Website button → home page. Booking/appointment link → `https://hegarclean-bandung.vercel.app/harga#estimasi`. Add the WhatsApp chat option if GBP offers it.
+- [ ] Website button → home page. Booking/appointment link → `https://hegarclean.site/harga#estimasi`. Add the WhatsApp chat option if GBP offers it.
 - [ ] Photos: only real ones. Team at work, equipment (extraction machine, vacuum), before/after of real jobs **with the customer's permission**, the team's vehicle if branded. No stock photos, no AI images. Do not show house numbers, faces of customers or personal items without consent.
 - [ ] Posts/updates: when something real changes (new service, holiday schedule, price change). No filler posts.
 - [ ] Q&A: answer with the same facts as the website FAQ.
