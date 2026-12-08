@@ -11,6 +11,8 @@ test("home exposes WhatsApp CTA and links to service pages", async ({ page }) =>
 });
 
 test("estimate calculator enforces minimum order and opens WhatsApp", async ({ page, context }) => {
+  // Do not depend on WhatsApp's servers: answer wa.me / api.whatsapp.com locally.
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) => route.fulfill({ status: 200, body: "ok" }));
   await page.goto("/harga#estimasi");
   const submit = page.getByRole("button", { name: /Kirim permintaan via WhatsApp/ });
   await expect(submit).toBeDisabled();
@@ -36,7 +38,7 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   const popup = await popupPromise;
   // The tab opens blank first, then navigates to WhatsApp after the booking API answers
   // (503 in CI without a database → falls back to a local reference).
-  await popup.waitForURL(/whatsapp\.com|wa\.me/);
+  await popup.waitForURL(/whatsapp\.com|wa\.me/, { waitUntil: "commit" });
   // wa.me redirects to api.whatsapp.com, which re-encodes spaces as "+"; read the parsed param.
   const url = new URL(popup.url());
   expect(url.href).toContain("6281779944683");
