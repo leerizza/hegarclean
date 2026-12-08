@@ -1,0 +1,134 @@
+/**
+ * WhatsApp click-to-chat (master spec §13). Messages are composed client-side
+ * and opened by the customer — nothing is sent automatically, and no access
+ * token is involved. The optional WhatsApp Business Cloud API adapter lives in
+ * Phase 5 and must read its token from server-side env only.
+ */
+import { site } from "@/config/site";
+import { formatRupiah } from "@/lib/money";
+import type { Rupiah } from "@/lib/types";
+
+export function buildWhatsAppUrl(message?: string, phone: string = site.whatsapp): string {
+  const base = `https://wa.me/${normalizePhone(phone) ?? site.whatsapp}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+/**
+ * Normalise an Indonesian phone number to E.164 digits without "+":
+ * "0817-7994-4683" / "+62 817 7994 4683" / "817…" → "6281779944683".
+ * Returns null when the input cannot be a valid mobile/landline number.
+ */
+export function normalizePhone(input: string): string | null {
+  let digits = input.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) digits = digits.slice(1);
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+  if (!/^62\d{8,13}$/.test(digits)) return null;
+  return digits;
+}
+
+const signOff = "Terima kasih.";
+
+export const templates = {
+  general(): string {
+    return `Halo ${site.name}, saya ingin bertanya tentang layanan cleaning.`;
+  },
+
+  service(serviceName: string, startingPrice?: Rupiah | null): string {
+    const price = startingPrice ? ` (mulai ${formatRupiah(startingPrice)})` : "";
+    return [
+      `Halo ${site.name}, saya tertarik dengan layanan ${serviceName}${price}.`,
+      "",
+      "Nama:",
+      "Alamat/area:",
+      "Jumlah/ukuran:",
+      "Tanggal & jam yang diinginkan:",
+      "",
+      `Mohon info jadwal dan harga finalnya. ${signOff}`,
+    ].join("\n");
+  },
+
+  booking(b: {
+    name?: string;
+    address?: string;
+    lines: { label: string; quantity: number; unit?: string }[];
+    date?: string;
+    time?: string;
+    estimate?: Rupiah | null;
+    reference?: string;
+    note?: string;
+  }): string {
+    const services = b.lines.map((l) => `- ${l.label} × ${l.quantity}${l.unit ? ` ${l.unit}` : ""}`).join("\n");
+    return [
+      `Halo ${site.name}, saya ingin memesan layanan cleaning.`,
+      "",
+      `Nama: ${b.name ?? ""}`,
+      `Alamat: ${b.address ?? ""}`,
+      "Layanan:",
+      services || "-",
+      `Tanggal: ${b.date ?? ""}`,
+      `Jam: ${b.time ?? ""}`,
+      `Estimasi harga: ${b.estimate ? formatRupiah(b.estimate) : "-"}`,
+      `Nomor booking: ${b.reference ?? "-"}`,
+      ...(b.note ? ["", b.note] : []),
+      "",
+      `Mohon konfirmasi jadwal dan harga final. ${signOff}`,
+    ].join("\n");
+  },
+
+  corporate(c: { company?: string; businessType?: string; services?: string; quantity?: string } = {}): string {
+    return [
+      `Halo ${site.name}, kami ingin meminta penawaran cleaning untuk bisnis.`,
+      "",
+      `Perusahaan: ${c.company ?? ""}`,
+      `Jenis usaha: ${c.businessType ?? ""}`,
+      `Layanan: ${c.services ?? ""}`,
+      `Perkiraan jumlah: ${c.quantity ?? ""}`,
+      "",
+      signOff,
+    ].join("\n");
+  },
+
+  /* --- Admin → customer templates (sent manually by staff, one at a time) --- */
+
+  followUp(customerName: string): string {
+    return `Halo Kak ${customerName}, kami dari ${site.name}. Apakah masih ada yang bisa kami bantu terkait pertanyaan layanan kemarin?`;
+  },
+
+  bookingConfirmation(p: { customerName: string; reference: string; date: string; time: string; total: Rupiah }): string {
+    return [
+      `Halo Kak ${p.customerName}, booking ${p.reference} sudah kami konfirmasi.`,
+      `Jadwal: ${p.date} pukul ${p.time}`,
+      `Total: ${formatRupiah(p.total)}`,
+      "",
+      "Tim kami akan menghubungi sebelum berangkat. Terima kasih!",
+    ].join("\n");
+  },
+
+  paymentReminder(p: { customerName: string; reference: string; outstanding: Rupiah }): string {
+    return `Halo Kak ${p.customerName}, kami ingin mengingatkan sisa pembayaran booking ${p.reference} sebesar ${formatRupiah(p.outstanding)}. Terima kasih.`;
+  },
+
+  reviewRequest(p: { customerName: string; reviewUrl: string }): string {
+    return `Halo Kak ${p.customerName}, terima kasih sudah memakai ${site.name}. Jika berkenan, mohon bantu ulasan jujur Anda di sini: ${p.reviewUrl}`;
+  },
+};
+
+/**
+ * Booking reference: HC-YYMMDD-XXXX (Asia/Jakarta date + 4 random chars).
+ * Unambiguous alphabet (no 0/O/1/I). The server will enforce uniqueness when
+ * bookings are persisted (Phase 2).
+ */
+export function generateBookingReference(now: Date = new Date(), random: () => number = Math.random): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: site.timezone,
+    year: "2-digit",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 4; i++) code += alphabet[Math.floor(random() * alphabet.length)];
+  return `HC-${get("year")}${get("month")}${get("day")}-${code}`;
+}

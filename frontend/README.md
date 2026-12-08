@@ -1,70 +1,40 @@
-# Getting Started with Create React App
+# Hegar Clean — frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 3 · Vitest · Playwright
 
-## Available Scripts
+## Develop
 
-In the project directory, you can run:
+```bash
+cp .env.example .env.local   # optional; defaults work for local dev
+npm ci
+npm run dev                  # http://localhost:3000
+```
 
-### `npm start`
+## Checks
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+npm run lint
+npm run typecheck
+npm test            # unit tests (pricing, rules, catalog, SEO, privacy)
+npm run build
+npm run test:e2e    # Playwright, mobile + desktop (needs: npx playwright install --with-deps chromium)
+npm run check       # lint + typecheck + test + build
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Where to change things
 
-### `npm test`
+| Change | File |
+|---|---|
+| Prices, services, publish/approve | `src/data/catalog.ts` |
+| Bundles, subscriptions, B2B tiers | `src/data/packages.ts` |
+| Minimum order, transport, surcharges, margin target | `src/config/rules.ts` |
+| Phone, address, Instagram, verified review numbers | `src/config/site.ts` |
+| Service areas | `src/config/areas.ts` |
+| Redirects for renamed URLs | `src/config/redirects.json` |
+| FAQ | `src/data/faqs.ts` + per-service `faqs` |
+| Real testimonials / before-after photos | `src/data/testimonials.ts` |
+| Images | put originals in `assets/images/src`, run `npm run images` |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Only `approved` prices and `published` + `operational` services appear publicly. Set `NEXT_PUBLIC_PREVIEW_DRAFTS=true` on a preview deployment to review drafts (always noindex).
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+See `../docs/` for business rules and architecture.

@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { minimumOrderRules } from "@/config/rules";
+import { services } from "@/data/catalog";
+import { bundles, corporatePriceItems, subscriptionPlans } from "@/data/packages";
+import {
+  bundleValue,
+  getServiceById,
+  isServicePublic,
+  publicServices,
+  startingPrice,
+  subscriptionValue,
+  visibleBundles,
+  visiblePrices,
+  visibleServices,
+  visibleSubscriptions,
+} from "@/lib/catalog";
+
+describe("catalog integrity", () => {
+  it("has unique service ids, paths and price item ids", () => {
+    const ids = services.map((s) => s.id);
+    const paths = services.map((s) => s.path);
+    const priceIds = [...services.flatMap((s) => s.prices.map((p) => p.id)), ...corporatePriceItems.map((p) => p.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(new Set(priceIds).size).toBe(priceIds.length);
+  });
+
+  it("uses clean lowercase URL paths", () => {
+    for (const s of services) expect(s.path).toMatch(/^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/);
+  });
+
+  it("stores every amount as a positive integer Rupiah", () => {
+    const all = [...services.flatMap((s) => s.prices), ...corporatePriceItems];
+    for (const p of all) {
+      expect(Number.isSafeInteger(p.amount) && p.amount > 0).toBe(true);
+      for (const t of p.tiers ?? []) expect(Number.isSafeInteger(t.amount)).toBe(true);
+    }
+    for (const b of bundles) expect(Number.isSafeInteger(b.price)).toBe(true);
+    for (const p of subscriptionPlans) expect(Number.isSafeInteger(p.price)).toBe(true);
+  });
+
+  it("references only existing services, price items and minimum-order categories", () => {
+    for (const s of services) {
+      expect(minimumOrderRules[s.minimumOrderCategory]).toBeDefined();
+      for (const r of s.related) expect(getServiceById(r), `${s.id} → ${r}`).toBeDefined();
+      for (const p of s.prices) {
+        for (const base of p.addOnOf ?? []) {
+          expect(services.some((x) => x.prices.some((y) => y.id === base)), `${p.id} add-on of ${base}`).toBe(true);
+        }
+      }
+    }
+    for (const b of bundles) {
+      for (const c of b.components) expect(getServiceById(c.serviceId)?.prices.some((p) => p.id === c.priceItemId), `${b.id}/${c.priceItemId}`).toBe(true);
+    }
+    for (const p of subscriptionPlans) {
+      expect(getServiceById(p.baseVisitPriceItem.serviceId)?.prices.some((x) => x.id === p.baseVisitPriceItem.priceItemId)).toBe(true);
+    }
+  });
+
+  it("has SEO metadata within sensible lengths for every public service", () => {
+    for (const s of publicServices()) {
+      expect(s.seo.title.length, s.id).toBeLessThanOrEqual(65);
+      expect(s.seo.description.length, s.id).toBeGreaterThan(70);
+      expect(s.seo.description.length, s.id).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
+describe("public visibility", () => {
+  it("publishes only operational services with approved prices", () => {
+    const pub = publicServices();
+    expect(pub.map((s) => s.id)).toEqual(["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-jok-mobil"]);
+    for (const s of pub) expect(s.status === "published" && s.operational).toBe(true);
+    expect(visibleServices({ preview: false })).toEqual(pub);
+  });
+
+  it("never exposes proposed prices publicly", () => {
+    for (const s of visibleServices({ preview: false })) {
+      for (const p of visiblePrices(s, { preview: false })) expect(p.approval).toBe("approved");
+    }
+  });
+
+  it("keeps preserved legacy prices as the public starting prices", () => {
+    const sp = (id: string) => startingPrice(getServiceById(id)!, { preview: false });
+    expect(sp("cuci-sofa")).toBe(95_000);
+    expect(sp("cuci-kasur")).toBe(19_000);
+    expect(sp("cuci-karpet")).toBe(30_000);
+    expect(sp("cuci-jok-mobil")).toBe(80_000);
+  });
+
+  it("shows drafts only in preview mode", () => {
+    const drafts = services.filter((s) => !isServicePublic(s));
+    expect(drafts.length).toBeGreaterThan(0);
+    expect(visibleServices({ preview: true }).length).toBe(services.length);
+  });
+
+  it("hides unapproved bundles and subscriptions", () => {
+    expect(visibleBundles({ preview: false })).toEqual([]);
+    expect(visibleSubscriptions({ preview: false })).toEqual([]);
+    expect(visibleBundles({ preview: true })).toHaveLength(5);
+  });
+});
+
+describe("package & subscription value", () => {
+  it("never claims savings computed from unapproved component prices", () => {
+    for (const b of bundles) expect(bundleValue(b)).toEqual({ individualTotal: null, savings: null });
+    for (const p of subscriptionPlans) expect(subscriptionValue(p)).toEqual({ individualTotal: null, savings: null });
+  });
+
+  it("computes savings from approved prices and suppresses non-positive savings", () => {
+    const approvedBundle = { ...bundles[0]!, components: [{ serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity: 3 }] };
+    expect(bundleValue({ ...approvedBundle, price: 250_000 })).toEqual({ individualTotal: 285_000, savings: 35_000 });
+    expect(bundleValue({ ...approvedBundle, price: 300_000 })).toEqual({ individualTotal: 285_000, savings: null });
+  });
+});

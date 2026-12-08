@@ -1,0 +1,19 @@
+/** Public runtime configuration. Only NEXT_PUBLIC_* values are read here. */
+const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hegarclean-bandung.vercel.app";
+
+export const env = {
+  siteUrl: rawUrl.replace(/\/+$/, ""),
+  gaId: process.env.NEXT_PUBLIC_GA_ID || "",
+  gscVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "",
+  /** Force noindex on every page (staging / preview). Vercel previews are noindexed automatically. */
+  noindex: process.env.NEXT_PUBLIC_NOINDEX === "true" || process.env.VERCEL_ENV === "preview",
+  /**
+   * Render draft services/packages and proposed prices for owner review.
+   * Never enable on production: pages rendered this way are always noindex.
+   */
+  previewDrafts: process.env.NEXT_PUBLIC_PREVIEW_DRAFTS === "true",
+};
+
+export function absoluteUrl(path = "/"): string {
+  return `${env.siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}

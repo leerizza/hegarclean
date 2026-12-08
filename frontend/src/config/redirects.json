@@ -1,0 +1,6 @@
+[
+  { "from": "/index.html", "to": "/" },
+  { "from": "/cuci-spring-bed", "to": "/cuci-kasur" },
+  { "from": "/jasa-cuci-sofa", "to": "/cuci-sofa" },
+  { "from": "/harga-cuci-sofa", "to": "/harga" }
+]
