@@ -48,3 +48,43 @@ describe("checkHealth", () => {
     expect(await checkHealth(POOLER, db, "s")).toMatchObject({ database: "ok", ipHashSalt: "set" });
   });
 });
+
+describe("GET /api/health (public)", () => {
+  const LEAKS = ["pooler", "supabase", "6543", "ipHashSalt", "connection", "bookings", "28P01", "password", "hint", "database"];
+
+  it("returns only a bare status, and the details go to the server log", async () => {
+    const { GET } = await import("@/app/api/health/route");
+    const saved = process.env.DATABASE_URL;
+    const logged: string[] = [];
+    const original = console.error;
+    console.error = (...a: unknown[]) => void logged.push(a.join(" "));
+    try {
+      delete process.env.DATABASE_URL;
+      const res = await GET();
+      expect(res.status).toBe(503);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(res.headers.get("x-robots-tag")).toBe("noindex");
+      const text = await res.text();
+      expect(JSON.parse(text)).toEqual({ status: "unavailable" });
+      for (const word of LEAKS) expect(text).not.toContain(word);
+      expect(logged.join("\n")).toContain('"database":"not_configured"');
+    } finally {
+      console.error = original;
+      if (saved === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = saved;
+    }
+  });
+
+  it("maps every internal report to ok/unavailable without details", async () => {
+    const { publicHealth } = await import("@/server/health");
+    const { db } = await createTestDb();
+    const ok = await checkHealth(POOLER, db, "s");
+    expect(publicHealth(ok)).toEqual({ status: 200, body: { status: "ok" } });
+    const failing: Db = { query: async () => Promise.reject(Object.assign(new Error(`boom ${POOLER}`), { code: "28P01" })), transaction: async (fn) => fn(failing) };
+    for (const report of [await checkHealth(undefined, null, ""), await checkHealth("nope", null, "s"), await checkHealth(POOLER, failing, "s")]) {
+      const pub = publicHealth(report);
+      expect(pub).toEqual({ status: 503, body: { status: "unavailable" } });
+      for (const word of LEAKS) expect(JSON.stringify(pub.body)).not.toContain(word);
+    }
+  });
+});

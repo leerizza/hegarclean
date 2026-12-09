@@ -1,6 +1,8 @@
 /**
- * Storage diagnostics for GET /api/health. Reports which activation step is
- * missing without revealing secrets: never the password, never row data.
+ * Storage diagnostics behind GET /api/health. The detailed report says which
+ * activation step is missing without secrets (never the password, never row
+ * data); it is written to the server log only. The public response is
+ * publicHealth(): a bare status.
  */
 import type { Db } from "./db-types";
 
@@ -95,4 +97,9 @@ export async function checkHealth(url: string | undefined, db: Db | null, salt =
     };
   }
   return { database: "ok", hint: info.hint, connection, ipHashSalt };
+}
+
+/** What the public endpoint returns: no host, port, salt, table names or error text. */
+export function publicHealth(report: HealthReport): { status: 200 | 503; body: { status: "ok" | "unavailable" } } {
+  return report.database === "ok" ? { status: 200, body: { status: "ok" } } : { status: 503, body: { status: "unavailable" } };
 }

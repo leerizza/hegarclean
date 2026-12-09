@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { checkHealth } from "@/server/health";
+import { checkHealth, publicHealth } from "@/server/health";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Public liveness check: {"status":"ok"} (200) or {"status":"unavailable"} (503), nothing more.
+ * The detailed report (activation step, hint, safe error text) goes to the server log only.
+ */
 export async function GET() {
   let db = null;
   try {
@@ -12,8 +16,10 @@ export async function GET() {
     // Malformed DATABASE_URL: checkHealth explains it.
   }
   const report = await checkHealth(process.env.DATABASE_URL, db);
-  return NextResponse.json(report, {
-    status: report.database === "ok" ? 200 : 503,
+  const { status, body } = publicHealth(report);
+  if (status !== 200) console.error(`[health] ${JSON.stringify(report)}`);
+  return NextResponse.json(body, {
+    status,
     headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
   });
 }

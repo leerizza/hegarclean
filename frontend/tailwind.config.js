@@ -10,7 +10,7 @@ module.exports = {
         ink: { DEFAULT: "#16242C", muted: "#4E5D65" },
         paper: { DEFAULT: "#F5F3EE", dark: "#EBE7DE" },
         line: { DEFAULT: "#DDD8CD", strong: "#B9B2A4" },
-        wa: { DEFAULT: "#25D366", dark: "#128C4A" },
+        wa: { DEFAULT: "#25D366", dark: "#0E7038", darker: "#0B5E30" },
       },
       fontFamily: {
         heading: ["var(--font-body)", "system-ui", "sans-serif"],

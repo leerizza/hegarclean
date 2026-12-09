@@ -93,6 +93,13 @@ describe("redirects", () => {
 
   it("point at live pages", () => {
     const live = new Set(sitemapEntries().map((e) => e.path));
-    for (const r of redirects) expect(live.has(r.to), r.to).toBe(true);
+    for (const r of redirects) expect(live.has(r.to.split("#")[0]!), r.to).toBe(true);
+  });
+
+  it("sends /booking to the estimate calculator, and /harga stays the indexed page", () => {
+    expect(redirects).toContainEqual({ from: "/booking", to: "/harga#estimasi" });
+    const paths = sitemapEntries().map((e) => e.path);
+    expect(paths).toContain("/harga");
+    expect(paths).not.toContain("/booking");
   });
 });
