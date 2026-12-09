@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("home exposes WhatsApp CTA and links to service pages", async ({ page }) => {
   await page.goto("/");
@@ -10,11 +10,27 @@ test("home exposes WhatsApp CTA and links to service pages", async ({ page }) =>
   await expect(page.getByRole("table")).toContainText("Rp95.000");
 });
 
-test("estimate calculator enforces minimum order and opens WhatsApp", async ({ page, context }) => {
-  // Do not depend on WhatsApp's servers: answer wa.me / api.whatsapp.com locally.
-  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) => route.fulfill({ status: 200, body: "ok" }));
+/** Sofa standar ×2 (Rp190.000) with synthetic contact data. */
+async function fillValidOrder(page: Page) {
   await page.goto("/harga#estimasi");
-  const submit = page.getByRole("button", { name: /Kirim rincian ke WhatsApp/ });
+  await page.getByLabel("Layanan").selectOption("cuci-sofa");
+  await page.getByLabel("Jenis/ukuran").selectOption("sofa-standard");
+  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah Sofa standar" }).click();
+  await page.getByLabel("Nama").fill("Uji Sintetis");
+  await page.getByRole("combobox", { name: /^Area/ }).selectOption("Cimahi");
+}
+
+const submitButton = (page: Page) => page.getByRole("button", { name: "Kirim permintaan pesanan" });
+
+test.beforeEach(async ({ context }) => {
+  // Never reach WhatsApp's servers from tests: answer wa.me / api.whatsapp.com locally.
+  await context.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) => route.fulfill({ status: 200, body: "ok" }));
+});
+
+test("estimate calculator enforces minimum order and requires a WhatsApp number", async ({ page }) => {
+  await page.goto("/harga#estimasi");
+  const submit = submitButton(page);
   await expect(submit).toBeDisabled();
 
   // Sofa standar Rp95.000 < minimum Rp150.000
@@ -29,24 +45,67 @@ test("estimate calculator enforces minimum order and opens WhatsApp", async ({ p
   await expect(page.getByText("Minimal pemesanan sudah terpenuhi.")).toBeVisible();
   await expect(page.locator("aside")).toContainText("Rp190.000");
 
-  await page.getByLabel("Nama").fill("Rina");
-  await page.getByRole("combobox", { name: /^Area/ }).selectOption("Cimahi");
+  // Valid order but no contact: cannot be stored.
+  await expect(submit).toBeDisabled();
+  await expect(page.getByText("Isi nomor WhatsApp di langkah 2")).toBeVisible();
+  const phone = page.getByLabel(/No\. WhatsApp/);
+  await phone.fill("022-1234567"); // landline
+  await expect(page.getByText("Nomor WhatsApp tidak valid")).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await phone.fill("0812-0000-0001");
   await expect(submit).toBeEnabled();
 
-  const popupPromise = context.waitForEvent("page");
-  await submit.click();
-  const popup = await popupPromise;
-  // The tab opens blank first, then navigates to WhatsApp after the booking API answers
-  // (503 in CI without a database → falls back to a local reference).
-  await popup.waitForURL(/whatsapp\.com|wa\.me/, { waitUntil: "commit" });
-  // wa.me redirects to api.whatsapp.com, which re-encodes spaces as "+"; read the parsed param.
-  const url = new URL(popup.url());
-  expect(url.href).toContain("6281779944683");
-  const text = url.searchParams.get("text") ?? "";
-  expect(text).toContain("Nama: Rina");
-  expect(text).toContain("Perkiraan biaya: Rp190.000");
-  expect(text).toMatch(/Nomor pemesanan: HC-\d{6}-[A-Z2-9]{4}/);
+  // Direct consultation stays available without the form.
+  await expect(page.getByTestId("wa-estimate-consult")).toHaveAttribute("href", /^https:\/\/wa\.me\/6281779944683\?text=/);
 });
+
+test("stored request shows the server reference and says the schedule is not confirmed yet", async ({ page }) => {
+  await page.route("**/api/bookings", (route) =>
+    route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ reference: "HC-261209-TEST", estimatedTotal: 190000 }) }),
+  );
+  await fillValidOrder(page);
+  await page.getByLabel(/No\. WhatsApp/).fill("0812-0000-0001");
+  await submitButton(page).click();
+
+  const status = page.getByRole("status").filter({ hasText: "Permintaan pesanan tercatat" });
+  await expect(status).toBeVisible();
+  await expect(status).toContainText("HC-261209-TEST");
+  await expect(status).toContainText("belum jadwal yang dikonfirmasi");
+  const wa = page.getByTestId("wa-booking-stored");
+  const text = new URL((await wa.getAttribute("href"))!).searchParams.get("text") ?? "";
+  expect(text).toContain("Nomor permintaan: HC-261209-TEST");
+  expect(text).toContain("Perkiraan biaya: Rp190.000");
+});
+
+for (const [status, reason] of [
+  [503, "sedang tidak bisa menyimpan"],
+  [429, "Terlalu banyak permintaan"],
+] as const) {
+  test(`API ${status}: no reference is shown and WhatsApp is offered as a fallback`, async ({ page, context }) => {
+    await page.route("**/api/bookings", (route) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ error: "x" }) }),
+    );
+    await fillValidOrder(page);
+    await page.getByLabel(/No\. WhatsApp/).fill("0812-0000-0001");
+    await submitButton(page).click();
+
+    const alert = page.getByRole("alert").filter({ hasText: "Permintaan belum tercatat" });
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText(reason);
+    await expect(page.getByText(/HC-\d{6}-/)).toHaveCount(0);
+
+    const fallback = page.getByTestId("wa-booking-fallback");
+    const popupPromise = context.waitForEvent("page");
+    await fallback.click();
+    const popup = await popupPromise;
+    await popup.waitForURL(/whatsapp\.com|wa\.me/, { waitUntil: "commit" });
+    // wa.me redirects to api.whatsapp.com, which re-encodes spaces as "+"; read the parsed param.
+    const text = new URL(popup.url()).searchParams.get("text") ?? "";
+    expect(text).toContain("Nama: Uji Sintetis");
+    expect(text).toContain("belum tercatat di sistem website");
+    expect(text).not.toMatch(/HC-\d{6}/);
+  });
+}
 
 test("unknown services and unverified areas return 404", async ({ page }) => {
   for (const path of ["/jasa-cleaning/tidak-ada", "/cuci-gorden-palsu", "/area-layanan/dago"]) {

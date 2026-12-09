@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { getAttribution, trackEvent } from "@/lib/analytics";
-import { buildWhatsAppUrl, normalizePhone, templates } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, normalizeWhatsAppNumber, templates, WHATSAPP_INVALID_MESSAGE } from "@/lib/whatsapp";
 import { BUSINESS_CATEGORIES, FREQUENCIES } from "@/server/validation-options";
 
 type Status = { kind: "idle" } | { kind: "submitting" } | { kind: "success"; reference: string } | { kind: "error"; messages: string[] };
@@ -34,7 +34,7 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
   const fieldErrors: Partial<Record<string, string>> = {};
   if (!form.companyName.trim()) fieldErrors.companyName = "Nama perusahaan wajib diisi";
   if (!form.picName.trim()) fieldErrors.picName = "Nama kontak wajib diisi";
-  if (!normalizePhone(form.phone)) fieldErrors.phone = "Nomor WhatsApp tidak valid";
+  if (!normalizeWhatsAppNumber(form.phone)) fieldErrors.phone = WHATSAPP_INVALID_MESSAGE;
   if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) fieldErrors.email = "Format email tidak valid";
   if (!form.businessCategory) fieldErrors.businessCategory = "Pilih jenis usaha";
   if (!form.propertyLocation.trim()) fieldErrors.propertyLocation = "Lokasi properti wajib diisi";
@@ -67,9 +67,20 @@ export function QuotationForm({ serviceOptions }: { serviceOptions: string[] }) 
         setStatus({ kind: "success", reference: data.reference });
         return;
       }
-      setStatus({ kind: "error", messages: data.errors ?? [data.error ?? "Permintaan belum terkirim."] });
+      if (res.status === 422 && data.errors?.length) {
+        setStatus({ kind: "error", messages: data.errors });
+        return;
+      }
+      setStatus({
+        kind: "error",
+        messages: [
+          res.status === 429
+            ? "Permintaan belum tercatat: terlalu banyak permintaan dari perangkat ini dalam waktu singkat. Kirim lewat WhatsApp supaya tim kami tetap menerimanya."
+            : "Permintaan belum tercatat karena sistem kami sedang bermasalah. Kirim lewat WhatsApp supaya tim kami tetap menerimanya.",
+        ],
+      });
     } catch {
-      setStatus({ kind: "error", messages: ["Koneksi bermasalah. Coba lagi, atau kirim lewat WhatsApp."] });
+      setStatus({ kind: "error", messages: ["Permintaan belum tercatat karena koneksi bermasalah. Coba lagi, atau kirim lewat WhatsApp."] });
     }
   }
 
