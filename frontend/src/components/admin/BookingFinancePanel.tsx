@@ -1,5 +1,6 @@
 import { approveBookingMargin, updateAgreedTotal, updateBookingCosts, verifyDownPayment } from "@/app/admin/actions";
 import { ActionForm } from "@/components/admin/ActionForm";
+import { CompensationFields } from "@/components/admin/CompensationFields";
 import { fmtDateTime, rupiah } from "@/components/admin/format";
 import type { BookingFinance } from "@/server/admin/booking-finance";
 import { formatMargin, TARGET_MARGIN_BPS } from "@/server/admin/confirmation";
@@ -22,9 +23,10 @@ export function BookingFinancePanel({
   const ev = f.evaluation;
   const p = ev.profitability;
   const comp = f.costs?.compensation;
-  const compType = comp?.type ?? "fixed_per_job";
+  // The form offers four schemes; anything else (e.g. team_percentage) starts from "per pekerjaan".
+  const compType = comp?.type === "hourly" || comp?.type === "daily" || comp?.type === "percentage" ? comp.type : "fixed_per_job";
   const compRate = comp?.type === "fixed_per_job" ? comp.amount : comp?.type === "hourly" ? comp.ratePerHour : comp?.type === "daily" ? comp.ratePerDay : "";
-  const compWorkers = comp && "workers" in comp ? comp.workers : 1;
+  const compWorkers = (comp && "workers" in comp ? comp.workers : undefined) ?? 1;
   const compDuration = comp?.type === "hourly" ? comp.hours : comp?.type === "daily" ? comp.days : "";
   const compPct = comp?.type === "percentage" ? comp.bps / 100 : "";
   const belowTarget = p !== null && !p.meetsTarget;
@@ -49,133 +51,91 @@ export function BookingFinancePanel({
         </ul>
       )}
 
-      <dl className="mt-4 space-y-1 text-sm">
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-muted">Estimasi awal (website)</dt>
-          <dd>{rupiah(f.estimatedTotal)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-muted">Total akhir disepakati</dt>
-          <dd className="font-semibold">{rupiah(f.agreedTotal)}</dd>
-        </div>
-        {f.agreedTotalSetAt && (
-          <p className="text-xs text-ink-muted">
-            Diisi {f.agreedTotalSetByName ?? "staf"} · {fmtDateTime(f.agreedTotalSetAt)}
-          </p>
-        )}
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-muted">DP minimal (50%)</dt>
-          <dd>{rupiah(ev.requiredDownPayment)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-muted">DP terverifikasi</dt>
-          <dd className="font-semibold">{rupiah(f.downPaymentAmount)}</dd>
-        </div>
-        {f.downPaymentVerifiedAt && (
-          <p className="text-xs text-ink-muted">
-            Diverifikasi {f.downPaymentVerifiedByName ?? "staf"} · {fmtDateTime(f.downPaymentVerifiedAt)}
-          </p>
-        )}
-        {p && (
-          <>
-            <div className="flex justify-between gap-3 border-t border-slate-200 pt-1">
-              <dt className="text-ink-muted">Total HPP</dt>
-              <dd>{rupiah(p.totalHpp)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-ink-muted">Margin kontribusi</dt>
-              <dd className={belowTarget ? "font-semibold text-red-700" : "font-semibold"}>
-                {formatMargin(p.contributionMarginBps)} <span className="font-normal text-ink-muted">(target {formatMargin(TARGET_MARGIN_BPS)})</span>
-              </dd>
-            </div>
-          </>
-        )}
-        {f.approval && (
-          <p className="text-xs text-ink-muted">
-            Persetujuan owner terakhir: {f.approval.approvedByName ?? "owner"}, {fmtDateTime(f.approval.approvedAt)}, untuk total {rupiah(f.approval.agreedTotal)}{" "}
-            dan HPP {rupiah(f.approval.totalHpp)}
-            {ev.marginApproved ? "" : " (tidak berlaku lagi karena angka berubah)"}. Alasan: {f.approval.reason}
-          </p>
-        )}
+      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line text-sm sm:grid-cols-3">
+        <Stat label="Estimasi awal (website)" value={rupiah(f.estimatedTotal)} />
+        <Stat
+          label="Total akhir disepakati"
+          value={rupiah(f.agreedTotal)}
+          strong
+          note={f.agreedTotalSetAt ? `${f.agreedTotalSetByName ?? "Staf"} · ${fmtDateTime(f.agreedTotalSetAt)}` : undefined}
+        />
+        <Stat label="DP minimal (50%)" value={rupiah(ev.requiredDownPayment)} />
+        <Stat
+          label="DP terverifikasi"
+          value={rupiah(f.downPaymentAmount)}
+          strong
+          note={f.downPaymentVerifiedAt ? `${f.downPaymentVerifiedByName ?? "Staf"} · ${fmtDateTime(f.downPaymentVerifiedAt)}` : undefined}
+        />
+        <Stat label="Total HPP" value={p ? rupiah(p.totalHpp) : "–"} />
+        <Stat
+          label={`Margin kontribusi (target ${formatMargin(TARGET_MARGIN_BPS)})`}
+          value={p ? formatMargin(p.contributionMarginBps) : "–"}
+          strong
+          tone={belowTarget ? "bad" : undefined}
+        />
       </dl>
+      {f.approval && (
+        <p className="mt-2 text-xs text-ink-muted">
+          Persetujuan owner terakhir: {f.approval.approvedByName ?? "owner"}, {fmtDateTime(f.approval.approvedAt)}, untuk total {rupiah(f.approval.agreedTotal)}{" "}
+          dan HPP {rupiah(f.approval.totalHpp)}
+          {ev.marginApproved ? "" : " (tidak berlaku lagi karena angka berubah)"}. Alasan: {f.approval.reason}
+        </p>
+      )}
 
       {!editable ? (
         <p className="mt-4 text-sm text-ink-muted">Total, DP, dan HPP terkunci setelah booking dikonfirmasi.</p>
       ) : (
-        <div className="mt-4 space-y-5">
-          <ActionForm action={updateAgreedTotal} submitLabel="Simpan total akhir" className="space-y-2">
-            <input type="hidden" name="reference" value={reference} />
-            <label className="block text-sm font-medium">
-              Total akhir disepakati (Rp)
-              <input name="agreed_total" inputMode="numeric" required defaultValue={f.agreedTotal ?? ""} placeholder="mis. 250000" className="input mt-1" />
-            </label>
-          </ActionForm>
-
-          <ActionForm action={verifyDownPayment} submitLabel="Catat DP terverifikasi" className="space-y-2">
-            <input type="hidden" name="reference" value={reference} />
-            <label className="block text-sm font-medium">
-              Nominal DP yang sudah masuk (Rp)
-              <input name="amount" inputMode="numeric" required defaultValue={f.downPaymentAmount ?? ""} className="input mt-1" />
-              <span className="mt-1 block text-xs font-normal text-ink-muted">Isi hanya setelah dana DP benar-benar diterima.</span>
-            </label>
-          </ActionForm>
-
-          <ActionForm action={updateBookingCosts} submitLabel="Simpan HPP" className="space-y-2">
-            <input type="hidden" name="reference" value={reference} />
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-bold">Upah petugas (sesuai kesepakatan)</legend>
+        <div className="mt-6 space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ActionForm action={updateAgreedTotal} submitLabel="Simpan total akhir" className="space-y-3 rounded border border-line p-4">
+              <input type="hidden" name="reference" value={reference} />
               <label className="block text-sm font-medium">
-                Skema
-                <select name="comp_type" defaultValue={compType} className="input mt-1">
-                  <option value="fixed_per_job">Per pekerjaan</option>
-                  <option value="hourly">Per jam</option>
-                  <option value="daily">Per hari</option>
-                  <option value="percentage">Komisi % dari total</option>
-                </select>
+                Total akhir disepakati (Rp)
+                <input name="agreed_total" inputMode="numeric" required defaultValue={f.agreedTotal ?? ""} placeholder="mis. 250000" className="input num mt-1 text-right" />
+                <span className="mt-1 block text-xs font-normal text-ink-muted">Harga final yang sudah disetujui pelanggan.</span>
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block text-sm font-medium">
-                  Upah per petugas (Rp)
-                  <input name="comp_rate" inputMode="numeric" defaultValue={compRate} className="input mt-1" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Jumlah petugas
-                  <input name="comp_workers" inputMode="numeric" defaultValue={compWorkers} className="input mt-1" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Jam / hari
-                  <input name="comp_duration" inputMode="decimal" defaultValue={compDuration} className="input mt-1" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Komisi (%)
-                  <input name="comp_pct" inputMode="decimal" defaultValue={compPct} className="input mt-1" />
+            </ActionForm>
+
+            <ActionForm action={verifyDownPayment} submitLabel="Catat DP terverifikasi" className="space-y-3 rounded border border-line p-4">
+              <input type="hidden" name="reference" value={reference} />
+              <label className="block text-sm font-medium">
+                DP yang sudah masuk (Rp)
+                <input name="amount" inputMode="numeric" required defaultValue={f.downPaymentAmount ?? ""} className="input num mt-1 text-right" />
+                <span className="mt-1 block text-xs font-normal text-ink-muted">Isi hanya setelah dana DP benar-benar diterima.</span>
+              </label>
+            </ActionForm>
+          </div>
+
+          <ActionForm action={updateBookingCosts} submitLabel="Simpan HPP" className="space-y-5 rounded border border-line p-4">
+            <input type="hidden" name="reference" value={reference} />
+            <CompensationFields type={compType} rate={compRate} workers={compWorkers} duration={compDuration} pct={compPct} />
+            <fieldset>
+              <legend className="text-sm font-bold">Biaya langsung</legend>
+              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {(
+                  [
+                    ["transport", "Transport (Rp)", f.costs?.transport],
+                    ["fuel", "BBM (Rp)", f.costs?.fuel],
+                    ["parking", "Parkir (Rp)", f.costs?.parking],
+                    ["toll", "Tol (Rp)", f.costs?.toll],
+                    ["materials", "Bahan (Rp)", f.costs?.materials],
+                    ["equipment", "Penyusutan alat (Rp)", f.costs?.equipmentDepreciation],
+                    ["fee_fixed", "Biaya transfer (Rp)", f.costs?.paymentFeeFixed],
+                    ["other", "Lain-lain (Rp)", f.costs?.other],
+                  ] as const
+                ).map(([name, label, value]) => (
+                  <label key={name} className="block min-w-0 text-sm font-medium">
+                    <span className="block truncate" title={label}>
+                      {label}
+                    </span>
+                    <input name={name} inputMode="numeric" defaultValue={value ?? ""} placeholder="0" className="input num mt-1 text-right" />
+                  </label>
+                ))}
+                <label className="block min-w-0 text-sm font-medium">
+                  <span className="block truncate">Biaya pembayaran (%)</span>
+                  <input name="fee_pct" inputMode="decimal" defaultValue={f.costs ? f.costs.paymentFeeBps / 100 : ""} placeholder="0" className="input num mt-1 text-right" />
                 </label>
               </div>
-              <p className="text-xs text-ink-muted">Per pekerjaan: upah × petugas. Per jam/hari: upah × jam/hari × petugas. Komisi: persen dari total akhir.</p>
-            </fieldset>
-            <fieldset className="grid grid-cols-2 gap-2">
-              <legend className="mb-1 text-sm font-bold">Biaya langsung (Rp)</legend>
-              {(
-                [
-                  ["transport", "Transport", f.costs?.transport],
-                  ["fuel", "BBM", f.costs?.fuel],
-                  ["parking", "Parkir", f.costs?.parking],
-                  ["toll", "Tol", f.costs?.toll],
-                  ["materials", "Bahan", f.costs?.materials],
-                  ["equipment", "Penyusutan alat", f.costs?.equipmentDepreciation],
-                  ["fee_fixed", "Biaya transfer tetap", f.costs?.paymentFeeFixed],
-                  ["other", "Lain-lain", f.costs?.other],
-                ] as const
-              ).map(([name, label, value]) => (
-                <label key={name} className="block text-sm font-medium">
-                  {label}
-                  <input name={name} inputMode="numeric" defaultValue={value ?? ""} placeholder="0" className="input mt-1" />
-                </label>
-              ))}
-              <label className="block text-sm font-medium">
-                Biaya pembayaran (%)
-                <input name="fee_pct" inputMode="decimal" defaultValue={f.costs ? f.costs.paymentFeeBps / 100 : ""} placeholder="0" className="input mt-1" />
-              </label>
             </fieldset>
           </ActionForm>
 
@@ -198,5 +158,19 @@ export function BookingFinancePanel({
         </div>
       )}
     </section>
+  );
+}
+
+function Stat({ label, value, note, strong, tone }: { label: string; value: string; note?: string; strong?: boolean; tone?: "bad" }) {
+  return (
+    <div className="min-w-0 bg-white p-3">
+      <dt className="truncate text-xs text-ink-muted" title={label}>
+        {label}
+      </dt>
+      <dd className="mt-1">
+        <span className={`num block text-base ${strong ? "font-bold" : ""} ${tone === "bad" ? "text-red-700" : "text-ink"}`}>{value}</span>
+        {note && <span className="mt-0.5 block truncate text-xs text-ink-muted">{note}</span>}
+      </dd>
+    </div>
   );
 }
