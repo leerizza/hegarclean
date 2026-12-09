@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAuthConfig } from "@/server/auth/config";
+import { createTimer } from "@/server/timing";
 
 /**
  * Admin only: refresh the Supabase session cookies and send signed-out
@@ -23,14 +24,21 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
+  // Server-side session check (Supabase Auth server): refreshes cookies and catches revoked sessions.
+  // Pages and actions then verify the JWT locally and check staff access (server/auth/session.ts).
+  // Without session cookies getUser() returns at once, with no network call.
+  const timer = createTimer("admin_proxy");
+  const { data } = await timer.step("get_user", () => supabase.auth.getUser());
+  timer.done(data.user ? "signed_in" : "signed_out");
 
   const isLogin = request.nextUrl.pathname === "/admin/login";
   if (!data.user && !isLogin) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
   }
   return response;
 }

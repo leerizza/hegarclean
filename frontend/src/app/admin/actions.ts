@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { approveLowMargin, recordDownPayment, saveBookingCosts, setAgreedTotal } from "@/server/admin/booking-finance";
 import { changeBookingStatus, WorkflowError } from "@/server/admin/bookings";
 import { changeLeadStage } from "@/server/admin/leads";
@@ -10,6 +11,7 @@ import { isBookingStatus, isLeadStage, type StaffRole } from "@/server/admin/wor
 import { requireStaff } from "@/server/auth/session";
 import { createSupabaseServer } from "@/server/auth/supabase";
 import { getDb } from "@/server/db";
+import { createTimer } from "@/server/timing";
 
 export interface ActionState {
   error?: string;
@@ -36,14 +38,23 @@ export async function signIn(_prev: ActionState, fd: FormData): Promise<ActionSt
   const password = str(fd, "password");
   if (!email || !password) return { error: "Isi email dan password." };
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) return { error: "Email atau password salah." };
-  const staff = await resolveStaff(db, { id: data.user.id, email: data.user.email });
+  const timer = createTimer("signin");
+  const { data, error } = await timer.step("auth", () => supabase.auth.signInWithPassword({ email, password }));
+  if (error || !data.user) {
+    timer.done("bad_credentials");
+    return { error: "Email atau password salah." };
+  }
+  const user = data.user;
+  const staff = await timer.step("staff", () => resolveStaff(db, { id: user.id, email: user.email }));
   if (!staff) {
-    await supabase.auth.signOut();
+    await timer.step("signout", () => supabase.auth.signOut());
+    timer.done("not_staff");
     return { error: "Akun ini belum terdaftar sebagai staf aktif. Hubungi owner." };
   }
-  await recordLogin(db, staff.id);
+  // last_login_at is still written, but after the response, so the booking list is not held up by it.
+  after(() => recordLogin(db, staff.id).catch((err) => console.error("[admin] recordLogin failed:", (err as Error)?.message ?? err)));
+  timer.done("ok");
+  // The redirect renders /admin/bookings in this same response (its admin_auth and bookings_list timings follow).
   redirect("/admin/bookings");
 }
 
