@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { approveLowMargin, recordDownPayment, saveBookingCosts, setAgreedTotal } from "@/server/admin/booking-finance";
-import { changeBookingStatus, WorkflowError } from "@/server/admin/bookings";
+import { setBookingTeam } from "@/server/admin/assignments";
+import { changeBookingStatus, rescheduleBooking, WorkflowError } from "@/server/admin/bookings";
+import { parseDurationHours } from "@/server/admin/scheduling";
+import { addEmployee, addTimeOff, removeTimeOff, updateEmployee } from "@/server/admin/team";
 import { changeLeadStage } from "@/server/admin/leads";
 import { addStaff, recordLogin, resolveStaff, StaffError, updateStaff } from "@/server/admin/staff";
 import { isBookingStatus, isLeadStage, type StaffRole } from "@/server/admin/workflow";
@@ -225,4 +228,100 @@ export async function updateStaffMember(_prev: ActionState, fd: FormData): Promi
   }
   revalidatePath("/admin/staff");
   return { ok: "Disimpan." };
+}
+
+export async function rescheduleBookingVisit(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("update_bookings");
+  const reference = str(fd, "reference");
+  const expected = str(fd, "expected");
+  if (!isBookingStatus(expected)) return { error: "Muat ulang halaman." };
+  try {
+    await rescheduleBooking(getDb()!, actor, {
+      reference,
+      scheduledDate: str(fd, "date"),
+      scheduledTime: str(fd, "time"),
+      reason: str(fd, "reason"),
+      expectedStatus: expected,
+    });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  revalidatePath("/admin/jadwal");
+  return { ok: "Jadwal dipindah." };
+}
+
+export async function updateBookingTeam(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("manage_team");
+  const reference = str(fd, "reference");
+  const expected = str(fd, "expected");
+  if (!isBookingStatus(expected)) return { error: "Muat ulang halaman." };
+  const duration = parseDurationHours(str(fd, "duration"));
+  if (duration === null) return { error: "Isi perkiraan durasi dalam jam, misalnya 3 atau 2,5 (maksimal 12 jam)." };
+  const employeeIds = fd.getAll("employee").filter((v): v is string => typeof v === "string" && v !== "");
+  try {
+    await setBookingTeam(getDb()!, actor, { reference, employeeIds, leadId: str(fd, "lead") || null, durationMinutes: duration, expectedStatus: expected });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  revalidatePath("/admin/jadwal");
+  return { ok: employeeIds.length ? "Tim disimpan." : "Semua petugas dilepas." };
+}
+
+function employeeFields(fd: FormData) {
+  return {
+    name: str(fd, "name"),
+    phone: str(fd, "phone"),
+    skills: fd.getAll("skills").filter((v): v is string => typeof v === "string"),
+    notes: str(fd, "notes"),
+  };
+}
+
+export async function addTeamMember(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("manage_team");
+  try {
+    const e = await addEmployee(getDb()!, actor, employeeFields(fd));
+    revalidatePath("/admin/tim");
+    return { ok: `${e.name} ditambahkan ke tim.` };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+export async function updateTeamMember(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("manage_team");
+  try {
+    await updateEmployee(getDb()!, actor, str(fd, "id"), { ...employeeFields(fd), active: fd.getAll("active").includes("true") });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidatePath("/admin/tim");
+  return { ok: "Disimpan." };
+}
+
+export async function addTeamTimeOff(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("manage_team");
+  try {
+    await addTimeOff(getDb()!, actor, { employeeId: str(fd, "employee"), startDate: str(fd, "start"), endDate: str(fd, "end"), reason: str(fd, "reason") });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidatePath("/admin/tim");
+  revalidatePath("/admin/jadwal");
+  return { ok: "Cuti/libur dicatat." };
+}
+
+export async function removeTeamTimeOff(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("manage_team");
+  const id = Number(str(fd, "id"));
+  if (!Number.isInteger(id) || id <= 0) return { error: "Muat ulang halaman." };
+  try {
+    await removeTimeOff(getDb()!, actor, id);
+  } catch (err) {
+    return failure(err);
+  }
+  revalidatePath("/admin/tim");
+  revalidatePath("/admin/jadwal");
+  return { ok: "Dihapus." };
 }

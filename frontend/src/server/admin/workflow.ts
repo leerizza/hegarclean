@@ -31,13 +31,14 @@ export const roleLabels: Record<StaffRole, string> = { owner: "Owner", admin: "A
 /**
  * view_finance: agreed totals, down payments, HPP, compensation and margins (internal only).
  * approve_margin: confirm a booking whose margin is below target.
+ * manage_team: field workers, skills, time off, and assigning them to bookings.
  */
-export type Permission = "view" | "update_bookings" | "update_leads" | "manage_staff" | "view_finance" | "approve_margin";
+export type Permission = "view" | "update_bookings" | "update_leads" | "manage_staff" | "view_finance" | "approve_margin" | "manage_team";
 
 const permissions: Record<StaffRole, Permission[]> = {
-  owner: ["view", "update_bookings", "update_leads", "manage_staff", "view_finance", "approve_margin"],
-  admin: ["view", "update_bookings", "update_leads", "view_finance"],
-  // Staff only read for now; job assignment and checklists come in a later step.
+  owner: ["view", "update_bookings", "update_leads", "manage_staff", "view_finance", "approve_margin", "manage_team"],
+  admin: ["view", "update_bookings", "update_leads", "view_finance", "manage_team"],
+  // Staff read bookings and the schedule; job checklists come in a later step.
   staff: ["view"],
 };
 
