@@ -27,7 +27,7 @@
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-wa { @apply btn bg-wa-dark text-white hover:bg-[#0f7a40]; }
+  .btn-wa { @apply btn bg-wa-dark text-white hover:bg-wa-darker; }
   .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
   .btn-outline { @apply btn border border-ink/25 bg-white text-ink hover:border-ink; }
   .link { @apply font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }

@@ -6,6 +6,7 @@ import { bookingStatusCounts, listBookings } from "@/server/admin/bookings";
 import { bookingStatusLabels, bookingStatuses, isBookingStatus } from "@/server/admin/workflow";
 import { requireStaff } from "@/server/auth/session";
 import { getDb } from "@/server/db";
+import { createTimer } from "@/server/timing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Booking" };
@@ -25,7 +26,9 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
     page: Number(one(sp.page) ?? 1) || 1,
   };
   const db = getDb()!;
-  const [{ rows, total, page }, counts] = await Promise.all([listBookings(db, filters), bookingStatusCounts(db)]);
+  const timer = createTimer("bookings_list");
+  const [{ rows, total, page }, counts] = await timer.step("queries", () => Promise.all([listBookings(db, filters), bookingStatusCounts(db)]));
+  timer.done("ok");
 
   return (
     <>

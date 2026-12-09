@@ -67,10 +67,12 @@ export async function listBookings(db: Db, f: BookingFilters): Promise<{ rows: B
     );
   }
   const whereSql = where.length ? `where ${where.join(" and ")}` : "";
-  const [count] = await db.query<{ n: number }>(`select count(*)::int as n from bookings b ${whereSql}`, params);
   const page = Math.max(1, Math.floor(f.page ?? 1));
-  const rows = await db.query<BookingListRow>(
-    `select b.id, b.reference, b.status, b.customer_name, b.phone_e164, b.area,
+  // Count and page rows are independent: run them side by side instead of one after the other.
+  const [[count], rows] = await Promise.all([
+    db.query<{ n: number }>(`select count(*)::int as n from bookings b ${whereSql}`, params),
+    db.query<BookingListRow>(
+      `select b.id, b.reference, b.status, b.customer_name, b.phone_e164, b.area,
             to_char(b.scheduled_date, 'YYYY-MM-DD') as scheduled_date, to_char(b.scheduled_time, 'HH24:MI') as scheduled_time,
             b.estimated_total::float8 as estimated_total, b.created_at,
             (select string_agg(i.label || ' ×' || trim(trailing '.' from trim(trailing '0' from i.quantity::text)), ', ' order by i.position)
@@ -78,8 +80,9 @@ export async function listBookings(db: Db, f: BookingFilters): Promise<{ rows: B
        from bookings b ${whereSql}
       order by b.created_at desc
       limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`,
-    params,
-  );
+      params,
+    ),
+  ]);
   return { rows, total: count?.n ?? 0, page };
 }
 

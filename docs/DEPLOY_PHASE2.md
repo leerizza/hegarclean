@@ -36,7 +36,8 @@ Redeploy after setting them. Never use the `NEXT_PUBLIC_` prefix for these.
 ## 3. Verify
 
 0. Open `<deployment-url>/api/health` (logged in to Vercel if the preview is protected).
-   `"database": "ok"` means storage works. Otherwise it names the missing step:
+   `{"status":"ok"}` (200) means storage works. `{"status":"unavailable"}` (503) means a step is missing:
+   the details are only in the server log. Vercel → Logs, search `[health]`; the `database` field names the step:
    | `database` | Meaning / fix |
    |---|---|
    | `not_configured` | `DATABASE_URL` is not in *this* deployment: add it for the right environment (Preview and/or Production), then **Redeploy**. Env changes never reach existing deployments. |
