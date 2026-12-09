@@ -155,6 +155,15 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
             <p className="mt-2 text-xs text-ink-muted">Harga dihitung server saat booking masuk dan tidak berubah walau daftar harga diperbarui.</p>
           </section>
 
+          {finance && (
+            <BookingFinancePanel
+              reference={b.reference}
+              finance={finance}
+              editable={canEdit && BOOKING_FINANCE_EDITABLE.includes(b.status)}
+              canApproveMargin={can(staff.role, "approve_margin")}
+            />
+          )}
+
           <section className="card" aria-labelledby="riwayat">
             <h2 id="riwayat" className="text-lg font-bold">
               Riwayat status
@@ -177,14 +186,6 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
         </div>
 
         <aside className="space-y-6">
-          {finance && (
-            <BookingFinancePanel
-              reference={b.reference}
-              finance={finance}
-              editable={canEdit && BOOKING_FINANCE_EDITABLE.includes(b.status)}
-              canApproveMargin={can(staff.role, "approve_margin")}
-            />
-          )}
           <section className="card" aria-labelledby="ubah-status">
             <h2 id="ubah-status" className="text-lg font-bold">
               Ubah status
