@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseUtm, sanitizeParams } from "@/lib/analytics";
-import { buildWhatsAppUrl, generateBookingReference, normalizePhone, templates } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, generateBookingReference, normalizePhone, normalizeWhatsAppNumber, templates } from "@/lib/whatsapp";
 
 describe("whatsapp", () => {
   it("normalises Indonesian phone numbers", () => {
@@ -26,9 +26,24 @@ describe("whatsapp", () => {
       estimate: 285_000,
       reference: "HC-261212-ABCD",
     });
-    for (const part of ["Nama: Rina", "Alamat: Jl. Setiabudi", "Layanan:", "- Cuci Sofa: Sofa standar × 3 dudukan", "Tanggal: 2026-12-12", "Jam: 09:00", "Perkiraan biaya: Rp285.000", "Nomor pemesanan: HC-261212-ABCD", "Mohon konfirmasi jadwal dan harga akhirnya"]) {
+    for (const part of ["Nama: Rina", "Alamat: Jl. Setiabudi", "Layanan:", "- Cuci Sofa: Sofa standar × 3 dudukan", "Tanggal yang diinginkan: 2026-12-12", "Jam yang diinginkan: 09:00", "Perkiraan biaya: Rp285.000", "Nomor permintaan: HC-261212-ABCD", "Mohon konfirmasi jadwal dan harga akhirnya"]) {
       expect(msg).toContain(part);
     }
+  });
+
+  it("says when a booking was not stored, and never invents a reference", () => {
+    const msg = templates.booking({ name: "Rina", lines: [{ label: "Cuci Sofa: Sofa standar", quantity: 2 }], estimate: 190_000 });
+    expect(msg).toContain("belum tercatat di sistem website");
+    expect(msg).not.toMatch(/HC-\d{6}/);
+    expect(msg).not.toContain("Nomor permintaan");
+  });
+
+  it("normalises WhatsApp numbers the same way for the form and the server", () => {
+    expect(normalizeWhatsAppNumber("0812-3456-7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("+62 812 3456 7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("022-1234567")).toBeNull(); // landline
+    expect(normalizeWhatsAppNumber("0812")).toBeNull();
+    expect(normalizeWhatsAppNumber("")).toBeNull();
   });
 
   it("generates booking references in Asia/Jakarta date", () => {

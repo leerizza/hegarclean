@@ -28,11 +28,15 @@ export type LeadStage =
 
 export const roleLabels: Record<StaffRole, string> = { owner: "Owner", admin: "Admin", staff: "Staf" };
 
-export type Permission = "view" | "update_bookings" | "update_leads" | "manage_staff";
+/**
+ * view_finance: agreed totals, down payments, HPP, compensation and margins (internal only).
+ * approve_margin: confirm a booking whose margin is below target.
+ */
+export type Permission = "view" | "update_bookings" | "update_leads" | "manage_staff" | "view_finance" | "approve_margin";
 
 const permissions: Record<StaffRole, Permission[]> = {
-  owner: ["view", "update_bookings", "update_leads", "manage_staff"],
-  admin: ["view", "update_bookings", "update_leads"],
+  owner: ["view", "update_bookings", "update_leads", "manage_staff", "view_finance", "approve_margin"],
+  admin: ["view", "update_bookings", "update_leads", "view_finance"],
   // Staff only read for now; job assignment and checklists come in a later step.
   staff: ["view"],
 };
@@ -40,6 +44,9 @@ const permissions: Record<StaffRole, Permission[]> = {
 export function can(role: StaffRole, permission: Permission): boolean {
   return permissions[role].includes(permission);
 }
+
+/** Known, user-facing workflow errors: the message is shown to the admin as is. */
+export class WorkflowError extends Error {}
 
 export const bookingStatusLabels: Record<BookingStatus, string> = {
   draft: "Draft",
@@ -65,6 +72,9 @@ const bookingTransitions: Record<BookingStatus, BookingStatus[]> = {
   // Reopen a booking cancelled by mistake.
   cancelled: ["pending_confirmation"],
 };
+
+/** Statuses in which the agreed total, down payment and HPP may still be edited (before the schedule is locked). */
+export const BOOKING_FINANCE_EDITABLE: BookingStatus[] = ["draft", "pending_confirmation", "quotation_sent"];
 
 export function nextBookingStatuses(from: BookingStatus): BookingStatus[] {
   return bookingTransitions[from];

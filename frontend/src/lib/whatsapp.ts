@@ -27,6 +27,19 @@ export function normalizePhone(input: string): string | null {
   return digits;
 }
 
+/**
+ * WhatsApp number for stored requests: an Indonesian mobile number (08…/+628…/628…),
+ * normalised the same way on the form and on the server. Landlines are refused
+ * because admins reply on WhatsApp.
+ */
+export function normalizeWhatsAppNumber(input: string): string | null {
+  const n = normalizePhone(input);
+  return n && /^628\d{7,11}$/.test(n) ? n : null;
+}
+
+export const WHATSAPP_REQUIRED_MESSAGE = "Isi nomor WhatsApp supaya admin bisa membalas permintaan Anda";
+export const WHATSAPP_INVALID_MESSAGE = "Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890";
+
 const signOff = "Terima kasih.";
 
 export const templates = {
@@ -48,6 +61,11 @@ export const templates = {
     ].join("\n");
   },
 
+  /**
+   * Booking details for WhatsApp. `reference` is passed only after the server has
+   * confirmed the request is stored; without it the message says so, so the admin
+   * knows to record it from the chat.
+   */
   booking(b: {
     name?: string;
     address?: string;
@@ -60,16 +78,18 @@ export const templates = {
   }): string {
     const services = b.lines.map((l) => `- ${l.label} × ${l.quantity}${l.unit ? ` ${l.unit}` : ""}`).join("\n");
     return [
-      `Halo ${site.name}, saya mau memesan:`,
+      b.reference
+        ? `Halo ${site.name}, saya sudah mengirim permintaan pesanan lewat website (nomor ${b.reference}):`
+        : `Halo ${site.name}, saya mau memesan:`,
       "",
       `Nama: ${b.name ?? ""}`,
       `Alamat: ${b.address ?? ""}`,
       "Layanan:",
       services || "-",
-      `Tanggal: ${b.date ?? ""}`,
-      `Jam: ${b.time ?? ""}`,
+      `Tanggal yang diinginkan: ${b.date ?? ""}`,
+      `Jam yang diinginkan: ${b.time ?? ""}`,
       `Perkiraan biaya: ${b.estimate ? formatRupiah(b.estimate) : "-"}`,
-      `Nomor pemesanan: ${b.reference ?? "-"}`,
+      b.reference ? `Nomor permintaan: ${b.reference}` : "Catatan: permintaan ini belum tercatat di sistem website.",
       ...(b.note ? ["", b.note] : []),
       "",
       `Mohon konfirmasi jadwal dan harga akhirnya. ${signOff}`,

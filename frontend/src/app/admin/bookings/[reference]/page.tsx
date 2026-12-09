@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
+import { BookingFinancePanel } from "@/components/admin/BookingFinancePanel";
 import { BookingStatusBadge } from "@/components/admin/StatusBadge";
 import { fmtDateTime, fmtPhone, fmtVisitDate, rupiah } from "@/components/admin/format";
 import { buildWhatsAppUrl, templates } from "@/lib/whatsapp";
+import { getBookingFinance } from "@/server/admin/booking-finance";
 import { getBookingDetail } from "@/server/admin/bookings";
-import { bookingStatusLabels, can, nextBookingStatuses } from "@/server/admin/workflow";
+import { BOOKING_FINANCE_EDITABLE, bookingStatusLabels, can, nextBookingStatuses } from "@/server/admin/workflow";
 import { requireStaff } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { updateBookingStatus } from "../../actions";
@@ -28,16 +30,20 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
   const { booking: b, items, history } = detail;
   const next = nextBookingStatuses(b.status);
   const canEdit = can(staff.role, "update_bookings");
+  const canFinance = can(staff.role, "view_finance");
+  const finance = canFinance ? await getBookingFinance(getDb()!, reference) : null;
   const firstName = (b.customer_name || "Pelanggan").split(" ")[0]!;
+  // "Sudah kami konfirmasi" is only true once the booking passed the confirmation gate.
+  const scheduleLocked = b.status === "confirmed" || b.status === "assigned" || b.status === "in_progress";
   const waConfirm =
-    b.phone_e164 && b.scheduled_date
+    b.phone_e164 && b.scheduled_date && scheduleLocked
       ? buildWhatsAppUrl(
           templates.bookingConfirmation({
             customerName: firstName,
             reference: b.reference,
             date: fmtVisitDate(b.scheduled_date),
             time: b.scheduled_time ?? "-",
-            total: b.estimated_total,
+            total: finance?.agreedTotal ?? b.estimated_total,
           }),
           b.phone_e164,
         )
@@ -171,6 +177,14 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
         </div>
 
         <aside className="space-y-6">
+          {finance && (
+            <BookingFinancePanel
+              reference={b.reference}
+              finance={finance}
+              editable={canEdit && BOOKING_FINANCE_EDITABLE.includes(b.status)}
+              canApproveMargin={can(staff.role, "approve_margin")}
+            />
+          )}
           <section className="card" aria-labelledby="ubah-status">
             <h2 id="ubah-status" className="text-lg font-bold">
               Ubah status
@@ -211,6 +225,10 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
                   <textarea name="reason" rows={3} maxLength={1000} className="input mt-1" />
                   <span className="mt-1 block text-xs font-normal text-ink-muted">Wajib saat membatalkan atau membuka kembali booking.</span>
                 </label>
+                <p className="text-xs text-ink-muted">
+                  &ldquo;Dikonfirmasi&rdquo; mengunci jadwal: perlu tanggal, total akhir, DP minimal 50% yang sudah diverifikasi, HPP lengkap, dan margin
+                  minimal 40% atau persetujuan owner.
+                </p>
               </ActionForm>
             )}
           </section>

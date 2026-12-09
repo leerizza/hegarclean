@@ -9,6 +9,9 @@
 |---|---|
 | `customers` | One row per normalised phone (`62…`, unique). Public submissions never overwrite an existing customer. |
 | `bookings` | Booking requests from the calculator. Prices computed server-side; `pricing_snapshot` records rule ids and unit prices in force. Status starts at `pending_confirmation` — a request, not a reservation. |
+| `bookings` (finance columns, 2026-12-09) | `estimated_total` = website estimate; `agreed_total` = final agreed price (integer IDR) with who/when; `down_payment_amount` + `down_payment_verified_by/at`; `confirmed_at`. See `DEPLOY_BOOKING_CONFIRMATION.md`. |
+| `booking_costs` | Internal HPP per booking: agreed team compensation (JSON `CompensationModel`) and direct costs. Owner/admin only. |
+| `booking_margin_approvals` | Owner approvals for margins below 40%, bound to the exact agreed total and HPP, with reason. |
 | `booking_items` | Line snapshots (service name, label, unit, quantity, unit price, line total). |
 | `booking_status_history` | Every status change (first entry written by `website`). |
 | `leads` | Corporate quotation requests (`HQ-…`), stage pipeline `new → … → completed/lost`. |

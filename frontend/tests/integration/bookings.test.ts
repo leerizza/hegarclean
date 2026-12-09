@@ -5,6 +5,8 @@ import { handleCreateBooking, handleCreateQuotation, RATE_LIMITS } from "@/serve
 import { createTestDb } from "./pglite-db";
 
 const NOW = new Date("2026-12-08T03:00:00Z"); // 10:00 WIB
+/** Synthetic contact: stored requests always carry a WhatsApp number. */
+const contact = { name: "Uji Sintetis", phone: "081200000001" };
 const sofa = (quantity: number) => ({ serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity });
 
 let db: Db;
@@ -22,7 +24,9 @@ describe("migration", () => {
     );
     expect(rows.map((r) => r.relname)).toEqual([
       "audit_logs",
+      "booking_costs",
       "booking_items",
+      "booking_margin_approvals",
       "booking_status_history",
       "bookings",
       "customers",
@@ -96,7 +100,7 @@ describe("POST /api/bookings", () => {
   });
 
   it("rejects orders below the minimum and stores nothing", async () => {
-    const res = await handleCreateBooking({ lines: [sofa(1)] }, ctx());
+    const res = await handleCreateBooking({ lines: [sofa(1)], customer: contact }, ctx());
     expect(res.status).toBe(422);
     expect(res.body.errors).toContain("Minimal pemesanan belum terpenuhi");
     expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
@@ -109,7 +113,7 @@ describe("POST /api/bookings", () => {
       { serviceId: "cleaning-rumah", priceItemId: "tambah-1j", quantity: 1 }, // add-on without its base item
       { serviceId: "cuci-sofa", priceItemId: "x", quantity: 2 },
     ]) {
-      expect((await handleCreateBooking({ lines: [line, sofa(2)] }, ctx())).status, line.priceItemId).toBe(422);
+      expect((await handleCreateBooking({ lines: [line, sofa(2)], customer: contact }, ctx())).status, line.priceItemId).toBe(422);
     }
   });
 
@@ -122,10 +126,31 @@ describe("POST /api/bookings", () => {
       { lines: [] },
     ];
     for (const extra of bad) {
-      const res = await handleCreateBooking({ lines: [sofa(2)], ...extra }, ctx());
+      const res = await handleCreateBooking({ lines: [sofa(2)], customer: contact, ...extra }, ctx());
       expect(res.status, JSON.stringify(extra)).toBe(422);
     }
-    expect((await handleCreateBooking({ lines: [sofa(2)], schedule: { date: "2026-12-08" } }, ctx())).status).toBe(201);
+    expect((await handleCreateBooking({ lines: [sofa(2)], customer: contact, schedule: { date: "2026-12-08" } }, ctx())).status).toBe(201);
+  });
+
+  it("refuses to store a request without a valid WhatsApp number", async () => {
+    for (const customer of [undefined, {}, { name: "Rina" }, { phone: "" }, { phone: "   " }]) {
+      const res = await handleCreateBooking({ lines: [sofa(2)], ...(customer ? { customer } : {}) }, ctx());
+      expect(res.status, JSON.stringify(customer)).toBe(422);
+      expect(res.body.errors).toEqual(["Isi nomor WhatsApp supaya admin bisa membalas permintaan Anda"]);
+    }
+    // Landline and too-short numbers are not WhatsApp numbers.
+    for (const phone of ["022-1234567", "0812", "+1 415 555 0100"]) {
+      const res = await handleCreateBooking({ lines: [sofa(2)], customer: { phone } }, ctx());
+      expect(res.status, phone).toBe(422);
+      expect(res.body.errors).toEqual(["Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890"]);
+    }
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
+    for (const phone of ["0812-0000-0001", "+62 812 0000 0001", "62812-0000-0001", "812 0000 0001"]) {
+      const res = await handleCreateBooking({ lines: [sofa(2)], customer: { phone } }, ctx({ ipHash: phone }));
+      expect(res.status, phone).toBe(201);
+    }
+    const phones = await db.query<{ phone_e164: string }>(`select distinct phone_e164 from bookings`);
+    expect(phones).toEqual([{ phone_e164: "6281200000001" }]);
   });
 
   it("links repeat customers by phone without overwriting their record", async () => {
@@ -139,11 +164,11 @@ describe("POST /api/bookings", () => {
 
   it("regenerates the reference on collision", async () => {
     const constant = () => 0; // always "AAAA"
-    const first = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ random: constant }));
+    const first = await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx({ random: constant }));
     expect(first.body.reference).toBe("HC-261208-AAAA");
     let calls = 0;
     const collideOnce = () => (calls++ < 4 ? 0 : 0.5);
-    const second = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ random: collideOnce }));
+    const second = await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx({ random: collideOnce }));
     expect(second.status).toBe(201);
     expect(second.body.reference).not.toBe("HC-261208-AAAA");
     expect(await db.query(`select 1 from bookings`)).toHaveLength(2);
@@ -151,26 +176,26 @@ describe("POST /api/bookings", () => {
 
   it("rate-limits by hashed IP", async () => {
     for (let i = 0; i < RATE_LIMITS.bookings.max; i++) {
-      expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx())).status).toBe(201);
+      expect((await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx())).status).toBe(201);
     }
-    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx())).status).toBe(429);
-    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx({ ipHash: "ip-b" }))).status).toBe(201);
+    expect((await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx())).status).toBe(429);
+    expect((await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx({ ipHash: "ip-b" }))).status).toBe(201);
   });
 
   it("silently drops honeypot submissions", async () => {
-    const res = await handleCreateBooking({ lines: [sofa(2)], website: "http://spam" }, ctx());
+    const res = await handleCreateBooking({ lines: [sofa(2)], customer: contact, website: "http://spam" }, ctx());
     expect(res.status).toBe(201);
     expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
   });
 
   it("returns 503 without a database so the client can fall back to WhatsApp", async () => {
-    expect((await handleCreateBooking({ lines: [sofa(2)] }, ctx({ db: null }))).status).toBe(503);
+    expect((await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx({ db: null }))).status).toBe(503);
   });
 
   it("returns 503 and logs when the database fails", async () => {
     await pg.exec(`drop table booking_status_history`);
     const errors: unknown[] = [];
-    const res = await handleCreateBooking({ lines: [sofa(2)] }, ctx({ logError: (e) => errors.push(e) }));
+    const res = await handleCreateBooking({ lines: [sofa(2)], customer: contact }, ctx({ logError: (e) => errors.push(e) }));
     expect(res.status).toBe(503);
     expect(errors).toHaveLength(1);
     expect(await db.query(`select 1 from bookings`)).toHaveLength(0); // transaction rolled back

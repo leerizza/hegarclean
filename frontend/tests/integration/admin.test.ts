@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/server/db-types";
 import { handleCreateBooking, handleCreateQuotation } from "@/server/handlers";
+import { approveLowMargin, getBookingFinance, recordDownPayment, saveBookingCosts, setAgreedTotal } from "@/server/admin/booking-finance";
 import { changeBookingStatus, getBookingDetail, listBookings, phoneSearchDigits, WorkflowError } from "@/server/admin/bookings";
 import { changeLeadStage, getLeadDetail, listLeads } from "@/server/admin/leads";
 import { addStaff, resolveStaff, StaffError, updateStaff, type Staff } from "@/server/admin/staff";
@@ -29,6 +30,33 @@ async function newBooking(name = "Rina", phone = "081234567890"): Promise<string
   );
   return res.body.reference as string;
 }
+
+/** Synthetic costs: 2 workers × Rp40.000 + Rp20.000 transport = Rp100.000 HPP. */
+const costs = (over: Record<string, unknown> = {}) => ({
+  compensation: { type: "fixed_per_job", amount: 40_000, workers: 2 },
+  transport: 20_000,
+  fuel: 0,
+  parking: 0,
+  toll: 0,
+  materials: 0,
+  equipmentDepreciation: 0,
+  paymentFeeBps: 0,
+  paymentFeeFixed: 0,
+  other: 0,
+  ...over,
+});
+
+/** Agreed total Rp200.000, DP Rp100.000, HPP Rp100.000 → margin 50%. */
+async function readyToConfirm(ref: string, agreedTotal = 200_000, dp = 100_000) {
+  await setAgreedTotal(db, admin, { reference: ref, agreedTotal });
+  await recordDownPayment(db, admin, { reference: ref, amount: dp });
+  await saveBookingCosts(db, admin, { reference: ref, costs: costs() });
+}
+
+const confirm = (ref: string, actor: Staff = admin) =>
+  changeBookingStatus(db, actor, { reference: ref, to: "confirmed", expectedStatus: "pending_confirmation", scheduledDate: "2026-12-12", scheduledTime: "09:00" });
+
+const statusOf = async (ref: string) => (await db.query<{ status: string }>(`select status from bookings where reference = $1`, [ref]))[0]!.status;
 
 beforeEach(async () => {
   ({ db } = await createTestDb());
@@ -111,6 +139,7 @@ describe("bookings", () => {
     await expect(changeBookingStatus(db, admin, { reference: ref, to: "confirmed", expectedStatus: "pending_confirmation" })).rejects.toThrow(
       "tanggal kunjungan",
     );
+    await readyToConfirm(ref);
     await changeBookingStatus(db, admin, {
       reference: ref,
       to: "confirmed",
@@ -123,11 +152,14 @@ describe("bookings", () => {
     expect(d.booking).toMatchObject({ status: "confirmed", scheduled_date: "2026-12-12", scheduled_time: "09:00", estimated_total: 190_000 });
     expect(d.items[0]).toMatchObject({ label: "Sofa standar", quantity: 2, line_total: 190_000 });
     expect(d.history.at(-1)).toMatchObject({ from_status: "pending_confirmation", to_status: "confirmed", changed_by_name: "Admin" });
-    const [log] = await db.query<{ before: { status: string }; after: { status: string } }>(
+    const [log] = await db.query<{ before: { status: string }; after: { status: string; confirmation: Record<string, unknown> } }>(
       `select before, after from audit_logs where action = 'booking.status' and entity_id = $1`,
       [ref],
     );
     expect(log).toMatchObject({ before: { status: "pending_confirmation" }, after: { status: "confirmed" } });
+    expect(log!.after.confirmation).toMatchObject({ agreed_total: 200_000, down_payment_amount: 100_000, required_down_payment: 100_000, total_hpp: 100_000, margin_bps: 5_000, margin_owner_approved: false });
+    const [row] = await db.query<{ confirmed_at: Date | null }>(`select confirmed_at from bookings where reference = $1`, [ref]);
+    expect(row!.confirmed_at).not.toBeNull();
   });
 
   it("enforces transitions, reasons, roles and concurrent edits", async () => {
@@ -153,6 +185,131 @@ describe("bookings", () => {
 
   it("completed is final", () => {
     expect(nextBookingStatuses("completed")).toEqual([]);
+  });
+});
+
+describe("booking confirmation gate (DP 50%, HPP, margin)", () => {
+  it("keeps the old status when the agreed total is missing", async () => {
+    const ref = await newBooking();
+    await expect(confirm(ref)).rejects.toThrow("Isi total akhir");
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+    expect(await db.query(`select 1 from booking_status_history h join bookings b on b.id = h.booking_id where b.reference = $1 and h.to_status = 'confirmed'`, [ref])).toHaveLength(0);
+  });
+
+  it("refuses an unverified down payment", async () => {
+    const ref = await newBooking();
+    await setAgreedTotal(db, admin, { reference: ref, agreedTotal: 200_000 });
+    await saveBookingCosts(db, admin, { reference: ref, costs: costs() });
+    await expect(confirm(ref)).rejects.toThrow("DP belum diverifikasi. Minimal Rp100.000");
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+  });
+
+  it("refuses a down payment below 50% of the agreed total and says how much is missing", async () => {
+    const ref = await newBooking();
+    await readyToConfirm(ref, 200_001, 100_000);
+    // 50% of 200.001 rounds up to 100.001.
+    await expect(confirm(ref)).rejects.toThrow("Minimal Rp100.001, kurang Rp1.");
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+    await recordDownPayment(db, admin, { reference: ref, amount: 100_001 });
+    await confirm(ref);
+    expect(await statusOf(ref)).toBe("confirmed");
+  });
+
+  it("asks for HPP when costs are not filled in", async () => {
+    const ref = await newBooking();
+    await setAgreedTotal(db, admin, { reference: ref, agreedTotal: 200_000 });
+    await recordDownPayment(db, admin, { reference: ref, amount: 100_000 });
+    await expect(confirm(ref)).rejects.toThrow("Lengkapi HPP");
+    // Zero pay counts as not filled in.
+    await expect(
+      saveBookingCosts(db, admin, { reference: ref, costs: costs({ compensation: { type: "fixed_per_job", amount: 0, workers: 2 } }) }),
+    ).rejects.toThrow("Isi upah petugas");
+    await expect(saveBookingCosts(db, admin, { reference: ref, costs: costs({ transport: 1.5 }) })).rejects.toThrow("Rupiah bulat");
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+  });
+
+  it("blocks a margin below 40% until the owner approves it with a reason, and audits the approval", async () => {
+    const ref = await newBooking();
+    // HPP Rp140.000 on Rp200.000 → margin 30%.
+    await readyToConfirm(ref);
+    await saveBookingCosts(db, admin, { reference: ref, costs: costs({ transport: 60_000 }) });
+    await expect(confirm(ref)).rejects.toThrow("Margin kontribusi 30% di bawah target 40%");
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+
+    await expect(approveLowMargin(db, admin, { reference: ref, reason: "Pelanggan lama" })).rejects.toThrow("Hanya owner");
+    await expect(approveLowMargin(db, owner, { reference: ref, reason: "ok" })).rejects.toThrow("alasan");
+    await approveLowMargin(db, owner, { reference: ref, reason: "Pelanggan lama, order rutin" });
+    const [log] = await db.query<{ actor: string; reason: string; after: Record<string, unknown> }>(
+      `select actor, reason, after from audit_logs where action = 'booking.margin_approval' and entity_id = $1`,
+      [ref],
+    );
+    expect(log).toMatchObject({ actor: owner.id, reason: "Pelanggan lama, order rutin", after: { agreed_total: 200_000, total_hpp: 140_000, margin_bps: 3_000 } });
+
+    // The approval covers exactly this total and HPP: a later change needs a new approval.
+    await saveBookingCosts(db, admin, { reference: ref, costs: costs({ transport: 70_000 }) });
+    await expect(confirm(ref)).rejects.toThrow("Perlu persetujuan owner");
+    expect((await getBookingFinance(db, ref))!.evaluation.marginApproved).toBe(false);
+    await saveBookingCosts(db, admin, { reference: ref, costs: costs({ transport: 60_000 }) });
+
+    await confirm(ref);
+    const [status] = await db.query<{ after: { confirmation: Record<string, unknown> } }>(
+      `select after from audit_logs where action = 'booking.status' and entity_id = $1`,
+      [ref],
+    );
+    expect(status!.after.confirmation).toMatchObject({ margin_bps: 3_000, margin_owner_approved: true });
+  });
+
+  it("refuses an owner approval when the margin already meets the target", async () => {
+    const ref = await newBooking();
+    await readyToConfirm(ref);
+    await expect(approveLowMargin(db, owner, { reference: ref, reason: "Tidak perlu" })).rejects.toThrow("sudah memenuhi target");
+  });
+
+  it("validates totals and down payments, records who verified, and locks them after confirmation", async () => {
+    const ref = await newBooking();
+    await expect(recordDownPayment(db, admin, { reference: ref, amount: 50_000 })).rejects.toThrow("Isi total akhir");
+    await expect(setAgreedTotal(db, admin, { reference: ref, agreedTotal: "abc" })).rejects.toThrow("Rupiah bulat");
+    await expect(setAgreedTotal(db, admin, { reference: ref, agreedTotal: 0 })).rejects.toThrow("Rupiah bulat");
+    await setAgreedTotal(db, admin, { reference: ref, agreedTotal: "200.000" });
+    await expect(recordDownPayment(db, admin, { reference: ref, amount: 250_000 })).rejects.toThrow("lebih besar");
+    await expect(setAgreedTotal(db, staff, { reference: ref, agreedTotal: 1 })).rejects.toThrow("akses");
+    await readyToConfirm(ref);
+
+    const f = (await getBookingFinance(db, ref))!;
+    expect(f).toMatchObject({ estimatedTotal: 190_000, agreedTotal: 200_000, downPaymentAmount: 100_000, downPaymentVerifiedByName: "Admin", agreedTotalSetByName: "Admin" });
+    expect(f.evaluation).toMatchObject({ requiredDownPayment: 100_000 });
+    expect(f.evaluation.issues.map((i) => i.code)).toEqual(["schedule_missing"]);
+
+    const actions = (await db.query<{ action: string }>(`select action from audit_logs where entity_id = $1 order by id`, [ref])).map((r) => r.action);
+    expect(actions).toEqual(expect.arrayContaining(["booking.agreed_total", "booking.down_payment", "booking.costs"]));
+
+    await confirm(ref);
+    await expect(setAgreedTotal(db, admin, { reference: ref, agreedTotal: 150_000 })).rejects.toThrow("terkunci");
+    await expect(saveBookingCosts(db, admin, { reference: ref, costs: costs() })).rejects.toThrow("terkunci");
+  });
+
+  it("rolls back the status change when the audit write fails", async () => {
+    const ref = await newBooking();
+    await readyToConfirm(ref);
+    await db.query(`alter table audit_logs add constraint no_status_audit check (action <> 'booking.status')`);
+    await expect(confirm(ref)).rejects.toThrow();
+    expect(await statusOf(ref)).toBe("pending_confirmation");
+    expect(await db.query(`select 1 from booking_status_history h join bookings b on b.id = h.booking_id where b.reference = $1 and h.to_status = 'confirmed'`, [ref])).toHaveLength(0);
+  });
+
+  it("keeps HPP and margins for owner and admin only", () => {
+    expect(can("owner", "view_finance")).toBe(true);
+    expect(can("admin", "view_finance")).toBe(true);
+    expect(can("staff", "view_finance")).toBe(false);
+    expect(can("admin", "approve_margin")).toBe(false);
+    expect(can("owner", "approve_margin")).toBe(true);
+  });
+
+  it("legacy rows without the new columns stay readable", async () => {
+    const ref = await newBooking();
+    const f = (await getBookingFinance(db, ref))!;
+    expect(f).toMatchObject({ agreedTotal: null, downPaymentAmount: null, costs: null, approval: null });
+    expect(f.evaluation.ok).toBe(false);
   });
 });
 

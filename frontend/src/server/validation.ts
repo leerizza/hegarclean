@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { site } from "@/config/site";
 import { UTM_KEYS } from "@/lib/analytics";
-import { normalizePhone } from "@/lib/whatsapp";
+import { normalizeWhatsAppNumber, WHATSAPP_INVALID_MESSAGE, WHATSAPP_REQUIRED_MESSAGE } from "@/lib/whatsapp";
 import { BUSINESS_CATEGORIES, FREQUENCIES } from "./validation-options";
 
 const trimmed = (max: number) => z.string().trim().max(max);
@@ -15,14 +15,19 @@ const optionalText = (max: number) =>
     .optional()
     .transform((v) => (v ? v : undefined));
 
+/** Required WhatsApp number, normalised exactly like the client forms (normalizeWhatsAppNumber). */
 const phone = z
-  .string()
+  .string({ message: WHATSAPP_REQUIRED_MESSAGE })
   .trim()
-  .max(30)
+  .max(30, WHATSAPP_INVALID_MESSAGE)
   .transform((v, ctx) => {
-    const n = normalizePhone(v);
+    if (!v) {
+      ctx.addIssue({ code: "custom", message: WHATSAPP_REQUIRED_MESSAGE });
+      return z.NEVER;
+    }
+    const n = normalizeWhatsAppNumber(v);
     if (!n) {
-      ctx.addIssue({ code: "custom", message: "Nomor WhatsApp tidak valid" });
+      ctx.addIssue({ code: "custom", message: WHATSAPP_INVALID_MESSAGE });
       return z.NEVER;
     }
     return n;
@@ -60,14 +65,15 @@ export function bookingSchema(now: Date = new Date()) {
       )
       .min(1, "Pilih minimal satu layanan")
       .max(20, "Maksimal 20 item per kunjungan"),
+    /** A stored request always has a WhatsApp number; without one, visitors use the direct WhatsApp consultation instead. */
     customer: z
       .object({
         name: optionalText(120),
-        phone: phone.optional().or(z.literal("").transform(() => undefined)),
+        phone,
         area: optionalText(80),
         address: optionalText(300),
       })
-      .prefault({}),
+      .prefault({ phone: "" }),
     schedule: z
       .object({
         date: z
