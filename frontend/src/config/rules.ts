@@ -218,3 +218,24 @@ export const comboDiscountRule: ComboDiscountRule = {
   customerNote:
     "Kalau dalam satu kunjungan Anda mencuci 2 jenis barang atau lebih (sofa, kasur, karpet, atau kursi), totalnya dipotong 10%. Bantal dan guling ikut dipotong, tetapi tidak dihitung sebagai jenis tersendiri.",
 };
+
+/* -------------------------------------------------------------------------- */
+/* Scheduling (Phase 3 step 2)                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Operational defaults for assigning field workers. Not customer-facing.
+ * `travelBufferMinutes` is added after each job so the same worker is not
+ * booked at another address straight away; owner to confirm the value.
+ */
+export const schedulingPolicy = {
+  travelBufferMinutes: 60,
+  /** Default job length offered in the assignment form, when none was set. */
+  defaultDurationMinutes: 180,
+  minDurationMinutes: 30,
+  maxDurationMinutes: 720,
+  /** Working hours shown in the schedule (Asia/Jakarta). Jobs outside get a warning, not a block. */
+  workdayStart: "08:00",
+  workdayEnd: "17:00",
+  timeZone: "Asia/Jakarta",
+} as const;

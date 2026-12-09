@@ -7,7 +7,9 @@ import { can, roleLabels } from "@/server/admin/workflow";
 export function AdminShell({ staff, children }: { staff: Staff; children: React.ReactNode }) {
   const nav = [
     { href: "/admin/bookings", label: "Booking" },
+    { href: "/admin/jadwal", label: "Jadwal" },
     { href: "/admin/leads", label: "Leads korporat" },
+    ...(can(staff.role, "manage_team") ? [{ href: "/admin/tim", label: "Tim" }] : []),
     ...(can(staff.role, "manage_staff") ? [{ href: "/admin/staff", label: "Staf" }] : []),
   ];
   return (

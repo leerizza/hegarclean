@@ -1,5 +1,6 @@
 /** Admin queries and status changes for booking requests. */
 import type { Db } from "../db-types";
+import { OVERLAP_RACE_MESSAGE, activeAssignmentCount, isOverlapViolation, releaseAssignments, rescheduleAssignments } from "./assignments";
 import { writeAudit } from "./audit";
 import { loadConfirmationState } from "./booking-finance";
 import { evaluateConfirmation } from "./confirmation";
@@ -156,6 +157,20 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
   if (date && !DATE.test(date)) throw new WorkflowError("Tanggal tidak valid");
   if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new WorkflowError("Jam tidak valid");
 
+  try {
+    await changeStatusTx(db, actor, input, { reason, date, time });
+  } catch (err) {
+    if (isOverlapViolation(err)) throw new WorkflowError(OVERLAP_RACE_MESSAGE);
+    throw err;
+  }
+}
+
+async function changeStatusTx(
+  db: Db,
+  actor: Staff,
+  input: ChangeBookingStatusInput,
+  { reason, date, time }: { reason: string | null; date: string | null; time: string | null },
+): Promise<void> {
   await db.transaction(async (tx) => {
     const [b] = await tx.query<{
       id: string;
@@ -182,6 +197,9 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
     const newDate = date ?? b.scheduled_date;
     const newTime = time ?? b.scheduled_time;
     if (bookingNeedsSchedule(input.to) && !newDate) throw new WorkflowError("Isi tanggal kunjungan yang disepakati");
+    if (input.to === "assigned" && (await activeAssignmentCount(tx, b.id)) === 0) {
+      throw new WorkflowError("Pilih petugas di panel Tim & jadwal; status berubah otomatis setelah tim disimpan");
+    }
 
     // Confirmation locks the schedule: agreed total, verified 50% DP, complete HPP and margin (or owner approval) first.
     let confirmation: Record<string, unknown> | null = null;
@@ -196,6 +214,13 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
         margin_bps: ev.profitability!.contributionMarginBps,
         margin_owner_approved: ev.marginApproved,
       };
+    }
+
+    // The team follows the booking: freed on cancel, moved when the visit date/time changes.
+    let released = 0;
+    if (input.to === "cancelled") released = await releaseAssignments(tx, b.id, actor.id, "Booking dibatalkan");
+    else if (newDate && newTime && (newDate !== b.scheduled_date || newTime !== b.scheduled_time)) {
+      await rescheduleAssignments(tx, b.id, newDate, newTime);
     }
 
     await tx.query(
@@ -214,8 +239,72 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
       entity: "booking",
       entityId: input.reference,
       before: { status: b.status, scheduled_date: b.scheduled_date, scheduled_time: b.scheduled_time },
-      after: { status: input.to, scheduled_date: newDate, scheduled_time: newTime, ...(confirmation ? { confirmation } : {}) },
+      after: {
+        status: input.to,
+        scheduled_date: newDate,
+        scheduled_time: newTime,
+        ...(confirmation ? { confirmation } : {}),
+        ...(released ? { released_assignments: released } : {}),
+      },
       reason,
     });
   });
+}
+
+/**
+ * Move the visit of a booking whose schedule is locked (confirmed / assigned /
+ * in progress) without changing its status. The team moves with it, or the
+ * change is refused when a worker is on leave or busy at the new time.
+ */
+export async function rescheduleBooking(
+  db: Db,
+  actor: Staff,
+  input: { reference: string; scheduledDate: string; scheduledTime: string; reason: string; expectedStatus: BookingStatus },
+): Promise<void> {
+  if (!can(actor.role, "update_bookings")) throw new WorkflowError("Anda tidak punya akses mengubah booking");
+  const date = input.scheduledDate.trim();
+  const time = input.scheduledTime.trim();
+  const reason = input.reason.trim();
+  if (!DATE.test(date)) throw new WorkflowError("Isi tanggal kunjungan yang baru");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new WorkflowError("Isi jam kunjungan yang baru");
+  if (!reason) throw new WorkflowError("Alasan pindah jadwal wajib diisi");
+  if (reason.length > 1000) throw new WorkflowError("Catatan maksimal 1000 karakter");
+  try {
+    await db.transaction(async (tx) => {
+      const [b] = await tx.query<{ id: string; status: BookingStatus; scheduled_date: string | null; scheduled_time: string | null }>(
+        `select id, status, to_char(scheduled_date, 'YYYY-MM-DD') as scheduled_date, to_char(scheduled_time, 'HH24:MI') as scheduled_time
+           from bookings where reference = $1 for update`,
+        [input.reference],
+      );
+      if (!b) throw new WorkflowError("Booking tidak ditemukan");
+      if (b.status !== input.expectedStatus) {
+        throw new WorkflowError(`Status sudah diubah orang lain menjadi "${bookingStatusLabels[b.status]}". Muat ulang halaman.`);
+      }
+      if (!["confirmed", "assigned", "in_progress"].includes(b.status)) {
+        throw new WorkflowError("Untuk booking yang belum dikonfirmasi, ubah tanggal lewat form status");
+      }
+      if (date === b.scheduled_date && time === b.scheduled_time) throw new WorkflowError("Tanggal dan jam masih sama");
+      await rescheduleAssignments(tx, b.id, date, time);
+      await tx.query(`update bookings set scheduled_date = $2::date, scheduled_time = $3::time where id = $1`, [b.id, date, time]);
+      const note = `Jadwal dipindah dari ${b.scheduled_date ?? "-"} ${b.scheduled_time ?? ""} ke ${date} ${time}. ${reason}`;
+      await tx.query(`insert into booking_status_history (booking_id, from_status, to_status, changed_by, reason) values ($1, $2, $2, $3, $4)`, [
+        b.id,
+        b.status,
+        actor.id,
+        note,
+      ]);
+      await writeAudit(tx, {
+        actor: actor.id,
+        action: "booking.reschedule",
+        entity: "booking",
+        entityId: input.reference,
+        before: { scheduled_date: b.scheduled_date, scheduled_time: b.scheduled_time },
+        after: { scheduled_date: date, scheduled_time: time },
+        reason,
+      });
+    });
+  } catch (err) {
+    if (isOverlapViolation(err)) throw new WorkflowError(OVERLAP_RACE_MESSAGE);
+    throw err;
+  }
 }

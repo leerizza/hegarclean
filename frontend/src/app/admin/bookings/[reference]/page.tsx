@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { BookingFinancePanel } from "@/components/admin/BookingFinancePanel";
+import { BookingTeamPanel } from "@/components/admin/BookingTeamPanel";
 import { BookingStatusBadge } from "@/components/admin/StatusBadge";
 import { fmtDateTime, fmtPhone, fmtVisitDate, rupiah } from "@/components/admin/format";
 import { buildWhatsAppUrl, templates } from "@/lib/whatsapp";
+import { getBookingTeam } from "@/server/admin/assignments";
 import { getBookingFinance } from "@/server/admin/booking-finance";
 import { getBookingDetail } from "@/server/admin/bookings";
 import { BOOKING_FINANCE_EDITABLE, bookingStatusLabels, can, nextBookingStatuses } from "@/server/admin/workflow";
@@ -28,10 +30,11 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
   const detail = await getBookingDetail(getDb()!, reference);
   if (!detail) notFound();
   const { booking: b, items, history } = detail;
-  const next = nextBookingStatuses(b.status);
+  // "Petugas ditugaskan" is set by saving a team in the Tim & jadwal panel, not picked by hand.
+  const next = nextBookingStatuses(b.status).filter((s) => s !== "assigned");
   const canEdit = can(staff.role, "update_bookings");
   const canFinance = can(staff.role, "view_finance");
-  const finance = canFinance ? await getBookingFinance(getDb()!, reference) : null;
+  const [finance, team] = await Promise.all([canFinance ? getBookingFinance(getDb()!, reference) : null, getBookingTeam(getDb()!, reference)]);
   const firstName = (b.customer_name || "Pelanggan").split(" ")[0]!;
   // "Sudah kami konfirmasi" is only true once the booking passed the confirmation gate.
   const scheduleLocked = b.status === "confirmed" || b.status === "assigned" || b.status === "in_progress";
@@ -155,6 +158,16 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
             <p className="mt-2 text-xs text-ink-muted">Harga dihitung server saat booking masuk dan tidak berubah walau daftar harga diperbarui.</p>
           </section>
 
+          {team && (
+            <BookingTeamPanel
+              booking={b}
+              team={team}
+              items={items.map((i) => `${i.label} ×${qty(i.quantity)}`)}
+              canAssign={can(staff.role, "manage_team")}
+              canReschedule={canEdit}
+            />
+          )}
+
           {finance && (
             <BookingFinancePanel
               reference={b.reference}
@@ -172,8 +185,14 @@ export default async function BookingDetailPage({ params }: { params: Params }) 
               {history.map((h, n) => (
                 <li key={n} className="border-l-2 border-slate-200 pl-3">
                   <p>
-                    <strong>{bookingStatusLabels[h.to_status]}</strong>
-                    {h.from_status && <span className="text-ink-muted"> (dari {bookingStatusLabels[h.from_status]})</span>}
+                    {h.from_status === h.to_status ? (
+                      <strong>Jadwal diubah</strong>
+                    ) : (
+                      <>
+                        <strong>{bookingStatusLabels[h.to_status]}</strong>
+                        {h.from_status && <span className="text-ink-muted"> (dari {bookingStatusLabels[h.from_status]})</span>}
+                      </>
+                    )}
                   </p>
                   <p className="text-xs text-ink-muted">
                     {fmtDateTime(h.changed_at)} · {h.changed_by === "website" ? "Website" : (h.changed_by_name ?? "Staf")}
