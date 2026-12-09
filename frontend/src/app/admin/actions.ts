@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { approveLowMargin, recordDownPayment, saveBookingCosts, setAgreedTotal } from "@/server/admin/booking-finance";
 import { changeBookingStatus, WorkflowError } from "@/server/admin/bookings";
 import { changeLeadStage } from "@/server/admin/leads";
 import { addStaff, recordLogin, resolveStaff, StaffError, updateStaff } from "@/server/admin/staff";
@@ -73,6 +74,97 @@ export async function updateBookingStatus(_prev: ActionState, fd: FormData): Pro
   revalidatePath(`/admin/bookings/${reference}`);
   revalidatePath("/admin/bookings");
   return { ok: "Status diperbarui." };
+}
+
+function revalidateBooking(reference: string) {
+  revalidatePath(`/admin/bookings/${reference}`);
+  revalidatePath("/admin/bookings");
+}
+
+export async function updateAgreedTotal(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("view_finance");
+  const reference = str(fd, "reference");
+  try {
+    await setAgreedTotal(getDb()!, actor, { reference, agreedTotal: str(fd, "agreed_total") });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  return { ok: "Total akhir disimpan." };
+}
+
+export async function verifyDownPayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("view_finance");
+  const reference = str(fd, "reference");
+  try {
+    await recordDownPayment(getDb()!, actor, { reference, amount: str(fd, "amount") });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  return { ok: "DP tercatat sebagai sudah diverifikasi." };
+}
+
+/** "150.000" / "150000" → 150000; empty → 0. Anything else → NaN so validation explains it. */
+function rupiahField(fd: FormData, key: string): number {
+  const v = str(fd, key).replace(/[.\s]/g, "").replace(/^Rp/i, "");
+  return v === "" ? 0 : Number(v);
+}
+
+/** "2,5" / "2.5" → 250 basis points; empty → 0. */
+function percentField(fd: FormData, key: string): number {
+  const v = str(fd, key).trim().replace(",", ".");
+  return v === "" ? 0 : Math.round(Number(v) * 100);
+}
+
+export async function updateBookingCosts(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("view_finance");
+  const reference = str(fd, "reference");
+  const type = str(fd, "comp_type");
+  const rate = rupiahField(fd, "comp_rate");
+  const workers = Number(str(fd, "comp_workers") || "1");
+  const duration = Number(str(fd, "comp_duration").replace(",", ".") || "0");
+  const compensation =
+    type === "percentage"
+      ? { type, bps: percentField(fd, "comp_pct") }
+      : type === "hourly"
+        ? { type, ratePerHour: rate, hours: duration, workers }
+        : type === "daily"
+          ? { type, ratePerDay: rate, days: duration, workers }
+          : { type: "fixed_per_job", amount: rate, workers };
+  try {
+    await saveBookingCosts(getDb()!, actor, {
+      reference,
+      costs: {
+        compensation,
+        transport: rupiahField(fd, "transport"),
+        fuel: rupiahField(fd, "fuel"),
+        parking: rupiahField(fd, "parking"),
+        toll: rupiahField(fd, "toll"),
+        materials: rupiahField(fd, "materials"),
+        equipmentDepreciation: rupiahField(fd, "equipment"),
+        paymentFeeBps: percentField(fd, "fee_pct"),
+        paymentFeeFixed: rupiahField(fd, "fee_fixed"),
+        other: rupiahField(fd, "other"),
+      },
+    });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  return { ok: "HPP disimpan." };
+}
+
+export async function approveBookingMargin(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireStaff("approve_margin");
+  const reference = str(fd, "reference");
+  try {
+    await approveLowMargin(getDb()!, actor, { reference, reason: str(fd, "reason") });
+  } catch (err) {
+    return failure(err);
+  }
+  revalidateBooking(reference);
+  return { ok: "Margin disetujui owner." };
 }
 
 export async function updateLeadStage(_prev: ActionState, fd: FormData): Promise<ActionState> {

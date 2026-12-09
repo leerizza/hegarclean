@@ -1,8 +1,11 @@
 /** Admin queries and status changes for booking requests. */
 import type { Db } from "../db-types";
 import { writeAudit } from "./audit";
+import { loadConfirmationState } from "./booking-finance";
+import { evaluateConfirmation } from "./confirmation";
 import type { Staff } from "./staff";
 import {
+  WorkflowError,
   bookingNeedsSchedule,
   bookingReasonRequired,
   bookingStatusLabels,
@@ -128,7 +131,7 @@ export async function getBookingDetail(db: Db, reference: string): Promise<Booki
   return { booking, items, history };
 }
 
-export class WorkflowError extends Error {}
+export { WorkflowError };
 
 export interface ChangeBookingStatusInput {
   reference: string;
@@ -151,8 +154,17 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
   if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new WorkflowError("Jam tidak valid");
 
   await db.transaction(async (tx) => {
-    const [b] = await tx.query<{ id: string; status: BookingStatus; scheduled_date: string | null; scheduled_time: string | null }>(
-      `select id, status, to_char(scheduled_date, 'YYYY-MM-DD') as scheduled_date, to_char(scheduled_time, 'HH24:MI') as scheduled_time
+    const [b] = await tx.query<{
+      id: string;
+      status: BookingStatus;
+      scheduled_date: string | null;
+      scheduled_time: string | null;
+      agreed_total: number | null;
+      down_payment_amount: number | null;
+      down_payment_verified_at: Date | string | null;
+    }>(
+      `select id, status, to_char(scheduled_date, 'YYYY-MM-DD') as scheduled_date, to_char(scheduled_time, 'HH24:MI') as scheduled_time,
+              agreed_total::float8 as agreed_total, down_payment_amount::float8 as down_payment_amount, down_payment_verified_at
          from bookings where reference = $1 for update`,
       [input.reference],
     );
@@ -168,12 +180,27 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
     const newTime = time ?? b.scheduled_time;
     if (bookingNeedsSchedule(input.to) && !newDate) throw new WorkflowError("Isi tanggal kunjungan yang disepakati");
 
-    await tx.query(`update bookings set status = $2, scheduled_date = $3::date, scheduled_time = $4::time where id = $1`, [
-      b.id,
-      input.to,
-      newDate,
-      newTime,
-    ]);
+    // Confirmation locks the schedule: agreed total, verified 50% DP, complete HPP and margin (or owner approval) first.
+    let confirmation: Record<string, unknown> | null = null;
+    if (input.to === "confirmed") {
+      const ev = evaluateConfirmation(await loadConfirmationState(tx, b, newDate));
+      if (!ev.ok) throw new WorkflowError(`Belum bisa dikonfirmasi: ${ev.issues.map((i) => i.message).join(" ")}`);
+      confirmation = {
+        agreed_total: b.agreed_total,
+        down_payment_amount: b.down_payment_amount,
+        required_down_payment: ev.requiredDownPayment,
+        total_hpp: ev.profitability!.totalHpp,
+        margin_bps: ev.profitability!.contributionMarginBps,
+        margin_owner_approved: ev.marginApproved,
+      };
+    }
+
+    await tx.query(
+      `update bookings set status = $2, scheduled_date = $3::date, scheduled_time = $4::time,
+              confirmed_at = case when $5 then now() else confirmed_at end
+        where id = $1`,
+      [b.id, input.to, newDate, newTime, input.to === "confirmed"],
+    );
     await tx.query(
       `insert into booking_status_history (booking_id, from_status, to_status, changed_by, reason) values ($1, $2, $3, $4, $5)`,
       [b.id, b.status, input.to, actor.id, reason],
@@ -184,7 +211,7 @@ export async function changeBookingStatus(db: Db, actor: Staff, input: ChangeBoo
       entity: "booking",
       entityId: input.reference,
       before: { status: b.status, scheduled_date: b.scheduled_date, scheduled_time: b.scheduled_time },
-      after: { status: input.to, scheduled_date: newDate, scheduled_time: newTime },
+      after: { status: input.to, scheduled_date: newDate, scheduled_time: newTime, ...(confirmation ? { confirmation } : {}) },
       reason,
     });
   });

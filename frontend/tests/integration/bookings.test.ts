@@ -22,7 +22,9 @@ describe("migration", () => {
     );
     expect(rows.map((r) => r.relname)).toEqual([
       "audit_logs",
+      "booking_costs",
       "booking_items",
+      "booking_margin_approvals",
       "booking_status_history",
       "bookings",
       "customers",
