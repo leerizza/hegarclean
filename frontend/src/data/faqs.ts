@@ -1,6 +1,6 @@
 import type { FaqItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/money";
-import { minimumOrderRules, liveTransportPolicy } from "@/config/rules";
+import { minimumOrderRules, liveTransportPolicy, paymentPolicy } from "@/config/rules";
 
 /**
  * General FAQ. Claims that could not be verified on the previous site
@@ -31,7 +31,11 @@ export const generalFaqs: FaqItem[] = [
   },
   {
     q: "Area mana saja yang dilayani?",
-    a: "Kota Bandung, Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Untuk alamat di luar area itu, tanyakan dulu lewat WhatsApp.",
+    a: "Seluruh Kota Bandung (termasuk Antapani, Arcamanik, Ujungberung, Cibiru, dan Buahbatu), Kabupaten Bandung (Cileunyi, Bojongsoang, Dayeuhkolot, Baleendah), Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Untuk alamat di luar area itu, tanyakan dulu lewat WhatsApp.",
+  },
+  {
+    q: "Bagaimana cara pembayarannya?",
+    a: paymentPolicy.customerNote,
   },
   {
     q: "Apakah harga di website sudah pasti?",

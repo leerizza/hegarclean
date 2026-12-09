@@ -88,6 +88,18 @@ export const proposedTransportPolicy: TransportPolicy = {
 };
 
 /* -------------------------------------------------------------------------- */
+/* Payment                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/** Owner decision 2026-12-09: 50% down payment of the order total to confirm the booking. */
+export const paymentPolicy = {
+  approval: "approved" as ApprovalStatus,
+  downPaymentBps: 5_000 as BasisPoints,
+  customerNote:
+    "Setelah admin mengonfirmasi jadwal dan total biaya, pesanan dikunci dengan DP 50% dari total pesanan. Sisanya dibayar setelah pekerjaan selesai. Detail pembayaran disampaikan admin lewat WhatsApp.",
+};
+
+/* -------------------------------------------------------------------------- */
 /* Surcharges                                                                  */
 /* -------------------------------------------------------------------------- */
 

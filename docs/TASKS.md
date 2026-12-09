@@ -12,12 +12,13 @@
 | D6 | Confirm operating hours (closing time, days off). | `site.openingHoursText` + schema |
 | D7 | Satisfaction guarantee: offer it? On what written terms? | FAQ + terms |
 | ~~D8~~ | **Done:** the review-for-discount offer was never carried over; the 2026-12-08 price list confirms it stays removed. | — |
-| D9 | Additional areas from spec §7 (Antapani, Buahbatu, Arcamanik, Cibiru, Ujungberung, Pasteur, Cileunyi, Bojongsoang, Dago): which are actually served? | `verified` in `src/config/areas.ts` |
-| D10 | Custom domain (e.g. hegarclean.id?) — owned? Point to Vercel? | `NEXT_PUBLIC_SITE_URL` |
+| ~~D9~~ | **Decided 2026-12-09:** all of Kota Bandung (incl. Antapani, Buahbatu, Arcamanik, Cibiru, Ujungberung, Pasteur, Dago) and Kabupaten Bandung (Cileunyi, Bojongsoang, Dayeuhkolot, Baleendah) are served; Kabupaten Bandung gets a landing page. | `src/config/areas.ts` |
+| ~~D10~~ | **Done 2026-12-08:** hegarclean.site (PR #8). | `src/config/site.ts` |
 | D11 | Provide real photos (team, before/after) and testimonials with customer consent. | `src/data/testimonials.ts`, `assets/images/src` |
-| D12 | Create a GA4 property and share the measurement ID; add Search Console verification token. | Vercel env vars |
+| ~~D12~~ | **Done 2026-12-09:** GA4 `G-B5RZX24WWY` (PR #9), key events + custom dimensions; Search Console Domain property verified by DNS TXT; Bing imported. | `src/config/env.ts` |
 | D13 | Approve Postgres (Neon free tier via Vercel Marketplace) for Phase 2. | ARCHITECTURE.md |
 | D14 | Confirm Vercel plan (Hobby is non-commercial). | — |
+| ~~D15~~ | **Decided 2026-12-09:** 50% down payment of the order total confirms a booking; the rest is paid after the work. Payment methods are explained by the admin on WhatsApp. | `paymentPolicy` in `src/config/rules.ts` |
 
 ## Phase 3 — step 1 (admin dashboard), PR open
 - [x] Supabase Auth sign-in (email + password), staff_members with roles owner/admin/staff, linked auth user id
@@ -54,7 +55,7 @@
 
 ## Phase 2 — waiting on owner
 - [x] Apply migration + set `DATABASE_URL`, `IP_HASH_SALT` (live 2026-12-08)
-- [ ] Review and publish the 3 draft articles (`status: "published"` in `src/data/posts.ts`)
+- [x] Review and publish the 3 draft articles (published 2026-12-09 on owner instruction)
 - [x] Bundles → combo discount 10% (D4)
 - [ ] Portfolio & testimonials: real photos and consented quotes (D11)
 - [x] Subscriptions opened with cleaning services (D3)
@@ -70,11 +71,11 @@
 See IMPLEMENTATION_ROADMAP.md.
 
 ## SEO / GEO / local (2026-12-08) — waiting on owner
-- [ ] GA4, Search Console, Bing Webmaster set up and sitemap submitted (`seo-deployment-checklist.md`)
-- [ ] Google Business Profile: remove street address, set 6 service areas, hours 08.00–17.00 daily, categories, services, real photos; send the profile share link (`local-seo-checklist.md`)
-- [ ] Confirm drying time (3–5 h), job durations, payment methods, preparation before a visit
-- [ ] Decide whether Deep Cleaning Dapur should start at the fridge price (Rp125.000) or the kitchen price (Rp250.000)
-- [ ] Confirm coverage of Bandung timur/selatan (Antapani, Buahbatu, Arcamanik, Cibiru) and Kabupaten Bandung
-- [ ] Decide on a custom domain
+- [x] GA4, Search Console, Bing Webmaster set up and sitemap submitted (2026-12-09)
+- [ ] Google Business Profile (on hold by owner): remove street address, set 6 service areas, hours 08.00–17.00 daily, categories, services, real photos; send the profile share link (`local-seo-checklist.md`)
+- [x] Payment: 50% down payment (D15). Drying time, durations, payment methods and visit preparation are explained by the admin on WhatsApp (owner 2026-12-09)
+- [x] Deep Cleaning Dapur keeps the current "mulai dari" price; the admin clarifies on WhatsApp (owner 2026-12-09)
+- [x] Coverage of Bandung timur/selatan and Kabupaten Bandung confirmed (D9)
+- [x] Custom domain: hegarclean.site
 - [ ] Start collecting consented before/after photos
 

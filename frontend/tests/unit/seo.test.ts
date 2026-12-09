@@ -4,6 +4,7 @@ import { services } from "@/data/catalog";
 import { publicServices } from "@/lib/catalog";
 import { buildMetadata, faqSchema, jsonLdString, localBusinessSchema, pageTitle, serviceSchema } from "@/lib/seo";
 import { sitemapEntries } from "@/lib/sitemap";
+import { posts } from "@/data/posts";
 
 describe("sitemap", () => {
   const paths = sitemapEntries().map((e) => e.path);
@@ -19,8 +20,11 @@ describe("sitemap", () => {
 
   it("excludes thin placeholder pages and draft articles, and has no duplicates", () => {
     expect(paths).not.toContain("/paket-cleaning");
-    expect(paths).not.toContain("/blog");
-    expect(paths.some((p) => p.startsWith("/blog/"))).toBe(false);
+    for (const p of posts) {
+      if (p.status === "published") expect(paths).toContain(`/blog/${p.slug}`);
+      else expect(paths).not.toContain(`/blog/${p.slug}`);
+    }
+    expect(paths.includes("/blog")).toBe(posts.some((p) => p.status === "published"));
     expect(new Set(paths).size).toBe(paths.length);
   });
 
@@ -28,6 +32,7 @@ describe("sitemap", () => {
     expect(paths.filter((p) => p.startsWith("/area-layanan/")).sort()).toEqual([
       "/area-layanan/bandung",
       "/area-layanan/cimahi",
+      "/area-layanan/kabupaten-bandung",
       "/area-layanan/lembang",
     ]);
   });

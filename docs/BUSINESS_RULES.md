@@ -54,6 +54,9 @@ Rules implemented in `calculateQuote()`:
   Unknown distance → manual confirmation. Boundaries are inclusive of the upper bound. Activation requires owner approval and a distance source.
 - Parking/toll: confirmed per job, never estimated.
 
+## Payment — `approved` (owner 2026-12-09)
+A booking is locked with a 50% down payment of the confirmed order total after the admin confirms schedule and price; the remainder is paid after the work. Methods are given by the admin on WhatsApp. Source: `paymentPolicy` in `src/config/rules.ts` (shown in FAQ, terms and llms.txt).
+
 ## Surcharges — all `proposed` (price list 2026-12-08 §14)
 | Rule | Range | Condition key |
 |---|---|---|

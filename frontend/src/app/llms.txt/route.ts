@@ -1,6 +1,6 @@
 import { absoluteUrl } from "@/config/env";
 import { verifiedAreas, areaLandingPages } from "@/config/areas";
-import { liveTransportPolicy, minimumOrderRules } from "@/config/rules";
+import { liveTransportPolicy, paymentPolicy, minimumOrderRules } from "@/config/rules";
 import { site } from "@/config/site";
 import { publishedPosts } from "@/data/posts";
 import { publicServices, startingPrice } from "@/lib/catalog";
@@ -27,6 +27,7 @@ export function GET() {
     `- Pemesanan: lewat WhatsApp ${site.phoneDisplay} (https://wa.me/${site.whatsapp}) atau kalkulator di ${absoluteUrl("/harga#estimasi")}`,
     `- Minimal pemesanan cuci furnitur: ${formatRupiah(minimumOrderRules.furniture.amount)} per kunjungan`,
     `- Biaya transport: ${liveTransportPolicy.customerNote}`,
+    `- Pembayaran: ${paymentPolicy.customerNote}`,
     `- Harga akhir dikonfirmasi admin lewat WhatsApp setelah ukuran, kondisi, dan lokasi diketahui.`,
     "",
     "## Layanan",
