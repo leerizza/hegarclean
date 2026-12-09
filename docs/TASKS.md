@@ -29,14 +29,14 @@
 - [x] Owner: run migration, disable sign-up, set 2 env vars, create first owner (docs/ADMIN_SETUP.md) — done 2026-12-08, login verified on preview
 - Next steps: job checklist/photos, CRM import, Business Rules UI
 
-## Phase 3 — step 2a (team & schedule), PR open
+## Phase 3 — step 2a (team & schedule), PR #15
 - [x] Field workers (`/admin/tim`): name, WhatsApp, skills, active flag; time off (cuti/libur)
 - [x] Assign team + lead per booking, job length; auto status Dikonfirmasi ↔ Petugas ditugaskan
 - [x] No double booking: app check + DB exclusion constraint (job length + 60 min travel buffer)
 - [x] Team released on cancel, moved on reschedule ("Pindah jadwal" with reason)
 - [x] Weekly schedule (`/admin/jadwal`), filter per worker; WhatsApp job brief per worker
-- [ ] Owner: apply migration 20261210090000 before deploy (docs/DEPLOY_TEAM_SCHEDULE.md)
-- [ ] Owner: confirm travel buffer 60 min, default job 3 h, working hours 08:00–17:00 (`schedulingPolicy`)
+- [x] Owner: apply migration 20261210090000 before deploy (docs/DEPLOY_TEAM_SCHEDULE.md) — done 2026-12-09
+- [x] Owner: confirm travel buffer 60 min, default job 3 h, working hours 08:00–17:00 (`schedulingPolicy`) — confirmed 2026-12-09
 
 ## Price list 2026-12-08 (owner)
 - Approved: all service prices (existing sofa/kasur/bantal/guling/jok kept; sofa kulit Rp125.000, kursi makan Rp45.000, kursi kantor Rp50.000, headboard Rp100.000, vacuum tungau Rp100.000/kasur; cleaning rumah/kos/apartemen/deep/specialized), monthly subscriptions, combo discount kept.
