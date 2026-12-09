@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Area Layanan Cuci Sofa dan Kasur: Bandung, Cimahi, Lembang",
   description:
-    "Area layanan Hegar Clean: Kota Bandung, Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Gratis biaya transport untuk pesanan mulai Rp300.000.",
+    "Area layanan Hegar Clean: seluruh Kota Bandung, Kabupaten Bandung, Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Gratis transport untuk pesanan mulai Rp300.000.",
   path: "/area-layanan",
 });
 

@@ -31,7 +31,7 @@ Severity: **P0** critical, **P1** high, **P2** medium, **P3** optional.
 | 9 | P2 | robots.txt allowed all bots, including model-training crawlers, without a recorded decision. | Fixed: owner chose to block training crawlers; search crawlers stay allowed. See `geo-strategy.md`. |
 | 10 | P2 | Analytics events did not cover phone clicks, calculator completion or booking start; AI-assistant referrals not identifiable. | Fixed: see `seo-monitoring.md`. |
 | 11 | P2 | No original photography anywhere (only the logo). The earlier stock living-room photos were unused but still deployed. | Unused stock photos deleted. Real photos are an owner action (`local-seo-checklist.md`). |
-| 12 | P2 | No published articles: the 3 drafts in `src/data/posts.ts` await owner review, so `/blog` is out of the sitemap. | Owner action; see `content-calendar-90-days.md`. |
+| 12 | P2 | ~~No published articles~~: the 3 articles were published 2026-12-09. | Done. |
 | 13 | P3 | Two meta descriptions over 160 characters (`/jasa-cleaning`, `/corporate-cleaning`). | Fixed. |
 | 14 | P3 | `Host:` line in robots.txt (Yandex-only directive). | Removed. |
 | 15 | P3 | Review request template only asked for a review. | Rewritten to ask every customer for honest feedback first, no incentive. |

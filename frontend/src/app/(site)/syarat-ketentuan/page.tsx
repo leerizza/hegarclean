@@ -1,12 +1,12 @@
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { liveTransportPolicy, minimumOrderRules } from "@/config/rules";
+import { liveTransportPolicy, minimumOrderRules, paymentPolicy } from "@/config/rules";
 import { site } from "@/config/site";
 import { formatRupiah } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Syarat dan Ketentuan Layanan",
-  description: "Syarat dan ketentuan pemesanan layanan Hegar Clean: harga, minimal pemesanan, biaya transport, jadwal, dan pembatalan.",
+  description: "Syarat dan ketentuan pemesanan layanan Hegar Clean: harga, minimal pemesanan, biaya transport, pembayaran, jadwal, dan pembatalan.",
   path: "/syarat-ketentuan",
 });
 
@@ -16,7 +16,7 @@ export default function TermsPage() {
       <Breadcrumbs items={[{ name: "Syarat dan Ketentuan", path: "/syarat-ketentuan" }]} />
       <article className="container prose-hc max-w-3xl py-8 lg:py-12">
         <h1 className="mb-2 text-4xl">Syarat dan Ketentuan</h1>
-        <p className="text-sm">Terakhir diperbarui: 8 Desember 2026</p>
+        <p className="text-sm">Terakhir diperbarui: 9 Desember 2026</p>
 
         <h2>Pemesanan</h2>
         <ul>
@@ -31,6 +31,9 @@ export default function TermsPage() {
 
         <h2>Biaya transport</h2>
         <p>{liveTransportPolicy.customerNote} Biaya parkir atau tol, kalau ada, dikonfirmasi sebelum tim berangkat.</p>
+
+        <h2>Pembayaran</h2>
+        <p>{paymentPolicy.customerNote}</p>
 
         <h2>Hasil pengerjaan</h2>
         <p>

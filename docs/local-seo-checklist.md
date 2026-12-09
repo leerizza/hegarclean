@@ -10,7 +10,7 @@ For the owner. Nothing here has been changed on any external profile: every item
 | Phone / WhatsApp | 0817-7994-4683 (+62 817-7994-4683) |
 | Website | https://hegarclean.site (custom domain since 2026-12-08; www and the old .vercel.app host redirect here) |
 | Address | **hidden**: service-area business. Base district: Parongpong, Kabupaten Bandung Barat |
-| Service areas | Kota Bandung, Cimahi, Lembang, Padalarang, Parongpong, Bandung Barat |
+| Service areas | Kota Bandung, Kabupaten Bandung, Cimahi, Lembang, Padalarang, Parongpong, Bandung Barat |
 | Hours | Every day 08.00–17.00 WIB |
 | Email | hegarclean@gmail.com |
 | Instagram | @hegarclean.id |

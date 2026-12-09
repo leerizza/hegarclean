@@ -1,7 +1,7 @@
 /**
  * Service coverage. Only `verified: true` areas are shown publicly or get a
- * landing page. The six verified areas were listed on the previous live site;
- * the rest come from master spec §7 and await owner confirmation.
+ * landing page. The six original areas were listed on the previous live site;
+ * on 2026-12-09 the owner confirmed Bandung timur/selatan and Kabupaten Bandung.
  */
 export interface ServiceArea {
   slug: string;
@@ -25,9 +25,23 @@ export const serviceAreas: ServiceArea[] = [
     name: "Kota Bandung",
     verified: true,
     landingPage: true,
-    districts: ["Sukajadi", "Setiabudi", "Sukasari", "Cidadap", "Coblong (Dago)", "Cicendo", "Bandung Wetan", "Sumur Bandung"],
+    districts: [
+      "Sukajadi (Pasteur)",
+      "Setiabudi",
+      "Sukasari",
+      "Cidadap",
+      "Coblong (Dago)",
+      "Cicendo",
+      "Bandung Wetan",
+      "Sumur Bandung",
+      "Antapani",
+      "Arcamanik",
+      "Ujungberung",
+      "Cibiru",
+      "Buahbatu",
+    ],
     intro:
-      "Tim kami berangkat dari Sariwangi, jadi Bandung bagian utara dan tengah seperti Setiabudi, Sukajadi, dan Dago lebih mudah dijangkau. Untuk Bandung timur dan selatan, jadwal dan biaya transport dikonfirmasi admin dulu.",
+      "Kami melayani seluruh Kota Bandung, dari Setiabudi, Pasteur, dan Dago di utara sampai Antapani, Arcamanik, Ujungberung, Cibiru, dan Buahbatu di timur dan selatan. Tim berangkat dari Sariwangi, jadi untuk Bandung timur dan selatan sebaiknya pesan lebih awal supaya jadwalnya pas.",
     notes: [
       "Bisa untuk rumah, kos, dan apartemen. Tim membawa mesin ekstraksi dan vakum sendiri.",
       "Untuk apartemen, sampaikan aturan pengelola gedung (jam kerja, lift barang, izin masuk) saat memesan.",
@@ -56,19 +70,22 @@ export const serviceAreas: ServiceArea[] = [
       "Di cuaca dingin, waktu kering bisa lebih lama. Buka jendela atau nyalakan kipas setelah pencucian.",
     ],
   },
+  {
+    slug: "kabupaten-bandung",
+    name: "Kabupaten Bandung",
+    verified: true,
+    landingPage: true,
+    districts: ["Cileunyi", "Bojongsoang", "Dayeuhkolot", "Baleendah"],
+    intro:
+      "Kami juga datang ke Kabupaten Bandung yang berbatasan dengan Kota Bandung, seperti Cileunyi, Bojongsoang, Dayeuhkolot, dan Baleendah. Cuci sofa, kasur, karpet, dan jok mobil dikerjakan langsung di rumah, kos, atau kontrakan.",
+    notes: [
+      "Untuk alamat yang lebih jauh, misalnya Soreang, Banjaran, atau Majalaya, tanyakan jadwal dan biaya transport lewat WhatsApp dulu.",
+      "Kirim titik lokasi (share location) saat memesan supaya admin bisa memperkirakan waktu perjalanan tim.",
+    ],
+  },
   { slug: "padalarang", name: "Padalarang", verified: true, landingPage: false, districts: [] },
   { slug: "bandung-barat", name: "Bandung Barat", verified: true, landingPage: false, districts: [] },
   { slug: "parongpong", name: "Parongpong", verified: true, landingPage: false, districts: [] },
-  // Master spec §7 — pending owner verification.
-  ...["Dago", "Antapani", "Buahbatu", "Arcamanik", "Cibiru", "Ujungberung", "Pasteur", "Cileunyi", "Bojongsoang"].map(
-    (name): ServiceArea => ({
-      slug: name.toLowerCase().replace(/\s+/g, "-"),
-      name,
-      verified: false,
-      landingPage: false,
-      districts: [],
-    }),
-  ),
 ];
 
 export const verifiedAreas = () => serviceAreas.filter((a) => a.verified);
