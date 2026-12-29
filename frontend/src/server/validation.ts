@@ -61,6 +61,10 @@ export function bookingSchema(now: Date = new Date()) {
           serviceId: trimmed(60).min(1),
           priceItemId: trimmed(60).min(1),
           quantity: z.number().finite(),
+          /** Meters; only for items priced by size. Limits are checked by calculateQuote. */
+          dimensions: z
+            .object({ length: z.number().finite(), width: z.number().finite() }, { message: "Isi panjang dan lebar dengan angka" })
+            .optional(),
         }),
       )
       .min(1, "Pilih minimal satu layanan")

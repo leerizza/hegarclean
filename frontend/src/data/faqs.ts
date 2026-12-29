@@ -31,7 +31,7 @@ export const generalFaqs: FaqItem[] = [
   },
   {
     q: "Area mana saja yang dilayani?",
-    a: "Seluruh Kota Bandung (termasuk Antapani, Arcamanik, Ujungberung, Cibiru, dan Buahbatu), Kabupaten Bandung (Cileunyi, Bojongsoang, Dayeuhkolot, Baleendah), Cimahi, Lembang, Padalarang, Parongpong, dan Bandung Barat. Untuk alamat di luar area itu, tanyakan dulu lewat WhatsApp.",
+    a: "Seluruh Kota Bandung (termasuk Antapani, Arcamanik, Ujungberung, Cibiru, dan Buahbatu), Kabupaten Bandung (Cileunyi, Bojongsoang, Dayeuhkolot, Baleendah), Cimahi, Lembang, Parongpong (termasuk Sariwangi dan Ciwaruga), Padalarang, dan Bandung Barat. Untuk alamat di luar area itu, tanyakan dulu lewat WhatsApp.",
   },
   {
     q: "Bagaimana cara pembayarannya?",

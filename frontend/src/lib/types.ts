@@ -23,7 +23,7 @@ export type PricingModel =
   | "fixed" // flat price per job/item
   | "per_unit" // price × quantity (dudukan, unit, jok, ...)
   | "per_m2" // price × area in m²
-  | "per_meter" // price × length in meters (legacy karpet pricing)
+  | "per_meter" // price × length in meters (retired karpet pricing, kept for the record)
   | "per_kg"
   | "per_hour"
   | "starting_at" // indicative, final price after survey
@@ -65,6 +65,13 @@ export interface PriceItem {
   minQty?: number;
   /** Max decimal places allowed for quantity (area/weight). Defaults to 0. */
   qtyDecimals?: number;
+  /**
+   * Priced by measured size: the order gives length × width of one piece, and
+   * `quantity` counts pieces of that size. `amount` is per m² of physical area.
+   */
+  dimensions?: boolean;
+  /** Sides washed. Already included in `amount`: never multiply by it again. */
+  sides?: 1 | 2;
   /** Volume tiers (B2B). When present, `amount` is the lowest-tier price. */
   tiers?: PriceTier[];
   /** This item may only be ordered together with one of these price item ids. */

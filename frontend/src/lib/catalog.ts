@@ -55,6 +55,18 @@ export function startingPrice(service: Service, opts: VisibilityOptions = {}): R
   return Math.min(...prices.map((p) => p.amount));
 }
 
+/** The item behind `startingPrice`. */
+function startingItem(service: Service, opts: VisibilityOptions = {}): PriceItem | undefined {
+  const price = startingPrice(service, opts);
+  return visiblePrices(service, opts).find((p) => p.amount === price && !p.addOnOf && !p.accessory);
+}
+
+/** What the starting price is per: "/dudukan", or "/m² per sisi" for a one-sided carpet wash. */
+export function startingPriceSuffix(service: Service, opts: VisibilityOptions = {}): string {
+  const item = startingItem(service, opts);
+  return item ? unitSuffix(item) + (item.sides === 1 ? " per sisi" : "") : "";
+}
+
 export function categoryName(id: ServiceCategoryId): string {
   return categories.find((c) => c.id === id)?.name ?? id;
 }

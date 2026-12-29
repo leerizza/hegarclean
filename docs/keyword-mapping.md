@@ -14,8 +14,8 @@ Rule against cannibalisation: **one URL owns each intent.** Service pages own "j
 | jasa cuci kasur bandung / cuci spring bed | commercial | `/cuci-kasur` | cuci kasur di kamar | ukuran, vakum tungau | WhatsApp / kalkulator | hypothesis |
 | harga cuci kasur bandung | transactional | `/cuci-kasur` | harga per ukuran (mulai Rp235.000) | bantal, guling | kalkulator | hypothesis |
 | jasa cuci kasur ke rumah | transactional | `/cuci-kasur` | layanan panggilan | listrik dan air | WhatsApp | hypothesis |
-| jasa cuci karpet bandung | commercial | `/cuci-karpet` | cuci karpet di tempat | per meter | WhatsApp | hypothesis |
-| harga cuci karpet per meter bandung | transactional | `/cuci-karpet` | Rp30.000/meter | cara mengukur | kalkulator | hypothesis |
+| jasa cuci karpet bandung | commercial | `/cuci-karpet` | cuci karpet di tempat | per m², satu/dua sisi | WhatsApp | hypothesis |
+| harga cuci karpet per meter bandung | transactional | `/cuci-karpet` | Rp32.000/m² per sisi | cara mengukur | kalkulator | hypothesis |
 | jasa cleaning bandung | commercial | `/jasa-cleaning` | katalog semua layanan | harga mulai | WhatsApp | hypothesis |
 | jasa bersih rumah bandung / cleaning rumah panggilan | transactional | `/jasa-cleaning/rumah` | general & deep cleaning rumah | per jam, tipe rumah | WhatsApp | hypothesis |
 | jasa deep cleaning bandung | commercial | `/jasa-cleaning/rumah` | deep cleaning rumah | kamar mandi, dapur (link) | WhatsApp | hypothesis |

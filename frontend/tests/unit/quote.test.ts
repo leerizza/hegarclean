@@ -127,10 +127,10 @@ describe("quantity validation", () => {
     }
   });
 
-  it("accepts one decimal for meter/m² items and rejects more", () => {
-    const ok = calculateQuote(line("karpet-meter", 5.5, "cuci-karpet"), publicCtx);
-    expect(ok.lines[0]!.lineTotal).toBe(165_000);
-    const bad = calculateQuote(line("karpet-meter", 5.55, "cuci-karpet"), publicCtx);
+  it("accepts one decimal for m² items and rejects more", () => {
+    const ok = calculateQuote(line("kaca-m2", 5.5, "cleaning-khusus-lain"), draftCtx);
+    expect(ok.lines[0]!.lineTotal).toBe(110_000);
+    const bad = calculateQuote(line("kaca-m2", 5.55, "cleaning-khusus-lain"), draftCtx);
     expect(bad.errors[0]).toMatch(/desimal/);
   });
 

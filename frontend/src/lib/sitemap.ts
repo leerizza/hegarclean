@@ -14,9 +14,9 @@ export interface SitemapEntry {
  * Last meaningful content change for pages without their own date. Bump it
  * (or give the entry its own date) only when the visible content changes,
  * never on every deploy: search engines learn to ignore lastmod values that
- * change without a content change. 2026-12-08 = copy refresh (PR #6).
+ * change without a content change. 2026-12-29 = carpet tariff 2027.
  */
-export const CONTENT_UPDATED = "2026-12-08";
+export const CONTENT_UPDATED = "2026-12-29";
 
 /**
  * Indexable public URLs only. Drafts, previews and thin placeholder pages are

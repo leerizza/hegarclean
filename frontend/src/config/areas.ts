@@ -85,7 +85,7 @@ export const serviceAreas: ServiceArea[] = [
   },
   { slug: "padalarang", name: "Padalarang", verified: true, landingPage: false, districts: [] },
   { slug: "bandung-barat", name: "Bandung Barat", verified: true, landingPage: false, districts: [] },
-  { slug: "parongpong", name: "Parongpong", verified: true, landingPage: false, districts: [] },
+  { slug: "parongpong", name: "Parongpong", verified: true, landingPage: false, districts: ["Sariwangi", "Ciwaruga"] },
 ];
 
 export const verifiedAreas = () => serviceAreas.filter((a) => a.verified);

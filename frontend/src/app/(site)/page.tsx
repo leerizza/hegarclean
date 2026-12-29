@@ -6,7 +6,7 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { PackageGrid, SubscriptionGrid } from "@/components/sections/Packages";
 import { Proof } from "@/components/sections/Proof";
 import { SectionHeading } from "@/components/sections/SectionHeading";
-import { ServiceGrid, servicePriceLabel } from "@/components/sections/ServiceCard";
+import { ServiceGrid, ServiceLinks, servicePriceLabel } from "@/components/sections/ServiceCard";
 import { WhyUs } from "@/components/sections/WhyUs";
 import { JsonLd } from "@/components/site/JsonLd";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
@@ -24,12 +24,17 @@ export const metadata = buildMetadata({
   path: "/",
 });
 
+/** Main services, shown first and in full; everything else gets the compact list below them. */
+const MAIN_IDS = ["cuci-sofa", "cuci-kasur", "cuci-karpet"];
+
 /** Services shown on the hero price board: what most people come for. */
 const BOARD_IDS = ["cuci-sofa", "cuci-kasur", "cuci-karpet", "cuci-kursi", "cuci-jok-mobil", "cleaning-rumah"];
 
 export default function HomePage() {
   const services = visibleServices();
   const board = BOARD_IDS.map((id) => services.find((s) => s.id === id)).filter((s) => s !== undefined);
+  const main = MAIN_IDS.map((id) => services.find((s) => s.id === id)).filter((s) => s !== undefined);
+  const others = services.filter((s) => !MAIN_IDS.includes(s.id));
   const bundles = visibleBundles();
   const subscriptions = visibleSubscriptions();
 
@@ -39,7 +44,7 @@ export default function HomePage() {
       <section className="border-b border-line">
         <div className="container grid gap-10 py-10 lg:grid-cols-12 lg:gap-8 lg:py-16">
           <div className="lg:col-span-6 lg:pt-4">
-            <p className="text-sm font-semibold text-brand">Bandung, Cimahi, Lembang, dan sekitarnya</p>
+            <p className="text-sm font-semibold text-brand">Bandung Raya dan Bandung Barat: Sariwangi, Ciwaruga, Parongpong, Lembang</p>
             <h1 className="mt-3 text-4xl leading-[1.08] sm:text-5xl lg:text-[3.5rem]">
               Jasa cuci sofa, kasur, dan karpet panggilan di Bandung
             </h1>
@@ -88,10 +93,16 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             id="layanan"
-            title="Semua layanan"
-            intro="Cuci furnitur dikerjakan dengan mesin ekstraksi. Cleaning rumah, kos, dan apartemen dikerjakan petugas dengan alat dan bahan dari kami."
+            title="Cuci sofa, kasur, dan karpet"
+            intro="Dikerjakan di tempat dengan mesin ekstraksi. Alat dan bahan pembersih kami yang bawa."
           />
-          <ServiceGrid services={services} />
+          <ServiceGrid services={main} columns={3} />
+          {others.length > 0 && (
+            <>
+              <h3 className="mb-2 mt-10 text-lg">Layanan lain</h3>
+              <ServiceLinks services={others} />
+            </>
+          )}
         </div>
       </section>
 

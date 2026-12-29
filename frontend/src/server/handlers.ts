@@ -70,7 +70,7 @@ export async function handleCreateBooking(payload: unknown, ctx: HandlerContext)
       calculatedAt: now.toISOString(),
       transportPolicyId: liveTransportPolicy.id,
       minimumOrder: quote.minimumOrder.category ? minimumOrderRules[quote.minimumOrder.category] : null,
-      lines: quote.lines.map((l) => ({ priceItemId: l.priceItemId, unitPrice: l.unitPrice })),
+      lines: quote.lines.map((l) => ({ priceItemId: l.priceItemId, unitPrice: l.unitPrice, ...(l.measured ? { measured: l.measured } : {}) })),
       comboDiscount: quote.combo?.applied ?? null,
       previewPrices: env.previewDrafts,
     };

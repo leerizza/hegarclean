@@ -4,7 +4,7 @@
 
 | # | Decision | Where it lands |
 |---|---|---|
-| ~~D1~~ | **Decided 2026-12-08:** existing prices stay. Master-spec sofa/kasur/karpet prices marked `rejected`; karpet stays per meter. | `src/data/catalog.ts` |
+| ~~D1~~ | **Decided 2026-12-08:** existing prices stay. Master-spec sofa/kasur/karpet prices marked `rejected`; karpet stays per meter (**karpet superseded 2026-12-29**, see D16). | `src/data/catalog.ts` |
 | ~~D2~~ | **Decided 2026-12-08:** Rp150.000 furniture minimum order stays active. | `src/config/rules.ts` |
 | ~~D3~~ | **Decided 2026-12-08:** Cuci Kursi first (kursi makan Rp40.000, kantor Rp50.000); later the same day the owner opened all cleaning services (team and equipment ready) with the master-spec prices, plus the 6 monthly subscriptions. Headboard and corporate volume prices stay proposed (corporate goes through quotations). | `src/data/catalog.ts`, `src/data/packages.ts` |
 | ~~D4~~ | **Decided 2026-12-08:** fixed bundles replaced by a combo discount: 2+ kinds of items (sofa, kasur, karpet, kursi) in one visit → 10% off; bantal/guling do not count as a kind. Capped so the order stays at the minimum order and keeps free transport it already had. The 5 old bundles stay hidden. | `comboDiscountRule` in `src/config/rules.ts` |
@@ -18,6 +18,7 @@
 | ~~D12~~ | **Done 2026-12-09:** GA4 `G-B5RZX24WWY` (PR #9), key events + custom dimensions; Search Console Domain property verified by DNS TXT; Bing imported. | `src/config/env.ts` |
 | D13 | Approve Postgres (Neon free tier via Vercel Marketplace) for Phase 2. | ARCHITECTURE.md |
 | D14 | Confirm Vercel plan (Hobby is non-commercial). | — |
+| ~~D16~~ | **Decided 2026-12-29:** carpet tariff 2027: Rp32.000/m² per side, two sides by default (Rp64.000/m²). Replaces Rp30.000/meter for new bookings. | `src/config/carpet-pricing.ts` |
 | ~~D15~~ | **Decided 2026-12-09:** 50% down payment of the order total confirms a booking; the rest is paid after the work. Payment methods are explained by the admin on WhatsApp. | `paymentPolicy` in `src/config/rules.ts` |
 
 ## Phase 3 — step 1 (admin dashboard), PR open
@@ -40,7 +41,7 @@
 
 ## Price list 2026-12-08 (owner)
 - Approved: all service prices (existing sofa/kasur/bantal/guling/jok kept; sofa kulit Rp125.000, kursi makan Rp45.000, kursi kantor Rp50.000, headboard Rp100.000, vacuum tungau Rp100.000/kasur; cleaning rumah/kos/apartemen/deep/specialized), monthly subscriptions, combo discount kept.
-- Draft until owner approval + HPP validation: karpet per m² (Rp35.000–60.000; Rp30.000/meter stays live), distance transport, surcharges, extra-worker fee, promos, bundles, corporate volume prices.
+- Draft until owner approval + HPP validation: karpet per m² by type (Rp35.000–60.000; superseded by the 2027 tariff, D16), distance transport, surcharges, extra-worker fee, promos, bundles, corporate volume prices.
 
 ## Phase 1 — done
 - [x] Audit, docs (8 files)
