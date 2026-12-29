@@ -7,7 +7,7 @@ import { TrackServiceView } from "@/components/site/TrackView";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { WhatsAppLink } from "@/components/site/WhatsAppLink";
 import { liveTransportPolicy, minimumOrderRules } from "@/config/rules";
-import { isServicePublic, relatedServices, startingPrice } from "@/lib/catalog";
+import { isServicePublic, relatedServices, startingPrice, startingPriceSuffix } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 import { faqSchema, serviceSchema } from "@/lib/seo";
 import type { Service } from "@/lib/types";
@@ -20,7 +20,7 @@ import { ServiceGrid } from "./ServiceCard";
 export function ServiceDetail({ service }: { service: Service }) {
   const price = startingPrice(service);
   const related = relatedServices(service);
-  const message = templates.service(service.name, price);
+  const message = templates.service(service.name, price, startingPriceSuffix(service));
   const minimum = minimumOrderRules[service.minimumOrderCategory];
 
   return (
@@ -40,6 +40,7 @@ export function ServiceDetail({ service }: { service: Service }) {
           {price !== null && (
             <p className="mt-6 text-ink-muted">
               Mulai <span className="num text-3xl font-extrabold text-ink">{formatRupiah(price)}</span>
+              {startingPriceSuffix(service)}
             </p>
           )}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

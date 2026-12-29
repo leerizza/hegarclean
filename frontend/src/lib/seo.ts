@@ -7,7 +7,7 @@ import { absoluteUrl, env } from "@/config/env";
 import { verifiedAreas } from "@/config/areas";
 import { site, verifiedClaims } from "@/config/site";
 import { startingPrice, visiblePrices } from "@/lib/catalog";
-import type { FaqItem, Service } from "@/lib/types";
+import type { FaqItem, PriceItem, Service } from "@/lib/types";
 
 const DEFAULT_OG = "/images/og-default.jpg";
 const MAX_TITLE = 65;
@@ -159,12 +159,24 @@ export function offerCatalogSchema(services: Service[]) {
             "@type": "Offer",
             url: absoluteUrl(s.path),
             priceCurrency: "IDR",
-            priceSpecification: { "@type": "PriceSpecification", minPrice: low, priceCurrency: "IDR" },
+            priceSpecification: s.prices.some((p) => p.dimensions && p.approval === "approved")
+              ? { "@type": "UnitPriceSpecification", minPrice: low, priceCurrency: "IDR", unitCode: "MTK", unitText: "m²" }
+              : { "@type": "PriceSpecification", minPrice: low, priceCurrency: "IDR" },
             itemOffered: { "@type": "Service", "@id": `${absoluteUrl(s.path)}#service`, name: s.name },
           },
         ];
       }),
     },
+  };
+}
+
+/** Price per m² of physical area (UN/CEFACT unit code MTK), one offer per washing option. */
+function sizedOffer(p: PriceItem) {
+  return {
+    "@type": "Offer",
+    name: p.label,
+    priceCurrency: "IDR",
+    priceSpecification: { "@type": "UnitPriceSpecification", price: p.amount, priceCurrency: "IDR", unitCode: "MTK", unitText: "m²" },
   };
 }
 
@@ -190,6 +202,7 @@ export function serviceSchema(service: Service) {
             lowPrice: low,
             highPrice: high,
             offerCount: prices.length,
+            ...(prices.some((p) => p.dimensions) ? { offers: prices.filter((p) => p.dimensions).map(sizedOffer) } : {}),
             url: absoluteUrl(service.path),
           },
         }

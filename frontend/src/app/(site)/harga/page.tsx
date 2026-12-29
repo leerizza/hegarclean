@@ -6,15 +6,17 @@ import { PriceTable } from "@/components/sections/PriceTable";
 import { verifiedAreas } from "@/config/areas";
 import { env } from "@/config/env";
 import { comboDiscountRule, liveTransportPolicy, minimumOrderPolicy, minimumOrderRules } from "@/config/rules";
-import { publicServices, visiblePrices, visibleServices } from "@/lib/catalog";
+import { getServiceById, publicServices, startingPrice, visiblePrices, visibleServices } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 import { buildMetadata, offerCatalogSchema } from "@/lib/seo";
 import type { MinimumOrderCategory } from "@/lib/types";
 
+/** Starting price from the catalog, so the metadata cannot drift from the price list. */
+const priceOf = (id: string) => formatRupiah(startingPrice(getServiceById(id)!, { preview: false })!);
+
 export const metadata = buildMetadata({
   title: "Daftar Harga Cuci Sofa, Kasur, Karpet, dan Cleaning Bandung",
-  description:
-    "Harga Hegar Clean: cuci sofa mulai Rp95.000/dudukan, kasur mulai Rp235.000, karpet Rp30.000/meter, kursi mulai Rp45.000, cleaning rumah mulai Rp135.000.",
+  description: `Harga Hegar Clean: cuci sofa mulai ${priceOf("cuci-sofa")}/dudukan, kasur ${priceOf("cuci-kasur")}, karpet ${priceOf("cuci-karpet")}/m² per sisi, kursi ${priceOf("cuci-kursi")}, cleaning rumah ${priceOf("cleaning-rumah")}.`,
   path: "/harga",
 });
 

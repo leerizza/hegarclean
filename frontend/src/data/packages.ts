@@ -69,7 +69,7 @@ export const bundles: BundlePackage[] = [
     components: [
       { serviceId: "cuci-sofa", priceItemId: "sofa-standard", quantity: 3 },
       { serviceId: "cuci-kasur", priceItemId: "kasur-160", quantity: 1 },
-      // Assumes the draft karpet standard rate (Rp35.000/m²); savings show only once that rate is approved.
+      // Built on a draft per-m² rate that the 2027 carpet tariff did not adopt: recompose before offering it.
       { serviceId: "cuci-karpet", priceItemId: "karpet-standar-m2", quantity: 4 },
     ],
   },

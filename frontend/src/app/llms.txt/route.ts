@@ -3,7 +3,7 @@ import { verifiedAreas, areaLandingPages } from "@/config/areas";
 import { liveTransportPolicy, paymentPolicy, minimumOrderRules } from "@/config/rules";
 import { site } from "@/config/site";
 import { publishedPosts } from "@/data/posts";
-import { publicServices, startingPrice } from "@/lib/catalog";
+import { publicServices, startingPrice, startingPriceSuffix } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 
 export const dynamic = "force-static";
@@ -34,7 +34,7 @@ export function GET() {
     "",
     ...publicServices().map((s) => {
       const low = startingPrice(s, { preview: false });
-      return `- [${s.name}](${absoluteUrl(s.path)}): ${s.summary}${low !== null ? ` Mulai ${formatRupiah(low)}.` : ""}`;
+      return `- [${s.name}](${absoluteUrl(s.path)}): ${s.summary}${low !== null ? ` Mulai ${formatRupiah(low)}${startingPriceSuffix(s, { preview: false })}.` : ""}`;
     }),
     "",
     "## Harga dan pemesanan",

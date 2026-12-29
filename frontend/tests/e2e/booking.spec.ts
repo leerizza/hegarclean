@@ -178,3 +178,35 @@ test("corporate quotation form validates and shows errors", async ({ page }) => 
   // Without a database (CI) the API answers 503: the form keeps the data and offers WhatsApp.
   await expect(page.getByRole("link", { name: "Kirim lewat WhatsApp" }).or(page.getByText("Permintaan penawaran terkirim"))).toBeVisible();
 });
+
+test("carpet calculator: size with decimals, sides, and validation", async ({ page }) => {
+  await page.goto("/harga#estimasi");
+  await page.getByRole("combobox", { name: /^Layanan/ }).selectOption("cuci-karpet");
+  const sides = page.getByLabel("Jumlah sisi");
+  await expect(sides).toHaveValue("karpet-dua-sisi");
+  const add = page.getByRole("button", { name: "Tambah", exact: true });
+  const preview = page.getByTestId("carpet-preview");
+  await expect(add).toBeDisabled();
+
+  await page.getByLabel("Panjang (meter)").fill("0");
+  await expect(page.getByText("Panjang harus lebih dari 0 meter")).toBeVisible();
+  await page.getByLabel("Panjang (meter)").fill("1,5");
+  await page.getByLabel("Lebar (meter)").fill("2.5");
+  await expect(preview).toContainText("3,75 m²");
+  await expect(preview).toContainText("Rp240.000");
+  await sides.selectOption("karpet-satu-sisi");
+  await expect(preview).toContainText("3,75 m²");
+  await expect(preview).toContainText("Rp120.000");
+  await sides.selectOption("karpet-dua-sisi");
+  await add.click();
+  await expect(page.locator("aside")).toContainText("Rp240.000");
+  await expect(page.getByText("Karpet dua sisi, 1,5 × 2,5 m (3,75 m²)", { exact: true })).toBeVisible();
+
+  const href = (await page.getByTestId("wa-estimate-consult").getAttribute("href"))!;
+  const text = new URL(href).searchParams.get("text") ?? "";
+  expect(text).toContain("- Cuci Karpet: Karpet dua sisi, 1,5 × 2,5 m (3,75 m²) × 1 lembar");
+  expect(text).toContain("Perkiraan biaya: Rp240.000");
+
+  // No sideways scrolling on narrow screens.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});

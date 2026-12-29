@@ -5,14 +5,22 @@
  * catalog by id — a client-supplied price is never trusted.
  */
 import { minimumOrderRules, type ComboDiscountRule, type SurchargeRule, type TransportPolicy } from "@/config/rules";
-import { applyBps, multiplyPrice } from "@/lib/money";
+import { applyBps, divRoundHalfUp, multiplyPrice } from "@/lib/money";
 import type { MinimumOrderCategory, PriceItem, Rupiah, Service } from "@/lib/types";
 import { resolveTransport, type TransportResult } from "./transport";
 
 export interface OrderLineInput {
   serviceId: string;
   priceItemId: string;
+  /** For items priced by size: how many pieces of this size. */
   quantity: number;
+  /** Required for items with `dimensions` (carpets). Meters. */
+  dimensions?: Dimensions;
+}
+
+export interface Dimensions {
+  length: number;
+  width: number;
 }
 
 export interface SurchargeInput {
@@ -41,7 +49,18 @@ export interface QuoteContext {
   comboDiscount?: ComboDiscountRule;
 }
 
+/** How a line priced by size was calculated. */
+export interface MeasuredSize extends Dimensions {
+  /** Physical area of one piece, exact (length × width). Sides do not change it. */
+  areaM2: number;
+  sides: 1 | 2;
+  /** Tariff per m² of physical area, sides included. */
+  ratePerM2: Rupiah;
+}
+
 export interface QuoteLine {
+  /** Position of this line in the input (invalid lines are skipped). */
+  inputIndex: number;
   serviceId: string;
   serviceName: string;
   priceItemId: string;
@@ -51,6 +70,7 @@ export interface QuoteLine {
   unitPrice: Rupiah;
   lineTotal: Rupiah;
   minimumOrderCategory: MinimumOrderCategory;
+  measured?: MeasuredSize;
 }
 
 export interface MinimumOrderStatus {
@@ -147,6 +167,41 @@ export function validateQuantity(item: PriceItem, quantity: number): string | nu
   return null;
 }
 
+/** Size limits in meters. Sizes are entered to the centimeter at most. */
+export const DIMENSION_LIMITS = { min: 0.1, max: 50, decimals: 2 } as const;
+
+export function validateDimension(name: string, value: number): string | null {
+  const { min, max, decimals } = DIMENSION_LIMITS;
+  if (!Number.isFinite(value) || value <= 0) return `${name} harus lebih dari 0 meter`;
+  const cm = value * 10 ** decimals;
+  if (Math.abs(cm - Math.round(cm)) > 1e-6) return `${name} maksimal ${decimals} angka desimal`;
+  if (value < min) return `${name} minimal ${formatDecimal(min)} meter`;
+  if (value > max) return `${name} maksimal ${max} meter, silakan minta penawaran`;
+  return null;
+}
+
+/** 1.5 → "1,5" (Indonesian decimal comma, no trailing zeros). */
+export function formatDecimal(value: number): string {
+  return String(+value.toFixed(4)).replace(".", ",");
+}
+
+/**
+ * Price of ONE piece: length × width × amount. `item.amount` already includes
+ * the number of sides, so sides are not multiplied here. Computed in whole
+ * centimeters, with a single half-up rounding to Rupiah.
+ */
+export function measurePiece(item: PriceItem, d: Dimensions): { size: MeasuredSize; unitPrice: Rupiah; label: string } | string {
+  const error = validateDimension("Panjang", d.length) ?? validateDimension("Lebar", d.width);
+  if (error) return error;
+  const cm2 = Math.round(d.length * 100) * Math.round(d.width * 100);
+  const areaM2 = cm2 / 10_000;
+  return {
+    size: { length: d.length, width: d.width, areaM2, sides: item.sides ?? 1, ratePerM2: item.amount },
+    unitPrice: divRoundHalfUp(item.amount * cm2, 10_000),
+    label: `${item.label}, ${formatDecimal(d.length)} × ${formatDecimal(d.width)} m (${formatDecimal(areaM2)} m²)`,
+  };
+}
+
 export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
   const errors: string[] = [];
   const lines: QuoteLine[] = [];
@@ -154,7 +209,7 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
 
   if (input.lines.length === 0) errors.push("Pilih minimal satu layanan");
 
-  for (const raw of input.lines) {
+  for (const [inputIndex, raw] of input.lines.entries()) {
     const found = findPriceItem(ctx, raw);
     if (typeof found === "string") {
       errors.push(found);
@@ -166,6 +221,28 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
       errors.push(qtyError);
       continue;
     }
+    if (item.dimensions) {
+      const piece = raw.dimensions ? measurePiece(item, raw.dimensions) : `Isi panjang dan lebar untuk "${item.label}"`;
+      if (typeof piece === "string") {
+        errors.push(piece);
+        continue;
+      }
+      lines.push({
+        inputIndex,
+        serviceId: service.id,
+        serviceName: service.name,
+        priceItemId: item.id,
+        label: piece.label,
+        // The size is in the label: `quantity` counts pieces, so no area is rounded when stored.
+        unit: "lembar",
+        quantity: raw.quantity,
+        unitPrice: piece.unitPrice,
+        lineTotal: piece.unitPrice * raw.quantity,
+        minimumOrderCategory: service.minimumOrderCategory,
+        measured: piece.size,
+      });
+      continue;
+    }
     const unitPrice = resolveUnitPrice(item, raw.quantity);
     if (typeof unitPrice === "string") {
       errors.push(unitPrice);
@@ -173,6 +250,7 @@ export function calculateQuote(input: QuoteInput, ctx: QuoteContext): Quote {
     }
     const lineTotal = multiplyPrice(unitPrice, raw.quantity, item.qtyDecimals ?? 0);
     lines.push({
+      inputIndex,
       serviceId: service.id,
       serviceName: service.name,
       priceItemId: item.id,

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import type { Db } from "@/server/db-types";
 import { handleCreateBooking, handleCreateQuotation, RATE_LIMITS } from "@/server/handlers";
+import { getBookingDetail } from "@/server/admin/bookings";
 import { createTestDb } from "./pglite-db";
 
 const NOW = new Date("2026-12-08T03:00:00Z"); // 10:00 WIB
@@ -100,6 +101,50 @@ describe("POST /api/bookings", () => {
     ]);
     const history = await db.query(`select to_status, changed_by from booking_status_history`);
     expect(history).toEqual([{ to_status: "pending_confirmation", changed_by: "website" }]);
+  });
+
+  it("stores a carpet with its exact size and the 2027 tariff, ignoring client prices", async () => {
+    const carpet = { serviceId: "cuci-karpet", priceItemId: "karpet-dua-sisi", quantity: 1, dimensions: { length: 1.5, width: 2.5 } };
+    const res = await handleCreateBooking({ lines: [{ ...carpet, unitPrice: 1, sides: 1 }], customer: contact }, ctx());
+    expect(res.status).toBe(201);
+    expect(res.body.estimatedTotal).toBe(240_000);
+    const items = await db.query(
+      `select price_item_id, label, unit, quantity::float8 as quantity, unit_price::int, line_total::int from booking_items`,
+    );
+    expect(items).toEqual([
+      { price_item_id: "karpet-dua-sisi", label: "Karpet dua sisi, 1,5 × 2,5 m (3,75 m²)", unit: "lembar", quantity: 1, unit_price: 240_000, line_total: 240_000 },
+    ]);
+    const [b] = await db.query<{ pricing_snapshot: { lines: unknown[] } }>(`select pricing_snapshot from bookings`);
+    expect(b!.pricing_snapshot.lines).toEqual([
+      { priceItemId: "karpet-dua-sisi", unitPrice: 240_000, measured: { length: 1.5, width: 2.5, areaM2: 3.75, sides: 2, ratePerM2: 64_000 } },
+    ]);
+  });
+
+  it("refuses the retired per-meter tariff and carpets without a valid size", async () => {
+    for (const line of [
+      { serviceId: "cuci-karpet", priceItemId: "karpet-meter", quantity: 10 },
+      { serviceId: "cuci-karpet", priceItemId: "karpet-dua-sisi", quantity: 4 },
+      { serviceId: "cuci-karpet", priceItemId: "karpet-dua-sisi", quantity: 1, dimensions: { length: "2", width: 2 } },
+      { serviceId: "cuci-karpet", priceItemId: "karpet-dua-sisi", quantity: 1, dimensions: { length: -2, width: 2 } },
+    ]) {
+      expect((await handleCreateBooking({ lines: [line], customer: contact }, ctx())).status, JSON.stringify(line)).toBe(422);
+    }
+    expect(await db.query(`select 1 from bookings`)).toHaveLength(0);
+  });
+
+  it("leaves bookings stored with the old tariff untouched and readable in the admin", async () => {
+    await db.query(
+      `insert into bookings (reference, service_subtotal, transport_status, estimated_total, minimum_order_required, pricing_snapshot)
+       values ('HC-261209-ABCD', 165000, 'unverified', 165000, 150000, '{"lines":[{"priceItemId":"karpet-meter","unitPrice":30000}]}')`,
+    );
+    await db.query(
+      `insert into booking_items (booking_id, position, service_id, price_item_id, service_name, label, unit, quantity, unit_price, line_total)
+       select id, 1, 'cuci-karpet', 'karpet-meter', 'Cuci Karpet', 'Karpet', 'meter', 5.5, 30000, 165000 from bookings`,
+    );
+    const detail = await getBookingDetail(db, "HC-261209-ABCD");
+    expect(detail!.items).toEqual([
+      { label: "Karpet", service_name: "Cuci Karpet", unit: "meter", quantity: 5.5, unit_price: 30_000, line_total: 165_000 },
+    ]);
   });
 
   it("rejects orders below the minimum and stores nothing", async () => {

@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { comboDiscountRule, minimumOrderRules, type TransportPolicy } from "@/config/rules";
 import { getAttribution, trackEvent, trackOnce } from "@/lib/analytics";
 import { formatRupiah } from "@/lib/money";
-import { calculateQuote, type OrderLineInput } from "@/lib/pricing/quote";
+import { calculateQuote, DIMENSION_LIMITS, formatDecimal, measurePiece, validateDimension, type Dimensions, type OrderLineInput } from "@/lib/pricing/quote";
 import type { PriceItem, Service } from "@/lib/types";
 import { buildWhatsAppUrl, normalizeWhatsAppNumber, templates, WHATSAPP_INVALID_MESSAGE } from "@/lib/whatsapp";
 
@@ -32,10 +32,24 @@ function stepFor(item: PriceItem): number {
   return item.qtyDecimals ? 0.5 : 1;
 }
 
+function sizeError(name: string, value: number): string | null {
+  return Number.isNaN(value) ? `${name} harus berupa angka, misalnya 2,5` : validateDimension(name, value);
+}
+
+/** Accepts "1,5" and "1.5". Empty or unreadable input → NaN. */
+export function parseDecimal(text: string): number {
+  const t = text.trim().replace(",", ".");
+  return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : Number.NaN;
+}
+
+const sameSize = (a?: Dimensions, b?: Dimensions) => a?.length === b?.length && a?.width === b?.width;
+
 export function EstimateCalculator({ services, transportPolicy, areas, allowProposedPrices, initialServiceId }: Props) {
   const firstService = services.find((s) => s.id === initialServiceId) ?? services[0];
   const [serviceId, setServiceId] = useState(firstService?.id ?? "");
   const [priceItemId, setPriceItemId] = useState(firstService?.prices[0]?.id ?? "");
+  const [length, setLength] = useState("");
+  const [width, setWidth] = useState("");
   const [lines, setLines] = useState<OrderLineInput[]>([]);
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
@@ -52,6 +66,13 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
   const phoneInvalid = phone.trim() !== "" && !phoneValid;
 
   const selectedService = services.find((s) => s.id === serviceId);
+  const selectedItem = selectedService?.prices.find((p) => p.id === priceItemId);
+  const bySize = selectedItem?.dimensions === true;
+  const size: Dimensions = { length: parseDecimal(length), width: parseDecimal(width) };
+  const lengthError = length.trim() ? sizeError("Panjang", size.length) : null;
+  const widthError = width.trim() ? sizeError("Lebar", size.width) : null;
+  const piece = bySize ? measurePiece(selectedItem, size) : null;
+  const measured = piece !== null && typeof piece !== "string" ? piece : null;
   const itemOf = (l: OrderLineInput) => services.find((s) => s.id === l.serviceId)?.prices.find((p) => p.id === l.priceItemId);
 
   const quote = useMemo(
@@ -102,7 +123,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
     for (const s of services) {
       if (!ids.has(s.id)) continue;
       for (const item of s.prices) {
-        if (item.addOnOf || item.tiers || item.model === "quote") continue;
+        if (item.addOnOf || item.tiers || item.dimensions || item.model === "quote") continue;
         if (lines.some((l) => l.priceItemId === item.id)) continue;
         candidates.push({ service: s, item });
       }
@@ -113,18 +134,20 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
       .slice(0, 3);
   }, [minimumOrder, lines, services]);
 
-  function addLine(sId: string, pId: string, qty?: number) {
+  function addLine(sId: string, pId: string, dimensions?: Dimensions) {
     const item = services.find((s) => s.id === sId)?.prices.find((p) => p.id === pId);
     if (!item) return;
-    const startQty = qty ?? Math.max(item.minQty ?? 1, item.tiers?.[0]?.minQty ?? 1);
+    const added = item.dimensions && dimensions ? measurePiece(item, dimensions) : null;
+    if (item.dimensions && (added === null || typeof added === "string")) return;
+    const startQty = Math.max(item.minQty ?? 1, item.tiers?.[0]?.minQty ?? 1);
     setLines((prev) => {
-      const existing = prev.find((l) => l.serviceId === sId && l.priceItemId === pId);
+      const existing = prev.find((l) => l.serviceId === sId && l.priceItemId === pId && sameSize(l.dimensions, dimensions));
       if (existing) {
         return prev.map((l) => (l === existing ? { ...l, quantity: l.quantity + stepFor(item) } : l));
       }
-      return [...prev, { serviceId: sId, priceItemId: pId, quantity: startQty }];
+      return [...prev, { serviceId: sId, priceItemId: pId, quantity: startQty, ...(dimensions ? { dimensions } : {}) }];
     });
-    trackEvent("add_to_cart", { item_id: pId, item_name: item.label, service_id: sId, value: item.amount, currency: "IDR" });
+    trackEvent("add_to_cart", { item_id: pId, item_name: item.label, service_id: sId, value: added && typeof added !== "string" ? added.unitPrice : item.amount, currency: "IDR" });
     trackOnce("booking_start", "booking_start", { service_id: sId, placement: "estimate_calculator" });
   }
 
@@ -236,7 +259,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
             </select>
           </label>
           <label className="text-sm font-medium">
-            Jenis/ukuran
+            {bySize ? "Jumlah sisi" : "Jenis/ukuran"}
             <select className="input mt-1" value={priceItemId} onChange={(e) => setPriceItemId(e.target.value)}>
               {selectedService?.prices.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -247,9 +270,57 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               ))}
             </select>
           </label>
-          <button type="button" className="btn-primary" onClick={() => addLine(serviceId, priceItemId)} disabled={!priceItemId}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => addLine(serviceId, priceItemId, bySize ? size : undefined)}
+            disabled={!priceItemId || (bySize && !measured)}
+          >
             <Plus className="h-4 w-4" aria-hidden="true" /> Tambah
           </button>
+          {bySize && (
+            <div className="grid min-w-0 grid-cols-2 gap-3 sm:col-span-3">
+              {[
+                { id: "panjang", label: "Panjang (meter)", value: length, set: setLength, error: lengthError },
+                { id: "lebar", label: "Lebar (meter)", value: width, set: setWidth, error: widthError },
+              ].map((f) => (
+                <label key={f.id} className="min-w-0 text-sm font-medium">
+                  {f.label}
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    maxLength={6}
+                    className="input mt-1"
+                    placeholder="contoh: 2,5"
+                    value={f.value}
+                    onChange={(e) => f.set(e.target.value)}
+                    aria-invalid={f.error !== null}
+                    aria-describedby={f.error ? `${f.id}-error` : "ukuran-help"}
+                  />
+                  {f.error && (
+                    <span id={`${f.id}-error`} className="mt-1 block text-xs text-red-700">
+                      {f.error}
+                    </span>
+                  )}
+                </label>
+              ))}
+              <dl className="col-span-2 grid grid-cols-2 gap-3 rounded bg-paper p-3 text-sm" aria-live="polite" data-testid="carpet-preview">
+                <div>
+                  <dt className="text-ink-muted">Luas fisik</dt>
+                  <dd className="num font-bold">{measured ? `${formatDecimal(measured.size.areaM2)} m²` : "–"}</dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Subtotal</dt>
+                  <dd className="num font-bold">{measured ? formatRupiah(measured.unitPrice) : "–"}</dd>
+                </div>
+              </dl>
+              <p id="ukuran-help" className="col-span-2 text-xs text-ink-muted">
+                Isi ukuran satu karpet, maksimal {DIMENSION_LIMITS.decimals} angka desimal. Tarif sudah termasuk jumlah sisi yang dipilih. Karpet
+                dengan ukuran lain ditambahkan satu per satu.
+              </p>
+            </div>
+          )}
         </fieldset>
 
         {lines.length === 0 ? (
@@ -263,23 +334,25 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
               const service = services.find((s) => s.id === l.serviceId);
               if (!item || !service) return null;
               const step = stepFor(item);
-              const qLine = quote.lines.find((x) => x.priceItemId === l.priceItemId);
+              const qLine = quote.lines.find((x) => x.inputIndex === i);
+              const label = qLine?.label ?? item.label;
+              const unit = qLine ? qLine.unit : item.unit;
               return (
                 <li
-                  key={`${l.serviceId}-${l.priceItemId}`}
+                  key={`${l.serviceId}-${l.priceItemId}-${l.dimensions?.length ?? ""}x${l.dimensions?.width ?? ""}`}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto_7rem_auto]"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium">{item.label}</p>
+                    <p className="font-medium">{label}</p>
                     <p className="text-xs text-ink-muted">
                       {service.name} · {formatRupiah(qLine?.unitPrice ?? item.amount)}
-                      {item.unit ? `/${item.unit}` : ""}
+                      {unit ? `/${unit}` : ""}
                     </p>
                   </div>
                   <button
                     type="button"
                     className="flex h-11 w-11 items-center justify-center justify-self-end rounded sm:order-last text-ink-muted hover:text-red-600"
-                    aria-label={`Hapus ${item.label}`}
+                    aria-label={`Hapus ${label}`}
                     onClick={() => removeLine(i)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -288,13 +361,13 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
                     <button
                       type="button"
                       className="flex h-11 w-11 items-center justify-center rounded border border-line-strong"
-                      aria-label={`Kurangi ${item.label}`}
+                      aria-label={`Kurangi ${label}`}
                       onClick={() => updateQty(i, Math.max(step, +(l.quantity - step).toFixed(1)))}
                     >
                       <Minus className="h-4 w-4" />
                     </button>
                     <label className="sr-only" htmlFor={`qty-${i}`}>
-                      Jumlah {item.label}
+                      Jumlah {label}
                     </label>
                     <input
                       id={`qty-${i}`}
@@ -309,7 +382,7 @@ export function EstimateCalculator({ services, transportPolicy, areas, allowProp
                     <button
                       type="button"
                       className="flex h-11 w-11 items-center justify-center rounded border border-line-strong"
-                      aria-label={`Tambah ${item.label}`}
+                      aria-label={`Tambah ${label}`}
                       onClick={() => updateQty(i, +(l.quantity + step).toFixed(1))}
                     >
                       <Plus className="h-4 w-4" />

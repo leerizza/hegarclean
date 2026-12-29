@@ -11,6 +11,8 @@
  * Phase 3 moves this data into the database behind the admin dashboard; the
  * shape is kept identical so the pages do not change.
  */
+import { carpetRate } from "@/config/carpet-pricing";
+import { formatRupiah } from "@/lib/money";
 import type { Service, ServiceCategory } from "@/lib/types";
 
 export const categories: ServiceCategory[] = [
@@ -34,6 +36,9 @@ const commonFurnitureExclusions = [
   "Perbaikan jahitan, busa, atau rangka",
   "Memindahkan furnitur berat antarlantai",
 ];
+
+/** "Rp32.000/m² untuk satu sisi dan Rp64.000/m² untuk dua sisi", derived from the carpet tariff. */
+const carpetRateText = `${formatRupiah(carpetRate(1))}/m² untuk satu sisi dan ${formatRupiah(carpetRate(2))}/m² untuk dua sisi`;
 
 export const services: Service[] = [
   /* ------------------------------------------------------------------------ */
@@ -159,14 +164,19 @@ export const services: Service[] = [
     status: "published",
     operational: true,
     minimumOrderCategory: "furniture",
-    summary: "Karpet dicuci di tempat dengan mesin ekstraksi. Harga dihitung per meter.",
+    summary: `Karpet dicuci di tempat dengan mesin ekstraksi. Harganya ${carpetRateText}, dihitung dari luas karpet.`,
     description: [
       "Pasir, debu, dan bau dari alas kaki atau hewan peliharaan turun sampai ke dasar serat karpet. Akibatnya, warna karpet kusam dan muncul bau apak, apalagi di musim hujan.",
-      "Karpet divakum dulu, lalu dicuci dengan mesin ekstraksi di tempat. Kirim ukuran panjang dan lebar karpet, atau fotonya, supaya admin bisa menghitung biayanya.",
+      "Karpet divakum dulu, lalu dicuci dengan mesin ekstraksi di tempat. Pengerjaan standarnya dua sisi, depan dan belakang; kalau cukup satu sisi, pilih satu sisi saat memesan.",
+      "Ukur panjang dan lebar karpet dalam meter, lalu masukkan ke kalkulator di halaman Harga untuk melihat perkiraan biayanya.",
     ],
     prices: [
-      { id: "karpet-meter", label: "Karpet", model: "per_meter", amount: 30_000, unit: "meter", approval: "approved", qtyDecimals: 1 },
-      // Master spec §5 per-m² prices — rejected by the owner on 2026-12-08 (per-meter price stays).
+      // Tariff 2027 (owner, 2026-12-29). Two sides is the default, so it comes first.
+      { id: "karpet-dua-sisi", label: "Karpet dua sisi", model: "per_m2", amount: carpetRate(2), unit: "m²", approval: "approved", dimensions: true, sides: 2 },
+      { id: "karpet-satu-sisi", label: "Karpet satu sisi", model: "per_m2", amount: carpetRate(1), unit: "m²", approval: "approved", dimensions: true, sides: 1 },
+      // Retired 2026-12-29: no new bookings. Stored bookings keep their own price snapshot.
+      { id: "karpet-meter", label: "Karpet (tarif lama per meter)", model: "per_meter", amount: 30_000, unit: "meter", approval: "rejected", qtyDecimals: 1 },
+      // Price list 2026-12-08 per-m² drafts by carpet type: never approved, never public.
       { id: "karpet-standar-m2", label: "Karpet standar", model: "per_m2", amount: 35_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
       { id: "karpet-tebal-m2", label: "Karpet tebal", model: "per_m2", amount: 45_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
       { id: "karpet-shaggy-m2", label: "Karpet bulu/shaggy", model: "per_m2", amount: 50_000, unit: "m²", approval: "proposed", qtyDecimals: 1 },
@@ -179,7 +189,11 @@ export const services: Service[] = [
     faqs: [
       {
         q: "Bagaimana biaya cuci karpet dihitung?",
-        a: "Tarifnya Rp30.000 per meter. Kirim ukuran panjang dan lebar karpet beserta fotonya lewat WhatsApp, lalu admin menghitung totalnya.",
+        a: `Panjang × lebar karpet dalam meter, dikali tarifnya: ${carpetRateText}. Contoh: karpet 2 × 2 m luasnya 4 m², jadi cuci dua sisi ${formatRupiah(4 * carpetRate(2))}. Minimal pemesanan cuci furnitur tetap berlaku.`,
+      },
+      {
+        q: "Dicuci satu sisi atau dua sisi?",
+        a: "Standarnya dua sisi, depan dan belakang. Kalau hanya perlu satu sisi, pilih \"Karpet satu sisi\" di kalkulator atau sampaikan ke admin.",
       },
       {
         q: "Apakah karpetnya dibawa untuk dicuci di tempat lain?",
@@ -187,9 +201,9 @@ export const services: Service[] = [
       },
     ],
     seo: {
-      title: "Jasa Cuci Karpet Panggilan Bandung, Rp30.000 per Meter",
+      title: `Jasa Cuci Karpet Panggilan Bandung, ${formatRupiah(carpetRate(1))}/m² per Sisi`,
       description:
-        "Cuci karpet di rumah atau kantor di Bandung, Cimahi, dan Lembang. Karpet divakum, lalu dicuci dengan mesin ekstraksi. Rp30.000 per meter.",
+        `Cuci karpet di tempat di Bandung, Cimahi, dan Lembang dengan mesin ekstraksi. ${formatRupiah(carpetRate(1))}/m² satu sisi, ${formatRupiah(carpetRate(2))}/m² dua sisi.`,
       primaryQuery: "jasa cuci karpet bandung",
     },
   },

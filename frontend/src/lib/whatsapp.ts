@@ -47,8 +47,8 @@ export const templates = {
     return `Halo ${site.name}, saya mau tanya soal layanan cuci dan cleaning.`;
   },
 
-  service(serviceName: string, startingPrice?: Rupiah | null): string {
-    const price = startingPrice ? ` (mulai ${formatRupiah(startingPrice)})` : "";
+  service(serviceName: string, startingPrice?: Rupiah | null, priceSuffix = ""): string {
+    const price = startingPrice ? ` (mulai ${formatRupiah(startingPrice)}${priceSuffix})` : "";
     return [
       `Halo ${site.name}, saya mau tanya jadwal dan harga ${serviceName}${price}.`,
       "",
