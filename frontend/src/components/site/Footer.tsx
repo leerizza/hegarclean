@@ -74,6 +74,9 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
+        <p className="container pt-6 text-sm text-white/75">
+          Hegar Clean adalah usaha jasa kebersihan yang dimiliki dan dikelola oleh Riza Gumelar.
+        </p>
         <div className="container flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}</p>
           <ul className="flex gap-5">

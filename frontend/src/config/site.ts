@@ -13,7 +13,7 @@ export const site = {
   whatsapp: "6281779944683",
   phoneDisplay: "0817-7994-4683",
   phoneE164: "+6281779944683",
-  email: "hegarclean@gmail.com",
+  email: "admin@hegarclean.site",
   instagram: { handle: "@hegarclean.id", url: "https://instagram.com/hegarclean.id" },
   /**
    * Google Maps listing. Search by name until the owner supplies the profile's

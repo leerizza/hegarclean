@@ -12,7 +12,7 @@ For the owner. Nothing here has been changed on any external profile: every item
 | Address | **hidden**: service-area business. Base district: Parongpong, Kabupaten Bandung Barat |
 | Service areas | Kota Bandung, Kabupaten Bandung, Cimahi, Lembang, Padalarang, Parongpong, Bandung Barat |
 | Hours | Every day 08.00–17.00 WIB |
-| Email | hegarclean@gmail.com |
+| Email | admin@hegarclean.site |
 | Instagram | @hegarclean.id |
 
 Use the same spelling of "Hegar Clean" everywhere. Do not add keywords to the business name (e.g. "Hegar Clean Jasa Cuci Sofa Bandung"): that breaks Google's naming rules and can get the profile suspended.
