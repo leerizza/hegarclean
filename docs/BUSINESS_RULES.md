@@ -7,6 +7,17 @@ Source of truth: `frontend/src/config/rules.ts` (rules), `frontend/src/data/cata
 - Area/length/weight quantities allow at most the item's `qtyDecimals` (1 for m²/meter/kg). Line total = unit price × quantity with a single half-up rounding.
 - Display: `Rp150.000`.
 
+## Carpet tariff 2027 — `approved` (owner 2026-12-29)
+Source: `CARPET_RATE_PER_SIDE` in `frontend/src/config/carpet-pricing.ts`. Nothing else may write the number down; a unit test scans `src/` for it.
+
+- One side Rp32.000/m², two sides Rp64.000/m² of **physical** area. Two sides is the default.
+- Price of one carpet = length × width × sides × Rp32.000. The catalog items `karpet-dua-sisi` / `karpet-satu-sisi` already include the sides in their per-m² price, so the engine multiplies only by the physical area.
+- Length and width in meters: 0,1–50, at most 2 decimals, comma or dot. One rounding, to whole Rupiah.
+- Examples (two sides): 2 × 2 m = Rp256.000; 1,5 × 2,5 m = Rp240.000; 3 × 4 m = Rp768.000.
+- Stored bookings: one item per size, `quantity` = number of carpets, `unit_price` = price per carpet, size and area in `label`; length, width, area, sides and rate also in `pricing_snapshot.lines[].measured`. (`booking_items.quantity` holds one decimal, so an area such as 3,75 m² must not be stored there.)
+- The old Rp30.000/meter item (`karpet-meter`) is `rejected`: refused for new bookings. Existing bookings keep their stored prices.
+- The internal fuel cost of Rp30.000 per visit is an HPP input, not a customer transport fee, and is never shown publicly.
+
 ## Price approval
 | Status | Meaning | Public? |
 |---|---|---|
@@ -77,7 +88,7 @@ New customer 5% (max Rp25.000), repeat customer 5% (max Rp30.000), referral Rp25
 - Subscriptions: `approved` (Kos Basic Rp249.000 … Home Ultimate Rp1.699.000).
 - Bundles: `proposed` (Anak Kos Rp339.000, Rumah Nyaman Rp319.000, Keluarga Sehat Rp539.000, Furniture Lengkap Rp649.000, Pindahan Studio Rp569.000).
 - Corporate volume prices: `proposed`; routine contracts use custom quotations.
-- Savings are shown only when **every** component price is approved, computed as Σ(approved individual prices) − package price, and only if positive. Furniture Lengkap shows none until the karpet rate per m² is approved.
+- Savings are shown only when **every** component price is approved, computed as Σ(approved individual prices) − package price, and only if positive. Furniture Lengkap shows none because it is built on a draft karpet rate that the 2027 tariff did not adopt; recompose it before offering it.
 - Subscription value compares against the approved single-visit price × visits.
 
 ## Profitability (price list 2026-12-08 §16)
