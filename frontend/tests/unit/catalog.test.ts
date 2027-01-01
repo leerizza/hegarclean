@@ -89,6 +89,8 @@ describe("public visibility", () => {
     expect(sp("cuci-kasur")).toBe(235_000);
     expect(sp("cuci-karpet")).toBe(32_000); // tariff 2027, one side
     expect(sp("cuci-jok-mobil")).toBe(80_000);
+    // Fridge and kitchen set are extras: the kitchen price starts at the full deep clean.
+    expect(sp("cleaning-dapur")).toBe(250_000);
   });
 
   it("hides draft and non-operational services", () => {
