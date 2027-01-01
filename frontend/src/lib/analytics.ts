@@ -82,6 +82,22 @@ export function trackOnce(key: string, name: AnalyticsEvent, params?: Record<str
 }
 
 /* -------------------------------------------------------------------------- */
+/* Internal traffic                                                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Runs before gtag('config'). Opening any page once with ?hc_internal=1 marks
+ * this browser as the owner's/team's (?hc_internal=0 undoes it). Its hits carry
+ * traffic_type=internal, which the GA4 "Internal Traffic" data filter excludes.
+ * Per device rather than per IP: Indonesian ISP addresses change and are shared.
+ */
+export const INTERNAL_TRAFFIC_SNIPPET =
+  "try{var hcI=new URLSearchParams(location.search).get('hc_internal');" +
+  "if(hcI==='1')localStorage.setItem('hc_internal','1');" +
+  "if(hcI==='0')localStorage.removeItem('hc_internal');" +
+  "if(localStorage.getItem('hc_internal')==='1')gtag('set',{traffic_type:'internal'});}catch(e){}";
+
+/* -------------------------------------------------------------------------- */
 /* AI assistant referrals                                                      */
 /* -------------------------------------------------------------------------- */
 
