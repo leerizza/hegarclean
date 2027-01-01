@@ -450,9 +450,9 @@ export const services: Service[] = [
       },
     ],
     seo: {
-      title: "Jasa Cleaning Pasca Renovasi Bandung, Mulai Rp15.000/m²",
+      title: "Jasa Cleaning Pasca Renovasi Bandung, Rp25.000/m²",
       description:
-        "Membersihkan debu semen dan sisa material setelah renovasi, atau rumah kosong saat pindahan di Bandung. Mulai Rp15.000 per m². Kirim foto untuk cek harga.",
+        "Cleaning pasca renovasi di Bandung Rp25.000/m²: debu semen dan sisa material dibersihkan. Rumah kosong Rp15.000/m², pindahan Rp18.000/m².",
       primaryQuery: "jasa cleaning pasca renovasi bandung",
     },
   },
@@ -516,8 +516,8 @@ export const services: Service[] = [
     ],
     prices: [
       { id: "dapur", label: "Deep cleaning dapur", model: "starting_at", amount: 250_000, approval: "approved" },
-      { id: "kitchen-set", label: "Kitchen set", model: "starting_at", amount: 200_000, approval: "approved" },
-      { id: "kulkas", label: "Kulkas", model: "starting_at", amount: 125_000, approval: "approved" },
+      { id: "kitchen-set", label: "Kitchen set", model: "starting_at", amount: 200_000, approval: "approved", accessory: true },
+      { id: "kulkas", label: "Kulkas", model: "starting_at", amount: 125_000, approval: "approved", accessory: true },
     ],
     inclusions: [
       "Kompor, dinding, meja dapur, dan bak cuci piring",
