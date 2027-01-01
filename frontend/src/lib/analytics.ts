@@ -86,16 +86,23 @@ export function trackOnce(key: string, name: AnalyticsEvent, params?: Record<str
 /* -------------------------------------------------------------------------- */
 
 /**
- * Runs before gtag('config'). Opening any page once with ?hc_internal=1 marks
- * this browser as the owner's/team's (?hc_internal=0 undoes it). Its hits carry
+ * Inline GA4 setup. Opening any page once with ?hc_internal=1 marks this browser
+ * as the owner's/team's (?hc_internal=0 undoes it). Its hits carry
  * traffic_type=internal, which the GA4 "Internal Traffic" data filter excludes.
  * Per device rather than per IP: Indonesian ISP addresses change and are shared.
+ * traffic_type must be a config parameter: gtag('set') does not send it.
  */
-export const INTERNAL_TRAFFIC_SNIPPET =
-  "try{var hcI=new URLSearchParams(location.search).get('hc_internal');" +
-  "if(hcI==='1')localStorage.setItem('hc_internal','1');" +
-  "if(hcI==='0')localStorage.removeItem('hc_internal');" +
-  "if(localStorage.getItem('hc_internal')==='1')gtag('set',{traffic_type:'internal'});}catch(e){}";
+export function gaInitSnippet(gaId: string): string {
+  return (
+    "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());" +
+    "var hcCfg={allow_google_signals:false,allow_ad_personalization_signals:false};" +
+    "try{var hcI=new URLSearchParams(location.search).get('hc_internal');" +
+    "if(hcI==='1')localStorage.setItem('hc_internal','1');" +
+    "if(hcI==='0')localStorage.removeItem('hc_internal');" +
+    "if(localStorage.getItem('hc_internal')==='1')hcCfg.traffic_type='internal';}catch(e){}" +
+    `gtag('config',${JSON.stringify(gaId)},hcCfg);`
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* AI assistant referrals                                                      */
