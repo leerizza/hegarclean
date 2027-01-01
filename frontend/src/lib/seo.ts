@@ -99,7 +99,7 @@ export function localBusinessSchema() {
       availableLanguage: "id",
       areaServed: "ID",
     },
-    sameAs: [site.instagram.url],
+    sameAs: [site.instagram.url, site.googleMapsUrl],
   };
   if (verifiedClaims.googleRating !== null && verifiedClaims.googleReviewCount !== null) {
     schema.aggregateRating = {

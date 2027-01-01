@@ -15,11 +15,8 @@ export const site = {
   phoneE164: "+6281779944683",
   email: "admin@hegarclean.site",
   instagram: { handle: "@hegarclean.id", url: "https://instagram.com/hegarclean.id" },
-  /**
-   * Google Maps listing. Search by name until the owner supplies the profile's
-   * share link (maps.app.goo.gl/...): we do not hard-code a place id we have not verified.
-   */
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Hegar+Clean+Bandung",
+  /** Google Maps listing, by the profile's own id (CID). Link supplied by the owner on 2027-01-02. */
+  googleMapsUrl: "https://www.google.com/maps?cid=11370293651977646397",
   /**
    * Service-area business (owner, 2026-12-08): the team always travels to the
    * customer and nobody is served at the base. Following Google Business
