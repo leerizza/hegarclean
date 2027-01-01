@@ -7,11 +7,13 @@ import { TrackServiceView } from "@/components/site/TrackView";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { WhatsAppLink } from "@/components/site/WhatsAppLink";
 import { liveTransportPolicy, minimumOrderRules } from "@/config/rules";
+import { portfolio } from "@/data/testimonials";
 import { isServicePublic, relatedServices, startingPrice, startingPriceSuffix } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/money";
 import { faqSchema, serviceSchema } from "@/lib/seo";
 import type { Service } from "@/lib/types";
 import { templates } from "@/lib/whatsapp";
+import { BeforeAfterList } from "./BeforeAfterList";
 import { FaqList } from "./FaqList";
 import { FinalCta } from "./FinalCta";
 import { PriceTable } from "./PriceTable";
@@ -20,6 +22,7 @@ import { ServiceGrid } from "./ServiceCard";
 export function ServiceDetail({ service }: { service: Service }) {
   const price = startingPrice(service);
   const related = relatedServices(service);
+  const jobs = portfolio.filter((p) => p.serviceId === service.id);
   const message = templates.service(service.name, price, startingPriceSuffix(service));
   const minimum = minimumOrderRules[service.minimumOrderCategory];
 
@@ -125,6 +128,18 @@ export function ServiceDetail({ service }: { service: Service }) {
           </div>
         </div>
       </section>
+
+      {jobs.length > 0 && (
+        <section className="section" aria-labelledby="hasil-layanan">
+          <div className="container">
+            <h2 id="hasil-layanan" className="mb-6 text-2xl">
+              Hasil {service.name.toLowerCase()}
+            </h2>
+            <BeforeAfterList items={jobs} />
+            <p className="mt-6 text-sm text-ink-muted">Hasil bisa berbeda tergantung bahan, jenis noda, dan usia noda.</p>
+          </div>
+        </section>
+      )}
 
       {service.faqs.length > 0 && (
         <section className="section" aria-labelledby="faq-layanan">
