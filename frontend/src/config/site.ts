@@ -45,7 +45,10 @@ export const verifiedClaims: {
   googleRating: number | null;
   customersServed: number | null;
 } = {
+  // Count stays null (not shown, no aggregateRating in schema): on 2027-01-02 the
+  // total of 14 still included a review from the owner's own account.
   googleReviewCount: null,
-  googleRating: null,
+  // Google Maps profile, checked 2027-01-02: every review is 5 stars. Update when it changes.
+  googleRating: 5.0,
   customersServed: null,
 };

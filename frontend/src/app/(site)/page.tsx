@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Coverage } from "@/components/sections/Coverage";
 import { FaqList } from "@/components/sections/FaqList";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { GoogleRating } from "@/components/sections/GoogleRating";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { PackageGrid, SubscriptionGrid } from "@/components/sections/Packages";
 import { Proof } from "@/components/sections/Proof";
@@ -59,6 +60,7 @@ export default function HomePage() {
                 Hitung perkiraan biaya
               </Link>
             </div>
+            <GoogleRating className="mt-5" />
           </div>
 
           <aside className="lg:col-span-5 lg:col-start-8" aria-labelledby="papan-harga">
