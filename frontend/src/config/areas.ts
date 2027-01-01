@@ -85,7 +85,20 @@ export const serviceAreas: ServiceArea[] = [
   },
   { slug: "padalarang", name: "Padalarang", verified: true, landingPage: false, districts: [] },
   { slug: "bandung-barat", name: "Bandung Barat", verified: true, landingPage: false, districts: [] },
-  { slug: "parongpong", name: "Parongpong", verified: true, landingPage: false, districts: ["Sariwangi", "Ciwaruga"] },
+  {
+    slug: "parongpong",
+    name: "Parongpong",
+    verified: true,
+    landingPage: true,
+    districts: ["Sariwangi", "Ciwaruga", "Cihanjuang", "Cihanjuang Rahayu", "Cigugur Girang", "Cihideung", "Karyawangi"],
+    intro:
+      "Basecamp Hegar Clean ada di Sariwangi, Parongpong, jadi ini area terdekat dari tim kami. Sofa, kasur, dan karpet dicuci langsung di rumah atau kos Anda. Mesin, vakum, dan bahan pembersih kami yang bawa.",
+    notes: [
+      "Gratis biaya transport untuk pesanan mulai Rp300.000. Di bawah itu, biaya transport dikonfirmasi admin sesuai alamat.",
+      "Pesanan kecil bisa digabung supaya mencapai batas gratis transport, misalnya kasur 160×200 dengan satu bantal.",
+      "Udara Parongpong bisa sangat lembap di musim hujan. Buka jendela atau nyalakan kipas setelah pencucian supaya lebih cepat kering.",
+    ],
+  },
 ];
 
 export const verifiedAreas = () => serviceAreas.filter((a) => a.verified);

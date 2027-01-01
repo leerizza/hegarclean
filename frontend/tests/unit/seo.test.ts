@@ -34,6 +34,7 @@ describe("sitemap", () => {
       "/area-layanan/cimahi",
       "/area-layanan/kabupaten-bandung",
       "/area-layanan/lembang",
+      "/area-layanan/parongpong",
     ]);
   });
 });

@@ -52,7 +52,8 @@ Rule against cannibalisation: **one URL owns each intent.** Service pages own "j
 | Kota Bandung | yes (verified) | `/area-layanan/bandung` | North/central (Setiabudi, Sukajadi, Dago) easiest from the base; east/south (Antapani, Buahbatu, Arcamanik, Cibiru) schedule and transport confirmed by admin |
 | Cimahi | yes | `/area-layanan/cimahi` | |
 | Lembang | yes | `/area-layanan/lembang` | |
-| Padalarang, Parongpong, Bandung Barat | yes | listed on `/area-layanan` only | no separate page: not enough distinct content yet |
+| Parongpong | yes | `/area-layanan/parongpong` | home base (Sariwangi) |
+| Padalarang, Bandung Barat | yes | listed on `/area-layanan` only | no separate page: not enough distinct content yet |
 | Dago, Setiabudi | yes, as part of Kota Bandung | mentioned on the Bandung page | no separate pages (would be doorway pages) |
 | Antapani, Buahbatu, Arcamanik, Cibiru | **unconfirmed** | — | owner to confirm regular coverage before they are named as served |
 | Kabupaten Bandung (Soreang, Bojongsoang, …) | **not verified** | — | do not mention until confirmed |
