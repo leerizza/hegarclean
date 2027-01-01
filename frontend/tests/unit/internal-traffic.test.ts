@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { gaInitSnippet } from "@/lib/analytics";
 
-/** Runs the inline script and returns the config object passed to GA4. */
-function configFor(search: string, store: Map<string, string> | null): unknown {
-  const window: { dataLayer?: ArrayLike<unknown>[] } = {};
+/** Runs the inline script; true when GA4 is switched off for this browser. */
+function gaDisabled(search: string, store: Map<string, string> | null): boolean {
   const dataLayer: ArrayLike<unknown>[] = [];
-  window.dataLayer = dataLayer;
+  const window: Record<string, unknown> = { dataLayer };
   const localStorage = {
     getItem: (k: string) => {
       if (!store) throw new Error("storage blocked");
@@ -15,25 +14,21 @@ function configFor(search: string, store: Map<string, string> | null): unknown {
     removeItem: (k: string) => void store?.delete(k),
   };
   new Function("window", "dataLayer", "location", "localStorage", gaInitSnippet("G-TEST"))(window, dataLayer, { search }, localStorage);
-  const call = dataLayer.map((c) => Array.from(c)).find((c) => c[0] === "config");
-  expect(call?.[1]).toBe("G-TEST");
-  return call?.[2];
+  expect(dataLayer.map((c) => Array.from(c)).find((c) => c[0] === "config")?.[1]).toBe("G-TEST");
+  return window["ga-disable-G-TEST"] === true;
 }
 
-const base = { allow_google_signals: false, allow_ad_personalization_signals: false };
-
-describe("internal traffic marker", () => {
-  it("leaves ordinary visitors untagged, also when storage is blocked", () => {
-    expect(configFor("?utm_source=google", new Map())).toEqual(base);
-    expect(configFor("", null)).toEqual(base);
+describe("internal traffic", () => {
+  it("keeps GA4 on for ordinary visitors, also when storage is blocked", () => {
+    expect(gaDisabled("?utm_source=google", new Map())).toBe(false);
+    expect(gaDisabled("", null)).toBe(false);
   });
 
-  it("tags the browser on this and later visits until it is turned off", () => {
+  it("turns GA4 off on this and later visits until it is undone", () => {
     const store = new Map<string, string>();
-    const tagged = { ...base, traffic_type: "internal" };
-    expect(configFor("?hc_internal=1", store)).toEqual(tagged);
-    expect(configFor("", store)).toEqual(tagged);
-    expect(configFor("?hc_internal=0", store)).toEqual(base);
-    expect(configFor("", store)).toEqual(base);
+    expect(gaDisabled("?hc_internal=1", store)).toBe(true);
+    expect(gaDisabled("", store)).toBe(true);
+    expect(gaDisabled("?hc_internal=0", store)).toBe(false);
+    expect(gaDisabled("", store)).toBe(false);
   });
 });
