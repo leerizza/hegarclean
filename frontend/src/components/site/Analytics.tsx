@@ -16,10 +16,10 @@ export function Analytics({ gaId }: { gaId: string }) {
   if (!gaId) return null;
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} strategy="afterInteractive" />
       <Script id="ga4-init" strategy="afterInteractive">
         {gaInitSnippet(gaId)}
       </Script>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} strategy="afterInteractive" />
     </>
   );
 }
